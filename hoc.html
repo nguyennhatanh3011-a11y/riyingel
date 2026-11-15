@@ -4335,7 +4335,8 @@ const Voice = {
   Recognition: window.SpeechRecognition || window.webkitSpeechRecognition || null,
   canRecord: !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder),
   asrBroken: false,     // nhận diện giọng nói không dùng được trên thiết bị này → chuyển sang chế độ thu âm đối chiếu
-  asrOnly: false,       // thiết bị không cho thu âm và nhận diện cùng lúc → chỉ nhận diện
+  // iPhone/iPad không cho vừa thu âm vừa nhận diện giọng nói (báo lỗi service-not-allowed) → chỉ nhận diện.
+  asrOnly: /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1),
   silentStreak: 0,
   stream: null,
   session: null,
@@ -4411,6 +4412,7 @@ const Voice = {
 
     // 2) SpeechRecognition: chuyển giọng nói thành văn bản để chấm điểm
     if (mode === 'asr') {
+      if (this.asrOnly) this.releaseStreamOnly();   // micro phải được nhả ra thì máy mới cho nhận diện
       try {
         const rec = s.recognition = new this.Recognition();
         rec.lang = lang;
@@ -4487,7 +4489,12 @@ const Voice = {
     if (mode === 'asr') {
       if (!s.transcripts.length && s.interim) s.transcripts.push(s.interim);
       const hard = ['service-not-allowed', 'language-not-supported', 'network', 'start-failed'];
-      if (s.error === 'not-allowed' && !s.clipUrl) {
+      if (s.error === 'service-not-allowed' && s.recorder && !this.asrOnly) {
+        // Máy không cho thu âm cùng lúc với nhận diện: lần sau chỉ nhận diện.
+        this.asrOnly = true;
+        this.releaseStreamOnly();
+        error = 'retry';
+      } else if (s.error === 'not-allowed' && !s.clipUrl) {
         error = 'mic';
       } else if ((hard.includes(s.error) || (s.error === 'not-allowed' && s.clipUrl)) && !this.fallback) {
         // Dịch vụ nhận diện không chạy được: không cho qua bằng thu âm, báo lỗi để học viên thử lại hoặc đổi trình duyệt.
@@ -5497,10 +5504,12 @@ const TAB_META = {
 const STEP_KEYS = ['video', 'listening', 'speaking', 'reading', 'writing'];
 const EXTRA_KEYS = ['review', 'preview'];
 const PART_KEYS = STEP_KEYS.concat(EXTRA_KEYS);
+const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const SPEAK_ERRORS = {
   mic: 'Chưa dùng được micro. Cho phép micro rồi đọc lại.',
   unsupported: 'Trình duyệt này không chấm được phát âm. Mở trang bằng Chrome hoặc Edge trên máy tính, hoặc Chrome trên điện thoại Android.',
   asr: 'Chưa chấm được phát âm. Kiểm tra mạng, tắt trình chặn quảng cáo cho trang này rồi đọc lại; nếu vẫn lỗi, mở bằng Chrome hoặc Edge.',
+  ios: 'iPhone/iPad đang tắt nhận diện giọng nói. Vào Cài đặt → Cài đặt chung → Bàn phím → bật "Đọc chính tả", rồi tải lại trang và đọc lại.',
   silent: 'Chưa nghe rõ. Đọc to và rõ hơn nhé.',
   retry: 'Bấm đọc lại lần nữa.',
   short: `Thu âm ít nhất ${SETTINGS.minRecordSeconds} giây.`
@@ -5754,7 +5763,7 @@ const Panels = {
     if (recording) {
       feedback = `<p id="sp-live" class="py min-h-7 text-lg text-ink-2">${esc(heardPinyin(st.live || ''))}</p>`;
     } else if (st.error) {
-      feedback = `<p class="inline-flex items-center gap-1.5 text-sm text-rose-600" role="alert">${icon('alert')}${esc(SPEAK_ERRORS[st.error] || (String(st.error).startsWith('asr:') ? SPEAK_ERRORS.asr + ' (' + String(st.error).slice(4) + ')' : SPEAK_ERRORS.retry))}</p>`;
+      feedback = `<p class="inline-flex items-center gap-1.5 text-sm text-rose-600" role="alert">${icon('alert')}${esc(SPEAK_ERRORS[st.error] || (st.error === 'asr:service-not-allowed' && IS_IOS ? SPEAK_ERRORS.ios : '') || (String(st.error).startsWith('asr:') ? SPEAK_ERRORS.asr + ' (' + String(st.error).slice(4) + ')' : SPEAK_ERRORS.retry))}</p>`;
     } else if (st.result) {
       const pass = st.result.score >= min;
       feedback = `<div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1" role="status">
