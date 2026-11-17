@@ -166,6 +166,7 @@
 <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
 <symbol id="i-circle-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
 <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></symbol>
+<symbol id="i-flame" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></symbol>
 <symbol id="i-crown" viewBox="0 0 24 24"><path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"/><path d="M5 21h14"/></symbol>
 <symbol id="i-send" viewBox="0 0 24 24"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></symbol>
 <symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/></symbol>
@@ -231,6 +232,10 @@
         </button>
       </div>
     </div>
+    <div id="gate-ref-row" hidden class="flex flex-col gap-1.5">
+      <label for="gate-ref" class="text-sm font-medium text-ink-2">Mã giới thiệu <span class="font-normal text-ink-3">(nếu có)</span></label>
+      <input id="gate-ref" name="ref" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="6" class="h-12 w-full rounded-xl border border-line bg-paper px-4 text-base uppercase tracking-widest placeholder:text-ink-3 focus:bg-surface focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/15">
+    </div>
     <p id="gate-error" role="alert" hidden class="flex items-center gap-2 text-sm text-rose-600"></p>
     <button id="gate-submit" type="submit" class="h-12 rounded-xl bg-brand text-white font-semibold flex items-center justify-center gap-2 hover:bg-brand-dark disabled:opacity-60 transition-colors">
       <svg class="ico size-5" aria-hidden="true"><use href="#i-key"></use></svg><span id="gate-submit-label">Đăng nhập</span>
@@ -247,6 +252,7 @@
       <span class="font-semibold tracking-tight truncate" data-brand></span>
       <span class="flex-1"></span>
       <span id="sync-badge" hidden class="size-9 grid place-items-center rounded-lg text-ink-3"></span>
+      <button id="streak-chip" type="button" hidden data-action="me" class="h-9 px-2 flex items-center gap-1 rounded-lg text-sm font-bold tabular-nums hover:bg-paper"></button>
       <button id="btn-board" type="button" data-action="board" aria-label="Bảng xếp hạng" title="Bảng xếp hạng" class="size-9 grid place-items-center rounded-lg text-gold hover:bg-amber-50">
         <svg class="ico size-5" aria-hidden="true"><use href="#i-trophy"></use></svg>
       </button>
@@ -262,6 +268,8 @@
 
   <main class="flex-1 min-h-0 w-full max-w-[1500px] mx-auto px-4 py-4 grid gap-4 lg:grid-cols-[minmax(0,7fr)_minmax(0,3fr)] lg:grid-rows-[minmax(0,1fr)]">
     <section id="col-main" class="min-w-0 flex flex-col gap-3 lg:min-h-0">
+      <div id="sale-bar" hidden class="shrink-0"></div>
+      <div id="resume" hidden class="shrink-0"></div>
 
       <!-- Trình phát tương tác -->
       <div id="player" data-mini="false" class="group/player shrink-0 flex flex-col bg-stage text-white rounded-2xl overflow-hidden shadow-[0_18px_40px_-26px_rgb(14_22_48/.8)] lg:data-[mini=false]:flex-1 lg:data-[mini=false]:min-h-64">
@@ -353,6 +361,25 @@ const APP_CONFIG = {
     blockSize: 5,
     blockPrice: 50000,
     monthPrice: 10000,       // gia hạn thời gian: giá mỗi tháng
+    // Gói nhiều bài rẻ hơn mua lẻ (chọn bài bất kỳ, trang tự tính cách rẻ nhất). Để [] = chỉ bán lẻ.
+    bundles: [],
+    // Ngày sale theo sàn thương mại điện tử (giờ Việt Nam): chỉ trong những ngày này mới có gói giá tốt,
+    // trang tự hiện banner + đếm ngược; Code.gs gửi mail báo sale cho người đã đăng ký mà chưa đóng học phí.
+    sale: {
+      doubleDays: [1, 3, 6, 9, 10, 11, 12],   // ngày đôi: 1.1, 3.3, 6.6, 9.9, 10.10, 11.11, 12.12 (xóa số tháng nào thì tháng đó không sale)
+      blackFriday: true,                      // thứ Sáu thứ tư của tháng 11 (27/11/2026)
+      extra: [                                // đợt tự đặt, tính cả ngày "to"; có thể ghi bundles riêng cho đợt đó
+        { name: "Ưu đãi 20/11", from: "2026-11-17", to: "2026-11-20" }
+        // { name: "Sale Tết", from: "2027-02-01", to: "2027-02-10" }
+      ],
+      bundles: [
+        { count: 15, price: 139000, label: "Gói 15 bài" },
+        { count: 30, price: 249000, label: "Trọn khóa 30 bài" }
+      ]
+    },
+    offerHours: 48,          // học xong bài học thử: đóng học phí trong ngần này giờ được tặng thêm offerBonus bài
+    offerBonus: 1,
+    referralBonus: "2 bài",  // bạn bè đăng ký bằng mã giới thiệu và đóng học phí: cả hai được tặng
     // (Bảng gói cũ, không còn hiện trên trang; giữ để tham khảo.)
     prices: [
       { name: "5 bài", price: "50.000đ" },
@@ -380,6 +407,9 @@ const APP_CONFIG = {
   settings: {
     audioFolder: "audio/",  // thư mục file nghe trên GitHub: audio/bai-1-nghe-1.mp3 … (không có file thì dùng giọng máy)
     trialLessons: 1,        // số bài học thử cho tài khoản chưa kích hoạt (0 = phải kích hoạt mới học được)
+    // Học viên học miễn phí (cột "Gói" có một trong các chữ này) phải học theo thứ tự: xong bài trước mới mở bài sau.
+    // Học viên đóng học phí (cột "Gói" khác, ví dụ "Đóng phí") được học tự do mọi bài đã mua, không cần theo thứ tự.
+    freePlanWords: ["theo học", "lớp", "học viên cũ", "miễn phí", "free"],
     speakingMinScore: 50,   // điểm Nói tối thiểu để qua câu (%) — áp dụng cho mọi câu
     minRecordSeconds: 2,
     speakingFallback: "block", // "block": phần Nói chỉ đạt khi máy chấm được phát âm; "self": cho tự thu âm – nghe lại khi trình duyệt không chấm được
@@ -3583,6 +3613,14 @@ function persist() {
   } catch (err) { /* trình duyệt chặn lưu trữ: vẫn chạy trong phiên hiện tại */ }
 }
 const isTeacher = () => !!(store.session && store.session.role === 'teacher');
+// Học viên đã đóng học phí: tài khoản đang kích hoạt và cột "Gói" không phải gói miễn phí (học viên lớp…).
+function isPaid(session) {
+  session = session || store.session || {};
+  if (!session.active) return false;
+  const plan = String(session.plan || '').toLowerCase();
+  const words = (SETTINGS.freePlanWords || ['theo học', 'lớp', 'học viên cũ', 'miễn phí', 'free']).map((w) => String(w).toLowerCase()).filter(Boolean);
+  return !words.some((w) => plan.includes(w));
+}
 
 function userProgress() {
   const owner = store.session ? store.session.email : '_';
@@ -3787,6 +3825,7 @@ function lessonAccess(lesson) {
     const owned = lessonSet(session.maxLessons);
     if (index < (Number(SETTINGS.trialLessons) || 0)) owned.add(index + 1);   // bài học thử vẫn học được sau khi mua bài khác
     if (!owned.has(index + 1)) return 'plan';
+    if (isPaid(session)) return 'open';   // đã đóng học phí: học tự do mọi bài đã mua
     if (!owned.has(index)) return testBlocking(index + 1) ? 'locked' : 'open';   // bài đầu của một đoạn đã mua: mở ngay
   }
   if (testBlocking(index + 1)) return 'locked';   // bài kiểm tra trước chưa đạt: làm lại kỹ năng đã
@@ -5315,8 +5354,8 @@ const Account = {
     persist();
     if (result.state) mergeProgress(result.state);
   },
-  async register(name, email, password) {
-    const result = await this.request({ action: 'register', name, email: cleanEmail(email), password });
+  async register(name, email, password, ref) {
+    const result = await this.request({ action: 'register', name, email: cleanEmail(email), password, ref: ref || '' });
     if (result.ok) this.apply(result);
     return result;
   },
@@ -5925,6 +5964,141 @@ function studyStreak(days) {
   }
   return streak;
 }
+// Chuỗi ngày học hiển thị trên đầu trang: số ngày liên tiếp + hôm nay đã học chưa.
+function streakInfo() {
+  const days = userProgress().days || [];
+  return { n: studyStreak(days), today: days.includes(dayKey(new Date())) };
+}
+// Phần còn lại của một bước trong bài (để nút "Tiếp tục" nói rõ còn bao nhiêu).
+function partLeft(lesson, key) {
+  const p = LP(lesson.id);
+  const s = lesson.skills;
+  const left = (list, isDone) => list.filter((x, i) => !isDone(x, i)).length;
+  if (key === 'video') return left(lesson.checkpoints, (cp) => p.cps.includes(cp.id));
+  if (key === 'listening') return left(s.listening, (_, i) => p.listening.includes(i));
+  if (key === 'speaking') return left(s.speaking, (_, i) => speakingPassed(p.speaking[i]));
+  if (key === 'reading') return left(s.reading.questions, (_, i) => p.reading.includes(i));
+  if (key === 'writing') return left(s.writing, (_, i) => p.writing.includes(i));
+  if (key === 'review') return left(lesson.reviewOld.exercises, (ex, i) => exerciseDone(ex, p.review[i]));
+  if (key === 'preview') return left(lesson.previewNew.vocabulary, (_, i) => p.preview.seen.includes(i))
+    + left(lesson.previewNew.exercises, (ex, i) => exerciseDone(ex, p.preview.ex[i])) + left(lesson.tasks, (t) => p.tasks.includes(t.id));
+  return 0;
+}
+// Việc nên làm tiếp: bài kiểm tra vừa mở (chưa làm) hoặc bài đang học dở.
+function resumeTarget() {
+  if (isTeacher()) return null;
+  const up = userProgress();
+  const session = store.session || {};
+  if (!session.active && !session.expired && trialDone()) return { offer: true };
+  const due = typeof testList === 'function' ? testList().find((t) => testAccess(t) === 'open' && !userTests()[t.id]) : null;
+  if (due) return { test: due };
+  const lessons = APP_CONFIG.lessons;
+  const open = (l) => l && lessonAccess(l) === 'open';
+  let lesson = lessons.find((l) => l.id === up.lastLesson);
+  if (!open(lesson) || LP(lesson.id).done) lesson = lessons.find((l) => open(l) && !LP(l.id).done);
+  if (!lesson) return null;   // đã xong hết các bài đang mở: không cần nhắc
+  return { lesson, tab: nextTab(lesson) };
+}
+// Mã giới thiệu trong link (hoc.html?ref=AB12CD); nhớ lại để vẫn còn khi người dùng chuyển trang.
+function refFromLink(onlyUrl) {
+  let code = '';
+  try { code = new URLSearchParams(location.search).get('ref') || ''; } catch (err) { code = ''; }
+  code = String(code).trim().toUpperCase();
+  if (/^[0-9A-F]{6}$/.test(code)) { try { localStorage.setItem('riying-ref', code); } catch (err) { /* bỏ qua */ } return code; }
+  if (onlyUrl) return '';
+  try { code = localStorage.getItem('riying-ref') || ''; } catch (err) { code = ''; }
+  return /^[0-9A-F]{6}$/.test(code) ? code : '';
+}
+function inviteLink() {
+  const session = store.session || {};
+  const base = (APP_CONFIG.siteUrl || (location.origin + location.pathname)).split('#')[0].split('?')[0];
+  return session.ref ? `${base}?ref=${session.ref}` : '';
+}
+// Giá rẻ nhất cho `count` bài: ghép khối lẻ (blockSize bài / blockPrice) với các gói (bundles); trừ trước `bonus` bài được tặng.
+// Đợt ưu đãi đang chạy (theo giờ Việt Nam) và thời gian còn lại.
+// Các đợt sale: ngày đôi (12.12…), Black Friday, đợt tự đặt trong payment.sale.extra, và payment.promo (cách ghi cũ).
+function saleOn(day) {
+  const pay = APP_CONFIG.payment || {};
+  const sale = pay.sale || {};
+  const y = Number(day.slice(0, 4)), m = Number(day.slice(5, 7)), d = Number(day.slice(8, 10));
+  const list = [];
+  if ((sale.doubleDays || []).map(Number).includes(m) && d === m) list.push({ name: `Sale ${m}.${m}`, from: day, to: day });
+  if (sale.blackFriday && m === 11) {
+    const first = new Date(Date.UTC(y, 10, 1)).getUTCDay();          // thứ của ngày 1/11
+    const friday = 1 + ((5 - first + 7) % 7) + 21;                  // thứ Sáu thứ tư
+    if (d === friday) list.push({ name: 'Black Friday', from: day, to: day });
+  }
+  (sale.extra || []).concat(pay.promo ? [pay.promo] : []).forEach((x) => {
+    if (x && x.to && (!x.from || day >= x.from) && day <= x.to) list.push(x);
+  });
+  const hit = list[0];
+  if (!hit) return null;
+  return Object.assign({}, hit, { bundles: hit.bundles || sale.bundles || [] });
+}
+function promoNow() {
+  const day = new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10);
+  const hit = saleOn(day);
+  if (!hit) return null;
+  const end = Date.parse(hit.to + 'T23:59:59+07:00');
+  return Object.assign(hit, { left: Math.max(0, end - Date.now()) });
+}
+function activeBundles() {
+  const promo = promoNow();
+  const pay = APP_CONFIG.payment || {};
+  return ((promo && promo.bundles) || pay.bundles || []).filter((b) => b && b.count > 0 && b.price > 0);
+}
+function timeLeft(ms) {
+  const d = Math.floor(ms / 86400000);
+  return d >= 1 ? `${d} ngày ${Math.floor((ms % 86400000) / 3600000)} giờ` : hoursLeft(ms);
+}
+function priceFor(count, bonus) {
+  const pay = APP_CONFIG.payment || {};
+  const size = Number(pay.blockSize) || 5;
+  const block = Number(pay.blockPrice) || 50000;
+  const bundles = activeBundles();
+  const cost = (n) => {
+    const memo = [0];
+    for (let c = 1; c <= n; c++) {
+      let best = block + memo[Math.max(0, c - size)];
+      bundles.forEach((b) => { best = Math.min(best, b.price + memo[Math.max(0, c - b.count)]); });
+      memo[c] = best;
+    }
+    return memo[n];
+  };
+  const billable = Math.max(0, count - (bonus || 0));
+  const money = billable ? cost(billable) : 0;
+  const retail = Math.ceil(billable / size) * block;
+  let extra = 0;   // chọn thêm ngần này bài nữa vẫn cùng giá
+  const room = APP_CONFIG.lessons.length;
+  while (billable + extra + 1 <= room && cost(billable + extra + 1) === money && money > 0) extra++;
+  return { money, retail, extra, billable };
+}
+const vnd = (n) => Number(n || 0).toLocaleString('vi-VN') + 'đ';
+// Ưu đãi sau bài học thử: chỉ cho tài khoản chưa đóng học phí lần nào.
+function offerLeft() {
+  const session = store.session || {};
+  if (!session.email || session.active || session.expired || isTeacher()) return 0;
+  const until = Number(userProgress().offerUntil) || 0;
+  return Math.max(0, until - Date.now());
+}
+function trialDone() {
+  const n = Number(SETTINGS.trialLessons) || 0;
+  return n > 0 && APP_CONFIG.lessons.slice(0, n).every((l) => LP(l.id).done);
+}
+// Học xong bài học thử lần đầu: bắt đầu đếm giờ ưu đãi.
+function startOffer() {
+  const session = store.session || {};
+  const pay = APP_CONFIG.payment || {};
+  const up = userProgress();
+  if (session.active || session.expired || isTeacher() || up.offerUntil || !trialDone() || !(Number(pay.offerHours) > 0)) return false;
+  up.offerUntil = Date.now() + Number(pay.offerHours) * 3600000;
+  persist();
+  return true;
+}
+function hoursLeft(ms) {
+  const h = Math.floor(ms / 3600000), m = Math.floor((ms % 3600000) / 60000);
+  return h ? `${h} giờ ${m} phút` : `${m} phút`;
+}
 function progressOverview() {
   const lessons = publishedLessons();   // chỉ tính các bài đã có video
   const up = userProgress();
@@ -5954,6 +6128,26 @@ function accountStatusHtml(session) {
   const term = session.expiresAt ? `Hạn dùng ${fmtDate(session.expiresAt)}${left != null && left >= 0 ? `, còn ${left} ngày` : ''}` : 'Không giới hạn thời gian';
   const soon = left != null && left >= 0 && left <= 7;
   return (session.plan ? chip('bg-emerald-50 text-emerald-700', session.plan) : '') + `<span class="text-xs ${soon ? 'text-rose-600 font-semibold' : 'text-ink-2'}">${esc(term)}</span>` + (hasEverything(session) ? '' : upgrade('Gia hạn'));
+}
+// Mời bạn: mã giới thiệu + link chia sẻ (có sau khi máy chủ cập nhật Code.gs mới).
+function inviteHtml() {
+  const session = store.session || {};
+  const link = inviteLink();
+  if (!link || isTeacher()) return '';
+  const bonus = (APP_CONFIG.payment || {}).referralBonus || '';
+  return `<div class="mt-4 p-4 rounded-2xl bg-amber-50 flex flex-col gap-3">
+      <div class="flex items-start gap-3">
+        <span class="size-10 shrink-0 grid place-items-center rounded-xl bg-white text-gold">${icon('send', 'size-5')}</span>
+        <div class="min-w-0">
+          <p class="font-semibold">Mời bạn học cùng${bonus ? ` · cả hai được tặng ${esc(bonus)}` : ''}</p>
+          <p class="text-sm text-ink-2">Bạn đăng ký bằng mã <b class="tracking-widest text-ink">${esc(session.ref)}</b> và đóng học phí</p>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" data-action="copy-text" data-text="${esc(link)}" class="h-11 rounded-xl bg-white border border-amber-200 text-sm font-semibold inline-flex items-center justify-center gap-2 hover:border-gold">${icon('copy', 'size-4')}Sao chép link</button>
+        <button type="button" data-action="invite-share" class="h-11 rounded-xl bg-gold text-white text-sm font-semibold inline-flex items-center justify-center gap-2 hover:opacity-90">${icon('send', 'size-4')}Chia sẻ</button>
+      </div>
+    </div>`;
 }
 function dashboardHtml() {
   const session = store.session;
@@ -6015,11 +6209,27 @@ function dashboardHtml() {
       ${testScoresHtml()}
     </div>
     <ul class="mt-4">${rows}${view.soon ? `<li class="flex items-center gap-2 py-3 border-t border-line first:border-t-0 text-sm text-ink-2">${icon('clock')}${view.soon} bài sắp ra mắt</li>` : ''}</ul>
+    ${inviteHtml()}
     <div class="mt-2 pt-4 border-t border-line flex flex-wrap items-center gap-2">
       <button type="button" data-action="me-password" aria-expanded="${!!ui.mePassword}" class="${ghost}">${icon('key')}Đổi mật khẩu</button>
       <span class="flex-1"></span>
       <button type="button" data-action="me-reset" class="${ghost} hover:border-rose-400 hover:text-rose-600">${icon('rotate-ccw')}<span>Học lại từ đầu</span></button>
     </div>${passwordForm}`;
+}
+
+// Nút chọn nhanh gói nhiều bài (Gói 15 bài, Trọn khóa…): chọn các bài chưa có theo thứ tự.
+function bundleButtons(owned) {
+  const pay = APP_CONFIG.payment || {};
+  const total = APP_CONFIG.lessons.length;
+  const avail = total - owned.size;
+  const list = activeBundles().filter((b) => b.count > (Number(pay.blockSize) || 5) && avail > (Number(pay.blockSize) || 5));
+  if (!list.length) return '';
+  const promo = promoNow();
+  return `${promo ? `<p class="mt-2 flex items-center gap-1.5 text-xs font-semibold text-rose-600">${icon('party', 'size-3.5')}${esc(promo.name || 'Ưu đãi')} · còn ${timeLeft(promo.left)}</p>` : ''}<div class="mt-2 grid ${list.length > 1 ? 'grid-cols-2' : ''} gap-2">${list.map((b) => `<button type="button" data-action="pick-bundle" data-count="${b.count}"
+      class="min-h-14 px-3 py-2 rounded-xl border-2 border-amber-300 bg-amber-50 text-left hover:border-gold">
+      <span class="block text-sm font-semibold text-ink">${esc(b.count >= total ? 'Trọn khóa' : b.label || b.count + ' bài')}${b.count >= total || avail >= b.count ? '' : ` · ${avail} bài còn lại`}</span>
+      <span class="block text-sm font-bold text-gold" data-price>${vnd(b.price)}</span>
+    </button>`).join('')}</div>`;
 }
 
 /* ---------- Hộp thoại ---------- */
@@ -6061,6 +6271,29 @@ const Modal = {
         <a href="${esc(href)}" class="h-11 rounded-xl bg-brand text-white text-sm font-semibold inline-flex items-center justify-center gap-2 hover:bg-brand-dark">${icon('send')}Gửi email</a>
       </div>`);
   },
+  // Vừa học xong bài học thử: chúc mừng + mời mở khóa (kèm ưu đãi có hạn).
+  offer(lesson) {
+    const pay = APP_CONFIG.payment || {};
+    const size = Number(pay.blockSize) || 5;
+    const left = offerLeft();
+    const bonus = left ? Number(pay.offerBonus) || 0 : 0;
+    const from = (Number(SETTINGS.trialLessons) || 0) + 1;
+    const next = APP_CONFIG.lessons[from - 1];
+    this.open(`<div class="flex flex-col items-center text-center gap-3 pt-2">
+        <span class="size-14 grid place-items-center rounded-2xl bg-amber-50 text-gold">${icon('party', 'size-7')}</span>
+        <h2 id="modal-title" class="text-lg font-semibold">Hoàn thành ${esc(lesson ? lesson.title : 'bài học thử')}!</h2>
+        <p class="text-ink-2">Học tiếp ${esc(next ? next.title : 'Bài ' + from)} và các bài sau</p>
+        <div class="w-full p-4 rounded-2xl bg-brand-soft">
+          <p class="text-2xl font-bold text-brand">${vnd(pay.blockPrice || 50000)} <span class="text-base font-semibold">/ ${size}${bonus ? ` + ${bonus}` : ''} bài</span></p>
+          ${bonus ? `<p class="mt-1 text-sm font-semibold text-gold">Tặng thêm ${bonus} bài · còn ${hoursLeft(left)}</p>` : ''}
+        </div>
+      </div>
+      <div class="mt-4 grid gap-2">
+        <button type="button" data-action="pay-mode" class="h-12 rounded-xl bg-brand text-white font-semibold inline-flex items-center justify-center gap-2 hover:bg-brand-dark">${icon('key')}Mở khóa ngay</button>
+        <button type="button" data-action="free-form" class="h-11 rounded-xl border border-line text-sm font-medium text-ink-2 inline-flex items-center justify-center gap-2 hover:border-brand hover:text-brand">${icon('user', 'size-4')}Mình đang học tại lớp</button>
+        <button type="button" data-action="modal-close" class="h-10 rounded-xl text-sm text-ink-3 hover:text-ink">Để sau</button>
+      </div>`);
+  },
   // Hộp thanh toán: mã QR, số tài khoản, nội dung chuyển khoản (= email), nút "Tôi đã chuyển khoản" báo cho giáo viên.
   activate(mode) {
     const session = store.session || {};
@@ -6083,7 +6316,7 @@ const Modal = {
         </button>`;
       this.open(`${head(session.expired ? 'Gia hạn khóa học' : 'Kích hoạt tài khoản')}
         <div class="mt-4 grid gap-3">
-          ${card('pay-mode', 'border-brand/30 bg-brand-soft text-brand hover:border-brand', 'key', 'Đóng học phí', `Tự chọn bài muốn học · ${esc(Number(pay.blockPrice || 50000).toLocaleString('vi-VN'))}đ / ${pay.blockSize || 5} bài`)}
+          ${card('pay-mode', 'border-brand/30 bg-brand-soft text-brand hover:border-brand', 'key', 'Đóng học phí', `Tự chọn bài muốn học · ${esc(Number(pay.blockPrice || 50000).toLocaleString('vi-VN'))}đ / ${pay.blockSize || 5} bài${promoNow() ? ` · ${esc(promoNow().name)}` : ''}`)}
           ${card('free-form', 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:border-emerald-400', 'user', 'Đang là học viên tại lớp', 'Miễn phí · gửi họ tên và lớp để cô mở khóa')}
         </div>`);
       return;
@@ -6096,6 +6329,9 @@ const Modal = {
     // Bài đã có (còn hạn) thì không chọn lại; mặc định chọn sẵn 5 bài kế tiếp chưa có.
     const total = APP_CONFIG.lessons.length;
     const owned = session.active || session.expired ? lessonSet(session.maxLessons) : new Set();
+    for (let n = 1; n <= (Number(SETTINGS.trialLessons) || 0); n++) owned.add(n);   // bài học thử: đã có sẵn
+    const offerMs = offerLeft();
+    const bonus = offerMs ? Number(pay.offerBonus) || 0 : 0;
     const ownsAll = owned.size >= total;
     if (hasEverything(session)) {
       this.open(`${head('Khóa học của bạn')}
@@ -6106,7 +6342,7 @@ const Modal = {
     if (ui.pick) owned.forEach((n) => ui.pick.delete(n));
     if (!ui.pick || !ui.pick.size) {
       ui.pick = new Set();
-      for (let n = 1; n <= total && ui.pick.size < (pay.blockSize || 5); n++) if (!owned.has(n)) ui.pick.add(n);
+      for (let n = 1; n <= total && ui.pick.size < (Number(pay.blockSize) || 5) + bonus; n++) if (!owned.has(n)) ui.pick.add(n);
     }
     const chip = (n) => {
       const lesson = APP_CONFIG.lessons[n - 1];
@@ -6122,6 +6358,7 @@ const Modal = {
       </div>`).join('');
     this.open(`${head(session.active ? 'Gia hạn / Mua thêm bài' : 'Đóng học phí')}
       ${session.active ? '' : `<button type="button" data-action="activate" class="mt-2 h-8 px-2 -ml-2 rounded-lg text-sm text-ink-2 inline-flex items-center gap-1 hover:text-brand">${icon('chevron-left', 'size-4')}Quay lại</button>`}
+      ${bonus ? `<p class="mt-3 flex items-center gap-2 px-3 py-2 rounded-xl bg-amber-50 text-sm text-ink">${icon('party', 'size-4 shrink-0 text-gold')}<span>Ưu đãi: <b>tặng thêm ${bonus} bài</b> · còn ${hoursLeft(offerMs)}</span></p>` : ''}
       ${ownsAll ? `<p class="mt-3 flex items-center gap-2 text-sm text-emerald-700">${icon('circle-check', 'size-4')}Bạn đã có đủ ${total} bài</p>` : ''}
       <div class="mt-3 p-3 rounded-2xl border border-line" ${ownsAll ? 'hidden' : ''}>
         <div class="flex items-center justify-between gap-2">
@@ -6129,6 +6366,7 @@ const Modal = {
           <button type="button" data-action="pick-clear" class="h-7 px-2.5 rounded-lg text-xs font-medium text-ink-3 hover:text-rose-600">Bỏ chọn</button>
         </div>
         <p class="text-xs text-ink-2">${esc(Number(pay.blockPrice || 50000).toLocaleString('vi-VN'))}đ / ${pay.blockSize || 5} bài${owned.size ? ' · ' + icon('check', 'size-3 inline text-emerald-600') + ' = bài đã có' : ''}</p>
+        ${bundleButtons(owned)}
         ${books}
         <p id="pick-hint" class="mt-3 text-xs font-medium text-gold"></p>
       </div>
@@ -6162,12 +6400,13 @@ const Modal = {
     const size = Number(pay.blockSize) || 5;
     const price = Number(pay.blockPrice) || 50000;
     const count = ui.pick ? ui.pick.size : 0;
-    const blocks = Math.ceil(count / size);
-    const money = (blocks * price).toLocaleString('vi-VN') + 'đ';
+    const bonus = offerLeft() ? Number(pay.offerBonus) || 0 : 0;
+    const quote = priceFor(count, bonus);
+    const money = vnd(quote.money);
     const session = store.session || {};
     const months = (session.expired || (session.active && session.expiresAt)) ? Math.max(0, ui.months || 0) : 0;
     const monthMoney = months * (Number(pay.monthPrice) || 10000);
-    const totalMoney = (blocks * price + monthMoney).toLocaleString('vi-VN') + 'đ';
+    const totalMoney = vnd(quote.money + monthMoney);
     const mc = $('#month-count');
     if (mc) mc.textContent = months ? `${months} tháng` : 'Không';
     const mn = $('#month-new');
@@ -6191,10 +6430,24 @@ const Modal = {
     const amount = $('#pay-amount');
     const parts = [];
     if (count) parts.push(`${count} bài (${lessonSpec(ui.pick)})`);
+    const freeLessons = Math.min(bonus, count);
     if (months) parts.push(`gia hạn ${months} tháng`);
     if (amount) amount.textContent = parts.length ? `${totalMoney} · ${parts.join(' + ')}` : 'Chưa chọn bài hoặc số tháng';
     const hint = $('#pick-hint');
-    if (hint) hint.textContent = count && count % size ? `Chọn thêm ${size - (count % size)} bài nữa vẫn cùng giá ${money}` : '';
+    if (hint) {
+      const tips = [];
+      if (freeLessons) tips.push(`Đã gồm ${freeLessons} bài tặng`);
+      if (count && quote.money < quote.retail) tips.push(`Tiết kiệm ${vnd(quote.retail - quote.money)} so với mua lẻ`);
+      const free = Math.min(quote.extra, $$('#modal-card .pick-chip').filter((b) => !b.disabled && !ui.pick.has(Number(b.dataset.n))).length);
+      if (count && free) tips.push(`Chọn thêm ${free} bài nữa vẫn cùng giá ${money}`);
+      hint.textContent = tips.join(' · ');
+    }
+    $$('#modal-card [data-action="pick-bundle"]').forEach((b) => {
+      const avail = $$('#modal-card .pick-chip').filter((c) => !c.disabled).length;
+      const n = Math.min(Number(b.dataset.count), avail);
+      const label = b.querySelector('[data-price]');
+      if (label) label.textContent = vnd(priceFor(n, bonus).money);
+    });
     const paid = $('#modal-card [data-action="paid"]');
     if (paid) {
       paid.disabled = !count && !months;
@@ -6202,6 +6455,9 @@ const Modal = {
       paid.dataset.lessons = lessonSpec(ui.pick);
       paid.dataset.months = String(months);
       paid.dataset.until = mn ? mn.dataset.next || '' : '';
+      const promo = promoNow();
+      paid.dataset.offer = [freeLessons ? `Tặng ${freeLessons} bài (đóng trong ${Number(pay.offerHours) || 48} giờ sau bài học thử)` : '',
+        promo && count && quote.money < quote.retail ? `${promo.name} (giá gói)` : ''].filter(Boolean).join(' + ');
       const all = new Set([...(session.active || session.expired ? lessonSet(session.maxLessons) : []), ...ui.pick]);
       paid.dataset.merged = lessonSpec(all);
     }
@@ -6295,6 +6551,8 @@ const App = {
     this.gateMode = mode === 'register' ? 'register' : 'login';
     const register = this.gateMode === 'register';
     $('#gate-name-row').hidden = !register;
+    $('#gate-ref-row').hidden = !register;
+    if (register && !$('#gate-ref').value) $('#gate-ref').value = refFromLink();
     $('#gate-forgot').hidden = register;
     $('#gate-submit-label').textContent = register ? 'Tạo tài khoản' : 'Đăng nhập';
     $('#gate-password').setAttribute('autocomplete', register ? 'new-password' : 'current-password');
@@ -6313,7 +6571,7 @@ const App = {
     Modal.close();
     this.show('gate');
     // Từ trang giới thiệu bấm "Đăng ký học" (hoc.html#dang-ky): mở sẵn thẻ Đăng ký.
-    const wantRegister = !message && /^#dang-?ky$/i.test(location.hash);
+    const wantRegister = !message && (/^#dang-?ky$/i.test(location.hash) || !!refFromLink(true));
     this.setGateMode(wantRegister ? 'register' : 'login');
     if (wantRegister) { try { history.replaceState(null, '', location.pathname + location.search); } catch (err) { /* bỏ qua */ } }
     const error = $('#gate-error');
@@ -6342,7 +6600,8 @@ const App = {
     if (!EMAIL_RE.test(email)) { fail('email', '#gate-email'); return; }
     if (password.length < 6) { fail(register ? 'password' : 'invalid', '#gate-password'); return; }
     button.disabled = true;
-    const result = register ? await Account.register(name, email, password) : await Account.login(email, password);
+    const ref = String($('#gate-ref').value || '').trim().toUpperCase();
+    const result = register ? await Account.register(name, email, password, /^[0-9A-F]{6}$/.test(ref) ? ref : '') : await Account.login(email, password);
     button.disabled = false;
     if (!result.ok) { fail(result.reason, result.reason === 'exists' || result.reason === 'email' ? '#gate-email' : result.reason === 'name' ? '#gate-name' : '#gate-password'); return; }
     error.hidden = true;
@@ -6374,7 +6633,11 @@ const App = {
     Cloud.setStatus('ok');
     const up = userProgress();
     const lessons = APP_CONFIG.lessons;
-    let target = lessons.find((l) => l.id === up.lastLesson && lessonAccess(l) === 'open');
+    startOffer();
+    this.renderSale();
+    ui.resume = resumeTarget();
+    this.renderResume();
+    let target = ui.resume && ui.resume.lesson ? ui.resume.lesson : lessons.find((l) => l.id === up.lastLesson && lessonAccess(l) === 'open');
     if (!target) target = lessons.find((l) => lessonAccess(l) === 'open');
     if (!target) {   // chưa kích hoạt và không có bài học thử
       Player.destroy();
@@ -6416,6 +6679,82 @@ const App = {
       $('#user-chip').innerHTML = `<span class="size-6 shrink-0 grid place-items-center rounded-full bg-brand text-white text-xs font-semibold">${esc(initial)}</span><span class="max-sm:hidden truncate">${esc(label)}</span>`;
     }
     $('#btn-builder').hidden = !isTeacher();
+    this.renderStreak();
+  },
+  renderStreak() {
+    const chip = $('#streak-chip');
+    if (!chip) return;
+    if (!store.session || isTeacher()) { chip.hidden = true; return; }
+    const { n, today } = streakInfo();
+    chip.hidden = false;
+    chip.className = `h-9 px-2 flex items-center gap-1 rounded-lg text-sm font-bold tabular-nums hover:bg-paper ${today ? 'text-orange-500' : 'text-ink-3'}`;
+    const tip = today ? `Chuỗi ${n} ngày học liên tiếp` : n ? `Học hôm nay để giữ chuỗi ${n} ngày` : 'Học hôm nay để bắt đầu chuỗi ngày học';
+    chip.title = tip;
+    chip.setAttribute('aria-label', tip);
+    chip.innerHTML = `${icon('flame', `size-5 ${today ? 'fill-orange-400' : ''}`)}<span>${n}</span>${!today && n ? '<span class="size-1.5 rounded-full bg-rose-500 -ml-0.5 self-start mt-2"></span>' : ''}`;
+  },
+  // Thanh "Tiếp tục" khi vừa vào trang: bài kiểm tra đang chờ hoặc bước kế tiếp của bài đang học.
+  // Banner ngày sale: tên đợt, giá gói, đếm ngược; ẩn với người đã có toàn bộ bài hoặc đã đóng banner trong đợt này.
+  renderSale() {
+    const box = $('#sale-bar');
+    if (!box) return;
+    const promo = promoNow();
+    const session = store.session;
+    let hidden = !promo || !session || isTeacher() || hasEverything(session) || !(promo.bundles || []).length;
+    const key = promo ? `sale-hide:${promo.name}:${promo.from || ''}` : '';
+    if (!hidden) { try { hidden = sessionStorage.getItem(key) === '1'; } catch (err) { /* bỏ qua */ } }
+    if (hidden) { box.hidden = true; box.innerHTML = ''; return; }
+    const pay = APP_CONFIG.payment || {};
+    const total = APP_CONFIG.lessons.length;
+    const retail = (n) => Math.ceil(n / (Number(pay.blockSize) || 5)) * (Number(pay.blockPrice) || 50000);
+    const deals = promo.bundles.slice().sort((a, b) => b.count - a.count).map((b) => `<span class="whitespace-nowrap"><b>${esc(b.count >= total ? 'Trọn khóa' : b.label || b.count + ' bài')} ${vnd(b.price)}</b> <s class="text-white/60">${vnd(retail(b.count))}</s></span>`).join('<span class="text-white/40"> · </span>');
+    box.hidden = false;
+    box.dataset.key = key;
+    box.innerHTML = `<div class="flex items-center gap-2 p-1.5 pl-3 rounded-2xl bg-gradient-to-r from-rose-600 to-orange-500 text-white">
+      ${icon('party', 'size-5 shrink-0')}
+      <button type="button" data-action="sale-open" class="min-w-0 flex-1 text-left text-sm leading-snug">
+        <span class="font-bold">${esc(promo.name)}</span><span class="text-white/80"> · còn ${timeLeft(promo.left)}</span><br class="sm:hidden"><span class="max-sm:hidden"> · </span>${deals}
+      </button>
+      <button type="button" data-action="sale-open" class="shrink-0 h-9 px-3 rounded-xl bg-white text-rose-600 text-sm font-bold hover:bg-rose-50">Xem</button>
+      <button type="button" data-action="sale-close" aria-label="Đóng" class="size-8 shrink-0 grid place-items-center rounded-lg text-white/80 hover:bg-white/15 hover:text-white">${icon('x', 'size-4')}</button>
+    </div>`;
+  },
+  renderResume() {
+    const box = $('#resume');
+    if (!box) return;
+    const r = ui.resume;
+    if (!r) { box.hidden = true; box.innerHTML = ''; return; }
+    const { n, today } = streakInfo();
+    const streak = !today ? `<span class="max-sm:hidden shrink-0 inline-flex items-center gap-1 text-xs font-semibold text-orange-600">${icon('flame', 'size-4')}${n ? `Giữ chuỗi ${n} ngày` : 'Bắt đầu chuỗi ngày học'}</span>` : '';
+    let main, action;
+    if (r.offer) {
+      const pay = APP_CONFIG.payment || {};
+      const size = Number(pay.blockSize) || 5;
+      const left = offerLeft();
+      const bonus = left ? Number(pay.offerBonus) || 0 : 0;
+      const from = (Number(SETTINGS.trialLessons) || 0) + 1;
+      main = `<span class="font-semibold">Mở Bài ${from} – ${from + size - 1 + bonus} · ${vnd(pay.blockPrice || 50000)}</span>${left ? `<span class="text-ink-2"> · tặng ${bonus} bài, còn ${hoursLeft(left)}</span>` : ''}`;
+      action = `data-action="resume-go"`;
+    } else if (r.test) {
+      main = `<span class="font-semibold">${esc(r.test.title)}</span><span class="text-ink-2"> · ${esc(r.test.subtitle || '')} · ${TEST_MINUTES} phút</span>`;
+      action = `data-action="resume-go"`;
+    } else {
+      const lesson = r.lesson;
+      const left = r.tab ? partLeft(lesson, r.tab) : 0;
+      const unit = r.tab === 'video' ? 'câu hỏi' : r.tab === 'preview' ? 'mục' : 'câu';
+      main = `<span class="font-semibold">${esc(lesson.title)}</span>${r.tab ? `<span class="text-ink-2"> · ${esc(TAB_META[r.tab].label)}${left ? ` · còn ${left} ${unit}` : ''}</span>` : ''}`;
+      action = `data-action="resume-go"`;
+    }
+    box.hidden = false;
+    box.innerHTML = `<div class="flex items-center gap-2 p-1.5 pl-2 bg-brand-soft border border-brand/20 rounded-2xl">
+      <button type="button" ${action} class="min-w-0 flex-1 flex items-center gap-2.5 text-left text-sm">
+        <span class="size-9 shrink-0 grid place-items-center rounded-xl bg-brand text-white">${icon(r.offer ? 'key' : r.test ? 'trophy' : 'play', 'size-4')}</span>
+        <span class="min-w-0 line-clamp-2 leading-snug">${main}</span>
+      </button>
+      ${streak}
+      <button type="button" data-action="resume-go" class="shrink-0 h-9 px-3 rounded-xl bg-brand text-white text-sm font-semibold hover:bg-brand-dark">${r.offer ? 'Mở khóa' : r.test ? 'Làm bài' : 'Tiếp tục'}</button>
+      <button type="button" data-action="resume-close" aria-label="Đóng" class="size-8 shrink-0 grid place-items-center rounded-lg text-ink-3 hover:bg-white/60 hover:text-ink">${icon('x', 'size-4')}</button>
+    </div>`;
   },
 
   /* Chọn bài */
@@ -6438,6 +6777,7 @@ const App = {
       return;
     }
     applyTestRedo(null);
+    if (ui.resume && ui.resume.lesson && ui.resume.lesson.id !== id) { ui.resume = null; this.renderResume(); }
     if (ui.lessonId === id && !ui.testId && !(options && options.force)) return;
     ui.testId = null;
     Voice.release();
@@ -6487,7 +6827,14 @@ const App = {
     const p = LP(lessonId);
     const st = lessonStatus(lesson);
     const up = userProgress();
+    const firstToday = !up.days.includes(dayKey(new Date()));
     addUnique(up.days, dayKey(new Date()));
+    if (firstToday && !isTeacher()) {
+      const n = studyStreak(up.days);
+      this.renderStreak();
+      if (ui.resume) this.renderResume();
+      if (n >= 2) toast(`Chuỗi ${n} ngày học liên tiếp!`, 'ok', 3200);
+    }
     let unlockedNext = null;
     if (checkLessonUnlock(lessonId) && !p.done) {
       p.done = true;
@@ -6500,6 +6847,11 @@ const App = {
       ui.justUnlocked = unlockedNext ? unlockedNext.id : null;
       confettiBurst();
       toast(unlockedNext ? `Đã mở khóa ${unlockedNext.title}` : `Hoàn thành ${lesson.title}`, 'ok', 4200);
+      if (startOffer() || (trialDone() && !store.session.active && !store.session.expired && !unlockedNext)) {
+        ui.resume = resumeTarget();
+        this.renderResume();
+        setTimeout(() => { if (ui.view === 'app' && $('#modal').hidden) Modal.offer(lesson); }, 1600);
+      }
     }
     persist();
     Cloud.schedule();
@@ -6645,6 +6997,25 @@ const App = {
 /* 11. XỬ LÝ THAO TÁC CỦA HỌC VIÊN                                             */
 /* ========================================================================== */
 const Actions = {
+  'resume-go'() {
+    const r = ui.resume;
+    if (r && r.offer) { Modal.activate('pay'); return; }
+    ui.resume = null;
+    App.renderResume();
+    if (!r) return;
+    if (r.test) { Tests.open(r.test.id); return; }
+    if (ui.lessonId !== r.lesson.id) App.openLesson(r.lesson.id);
+    else if (r.tab && ui.tab !== r.tab) App.setTab(r.tab);
+    const panel = $('#panel');
+    if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  },
+  'resume-close'() { ui.resume = null; App.renderResume(); },
+  'sale-open'() { ui.pick = null; Modal.activate('pay'); },
+  'sale-close'() {
+    const key = ($('#sale-bar') || {}).dataset ? $('#sale-bar').dataset.key : '';
+    try { if (key) sessionStorage.setItem(key, '1'); } catch (err) { /* bỏ qua */ }
+    App.renderSale();
+  },
   /* ----- Điều hướng ----- */
   tab(button) { App.setTab(button.dataset.tab); },
   'open-lesson'(button) { App.openLesson(button.dataset.id); },
@@ -6751,6 +7122,23 @@ const Actions = {
     Modal.updatePick();
   },
   'pick-clear'() { ui.pick.clear(); Modal.updatePick(); },
+  'pick-bundle'(button) {
+    const want = Number(button.dataset.count) || 0;
+    ui.pick.clear();
+    $$('#modal-card .pick-chip').filter((b) => !b.disabled).slice(0, want).forEach((b) => ui.pick.add(Number(b.dataset.n)));
+    Modal.updatePick();
+  },
+  async 'invite-share'() {
+    const link = inviteLink();
+    if (!link) return;
+    const bonus = (APP_CONFIG.payment || {}).referralBonus || '';
+    const text = `Học tiếng Trung online cùng mình ở ${APP_CONFIG.brand || 'Riying Laoshi'} nhé! Đăng ký bằng link này${bonus ? `, đóng học phí là cả hai được tặng ${bonus}` : ''}:`;
+    if (navigator.share) {
+      try { await navigator.share({ title: APP_CONFIG.brand || 'E-Learning', text, url: link }); return; } catch (err) { if (err && err.name === 'AbortError') return; }
+    }
+    const ok = await copyText(`${text} ${link}`);
+    toast(ok ? 'Đã sao chép lời mời, dán vào Zalo để gửi bạn' : 'Chưa sao chép được', ok ? 'ok' : 'err', 3000);
+  },
   'pick-month'(button) { ui.months = Math.min(24, Math.max(0, (ui.months || 0) + Number(button.dataset.d))); Modal.updatePick(); },
   async paid(button) {
     const session = store.session;
@@ -6759,7 +7147,7 @@ const Actions = {
     button.disabled = true;
     if (label) label.textContent = 'Đang gửi…';
     let result;
-    if (Cloud.enabled()) result = await Account.request({ action: 'notify', email: session.email, token: session.token, kind: button.dataset.kind, plan: button.dataset.plan || '', lessons: button.dataset.lessons || '', merged: button.dataset.merged || '', months: Number(button.dataset.months) || 0, until: button.dataset.until || '' });
+    if (Cloud.enabled()) result = await Account.request({ action: 'notify', email: session.email, token: session.token, kind: button.dataset.kind, plan: button.dataset.plan || '', lessons: button.dataset.lessons || '', merged: button.dataset.merged || '', months: Number(button.dataset.months) || 0, until: button.dataset.until || '', offer: button.dataset.offer || '' });
     else result = { ok: true };
     if (result.ok) {
       if (label) label.textContent = 'Đã báo cho giáo viên';
@@ -7653,7 +8041,7 @@ const Tests = {
 
 /* ----- Thao tác trong bài kiểm tra ----- */
 Object.assign(Actions, {
-  'open-test'(button) { Tests.open(button.dataset.test); },
+  'open-test'(button) { if (ui.resume) { ui.resume = null; App.renderResume(); } Tests.open(button.dataset.test); },
   'test-pick'(button) {
     if (!ui.test || ui.test.submitted || !ui.test.startedAt) return;
     ui.test.ans[button.dataset.key] = Number(button.dataset.i);
@@ -7911,7 +8299,24 @@ const Board = {
       const note = test
         ? `<p class="flex items-center gap-2 text-sm text-ink-2">${icon('trophy', 'size-4 text-gold')}<span>Hạng 1 tháng nhận <b class="text-gold">${esc(APP_CONFIG.testPrize || '')}</b>${closed ? '' : ', nhận từ ngày 1 tháng sau'} · Chỉ tính người làm bài lần đầu trong tháng. Điểm = (Quá trình + Kiểm tra × 2) ÷ 3; Kiểm tra: điểm máy chấm; Quá trình: điểm Nói trung bình 5 bài.</span></p>`
         : '';
-      body = `${note}${items ? `<ol class="mt-2 flex flex-col gap-1">${items}</ol>` : `<p class="py-8 text-center text-sm text-ink-3">Chưa có ai</p>`}`;
+      // Mục tiêu nhỏ: còn bao nhiêu bài để vượt người xếp ngay trên mình.
+      let chase = '';
+      if (!test && !isTeacher()) {
+        const L = this.tab === 'month' ? (r) => (r.ml && r.ml[this.month]) || 0 : (r) => r.lessons || 0;
+        const at = list.findIndex((r) => r.me);
+        const live = this.tab === 'total' || this.month === now;
+        const line = (ic, text) => `<p class="flex items-center gap-2 px-3 py-2 rounded-xl bg-amber-50 text-sm text-ink">${icon(ic, 'size-4 shrink-0 text-gold')}<span>${text}</span></p>`;
+        if (at === 0 && list.length > 1) chase = line('crown', 'Bạn đang dẫn đầu! Học thêm để giữ hạng 1.');
+        else if (at > 0 && live) {
+          const above = list[at - 1];
+          const need = Math.max(1, L(above) - L(list[at]) + 1);
+          chase = line('target', `Còn <b>${need} bài</b> nữa là vượt <b>${esc(above.name || '—')}</b> lên hạng ${at}.`);
+        } else if (at < 0 && live && list.length) {
+          chase = line('target', 'Vào học hôm nay để có tên trong bảng' + (this.tab === 'month' ? ' tháng này.' : '.'));
+        }
+        if (!live) chase = '';
+      }
+      body = `${note}${chase}${items ? `<ol class="mt-2 flex flex-col gap-1">${items}</ol>` : `<p class="py-8 text-center text-sm text-ink-3">Chưa có ai</p>`}`;
     }
     return `<div id="board">
       <div class="flex items-center gap-3">
@@ -8512,8 +8917,13 @@ async function boot() {
   }
 
   // Quay lại tab / mở lại ứng dụng: hỏi lại máy chủ (cô vừa kích hoạt, vừa thêm bài, vừa gia hạn…).
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncAccount(60000); });
-  window.addEventListener('focus', () => syncAccount(60000));
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') { syncAccount(60000); Updater.check(true); }
+    else Updater.hiddenAt = Date.now();
+  });
+  window.addEventListener('focus', () => { syncAccount(60000); Updater.check(false); });
+  Updater.start();
+  setInterval(() => { if (ui.view === 'app' && document.visibilityState === 'visible') App.renderSale(); }, 60000);
   // Đang chờ kích hoạt: cứ 3 phút hỏi lại một lần (chỉ khi đang mở trang).
   setInterval(() => { if (store.session && !store.session.active && document.visibilityState === 'visible') syncAccount(170000); }, 180000);
 
@@ -8561,6 +8971,71 @@ async function syncAccount(minGap = 0) {
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
 else boot();
+
+/* ---------- Tự cập nhật khi giáo viên tải bản mới lên ---------- */
+// Chỉ hỏi "nhãn phiên bản" của trang (yêu cầu HEAD, gần như không tốn băng thông), không tải lại cả trang.
+// Có bản mới: nếu học viên vừa quay lại trang và không đang làm dở việc gì → lưu tiến trình rồi tự tải lại;
+// còn đang học → hiện nút nhỏ "Có bản mới · Tải lại".
+const Updater = {
+  base: null,
+  checkedAt: 0,
+  hiddenAt: 0,
+  ready: false,
+  async tag() {
+    if (!/^https?:$/.test(location.protocol)) return null;
+    try {
+      const res = await fetch(location.pathname + '?v=' + Date.now(), { method: 'HEAD', cache: 'no-store' });
+      if (!res.ok) return null;
+      return res.headers.get('etag') || res.headers.get('last-modified') || null;
+    } catch (err) { return null; }
+  },
+  async start() {
+    this.base = await this.tag();
+    this.checkedAt = Date.now();
+    setInterval(() => { if (document.visibilityState === 'visible') this.check(false); }, 15 * 60000);
+  },
+  busy() {
+    return !!(ui.testId || (typeof Voice !== 'undefined' && Voice.session) || (typeof Player !== 'undefined' && Player.isLocked && Player.isLocked()) || !$('#modal').hidden);
+  },
+  async check(returning) {
+    if (!this.base) return;
+    const away = returning && this.hiddenAt && Date.now() - this.hiddenAt > 60000;
+    if (!this.ready) {
+      if (Date.now() - this.checkedAt < (away ? 30000 : 5 * 60000)) return;
+      this.checkedAt = Date.now();
+      const now = await this.tag();
+      if (!now || now === this.base) return;
+      this.ready = true;
+    }
+    if (away && !this.busy()) this.reload();
+    else this.showBar();
+  },
+  showBar() {
+    if ($('#update-bar')) return;
+    const bar = document.createElement('div');
+    bar.id = 'update-bar';
+    bar.className = 'fixed z-50 bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-2 pl-4 pr-1.5 py-1.5 rounded-full bg-stage text-white text-sm shadow-xl';
+    bar.innerHTML = `${icon('sparkle', 'size-4 text-amber-300')}<span class="whitespace-nowrap">Có bản mới</span>
+      <button type="button" class="h-8 px-3 rounded-full bg-white text-brand font-semibold hover:bg-brand-soft">Tải lại</button>`;
+    bar.querySelector('button').addEventListener('click', () => this.reload(true));
+    document.body.appendChild(bar);
+  },
+  async reload(byUser) {
+    // Chặn tải lại liên tục (phòng khi máy chủ trả nhãn phiên bản khác nhau cho cùng một bản)
+    try {
+      const last = Number(sessionStorage.getItem('auto-reload') || 0);
+      if (!byUser && Date.now() - last < 10 * 60000) { this.showBar(); return; }
+      sessionStorage.setItem('auto-reload', String(Date.now()));
+    } catch (err) { /* bỏ qua */ }
+    try { persist(); } catch (err) { /* bỏ qua */ }
+    try {
+      if (store.session && Cloud.enabled() && (Cloud.dirty || Cloud.busy)) {
+        await Promise.race([Cloud.flush(), new Promise((r) => setTimeout(r, 4000))]);
+      }
+    } catch (err) { /* vẫn còn bản lưu trên máy */ }
+    location.reload();
+  }
+};
 </script>
 
 </body>
