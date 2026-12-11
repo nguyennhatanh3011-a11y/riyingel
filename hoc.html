@@ -13793,7 +13793,14 @@ ADS.init();
   #bb-fab { bottom: 84px; }
   #bb-panel, #bb-say { bottom: 160px; }
   @media (min-width: 640px) { #bb-fab { bottom: 88px; } #bb-panel, #bb-say { bottom: 180px; } }
-  #bb-panel { max-height: min(68vh, 600px); }
+  #bb-panel { max-height: calc(100dvh - 176px); }
+  #bb-chips { max-height: 30dvh; overflow-y: auto; }
+  #bb-log { min-height: 150px; }
+  /* Màn hình rộng: khung chat nằm bên trái Bánh Bao, rộng và cao hơn */
+  @media (min-width: 640px) {
+    #bb-panel { width: 460px; right: 128px; bottom: 24px; height: min(calc(100dvh - 48px), 760px); max-height: none; }
+    #bb-say { right: 128px; bottom: 40px; }
+  }
 </style>
 </body>
 </html>
