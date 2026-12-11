@@ -13788,17 +13788,46 @@ const ADS = {
 ADS.init();
 </script>
 
+<script>
+/* Bánh Bao: gom chỉ mục thành nhóm, bấm nhóm mới hiện mục con */
+(() => {
+  const GROUPS = [
+    { id: 'g-hoc', e: '📖', label: 'Cách học', items: ['lesson', 'video', 'speak', 'write', 'review', 'test'] },
+    { id: 'g-tk', e: '👤', label: 'Tài khoản', items: ['buy', 'free', 'account', 'app'] }
+  ];
+  const chip = (attr, text, hi) => `<button type="button" ${attr} class="h-9 px-3 rounded-full border text-sm font-medium ${hi ? 'border-brand bg-brand-soft text-brand font-semibold' : 'border-line bg-paper text-ink-2 hover:border-brand hover:text-brand'}">${text}</button>`;
+  const avail = (id) => { const t = BB_TOPICS.find((x) => x.id === id); return t && (BB.inApp() || !t.app) ? t : null; };
+  BB.chips = function (gid) {
+    const box = document.getElementById('bb-chips');
+    const g = GROUPS.find((x) => x.id === gid);
+    if (g) {
+      box.innerHTML = chip('data-bb-back', '‹ Quay lại') + g.items.map(avail).filter(Boolean).map((t) => chip(`data-bb-topic="${t.id}"`, esc(t.label))).join('');
+      return;
+    }
+    const parts = [];
+    if (avail('tour')) parts.push(chip('data-bb-topic="tour"', '🧭 Đi một vòng', true));
+    GROUPS.forEach((x) => { if (x.items.some(avail)) parts.push(chip(`data-bb-group="${x.id}"`, `${x.e} ${x.label}`)); });
+    if (avail('contact')) parts.push(chip('data-bb-topic="contact"', '💬 Hỏi cô giáo'));
+    const known = new Set(['tour', 'contact'].concat(...GROUPS.map((x) => x.items)));
+    BB_TOPICS.filter((t) => !known.has(t.id) && avail(t.id)).forEach((t) => parts.push(chip(`data-bb-topic="${t.id}"`, esc(t.label))));
+    box.innerHTML = parts.join('');
+  };
+  const topic = BB.topic.bind(BB);
+  BB.topic = function (id) { topic(id); if (id !== 'tour') BB.chips(); };
+  document.addEventListener('click', (e) => {
+    const g = e.target.closest('[data-bb-group]');
+    if (g) { BB.chips(g.dataset.bbGroup); return; }
+    if (e.target.closest('[data-bb-back]')) BB.chips();
+  });
+})();
+</script>
+
 <style>
-  /* Chừa chỗ cho nhãn "Powered by Netlify" ở góc dưới bên phải: đưa Bánh Bao và khung chat lên cao hơn. */
-  #bb-fab { bottom: 84px; }
-  #bb-panel, #bb-say { bottom: 160px; }
-  @media (min-width: 640px) { #bb-fab { bottom: 88px; } #bb-panel, #bb-say { bottom: 180px; } }
-  #bb-panel { max-height: calc(100dvh - 176px); }
-  #bb-chips { max-height: 30dvh; overflow-y: auto; }
-  #bb-log { min-height: 150px; }
-  /* Màn hình rộng: khung chat nằm bên trái Bánh Bao, rộng và cao hơn */
+  /* Khung chat gọn: không quá nửa trang */
+  #bb-panel { max-height: min(50dvh, 460px); }
+  #bb-log { min-height: 96px; }
   @media (min-width: 640px) {
-    #bb-panel { width: 460px; right: 128px; bottom: 24px; height: min(calc(100dvh - 48px), 760px); max-height: none; }
+    #bb-panel { width: 380px; right: 128px; bottom: 24px; max-height: min(50dvh, 480px); }
     #bb-say { right: 128px; bottom: 40px; }
   }
 </style>
