@@ -364,6 +364,19 @@ const APP_CONFIG = {
     tet: { from: "2027-01-25", to: "2027-02-21" }   // những ngày hiện đèn lồng, câu đối, hoa mai và lì xì
   },
 
+  // Ứng dụng trên Google Play: học miễn phí mọi bài đã có video (theo thứ tự, xong bài trước mở bài sau), có quảng cáo,
+  // không hiện học phí, mã QR, đợt sale. Trên trang web vẫn thu học phí như cũ và không có quảng cáo.
+  // Đổi thành false nếu muốn app cũng thu phí như web (khi đó phải dùng thanh toán của Google Play).
+  freeInApp: true,
+
+  // Quảng cáo Google AdSense — CHỈ hiện trong ứng dụng Google Play. Dán mã nhà xuất bản (ca-pub-…) và mã các đơn vị quảng cáo.
+  // Để trống = không hiện quảng cáo. Xem trước chỗ đặt quảng cáo trên máy tính: thêm ?ads=demo vào cuối link hoc.html.
+  ads: {
+    client: "",        // ví dụ "ca-pub-1234567890123456"
+    slotBanner: "",    // đơn vị "Hiển thị" ngang: dải dưới phần bài học
+    slotBreak: ""      // đơn vị "Hiển thị" vuông: hiện ở màn kết thúc (xong trò chơi, ôn xong sổ từ, diễn xong nhập vai)
+  },
+
   // Thanh toán: hiện trong hộp "Kích hoạt / Gia hạn". qrImage = tên file ảnh QR đặt cạnh hoc.html trên GitHub (để trống = không hiện ảnh).
   // Các dòng để trống sẽ tự ẩn. Nội dung chuyển khoản luôn là email tài khoản của học viên.
   payment: {
@@ -5700,12 +5713,29 @@ const lessonIndex = (id) => APP_CONFIG.lessons.findIndex((l) => l.id === id);
 const STORAGE_KEY = 'riying-elearning:v1';
 const store = { session: null, progress: {} };
 
+// Đang chạy trong ứng dụng Google Play (Trusted Web Activity): Chrome mở trang với document.referrer = "android-app://<tên gói>".
+// Nhớ trong phiên (sessionStorage) để khi chuyển trang trong app vẫn nhận ra. Trên máy tính thử bằng ?src=play (chỉ ở localhost).
+const APP_MODE = (() => {
+  try {
+    const local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+    if (/^android-app:\/\//.test(document.referrer) || (local && /(^|[?&])src=play(&|$)/.test(location.search))) sessionStorage.setItem('riying-play', '1');
+    return sessionStorage.getItem('riying-play') === '1';
+  } catch (err) { return false; }
+})();
+const FREE_APP = APP_MODE && APP_CONFIG.freeInApp !== false;
+// Trong app: học viên chưa đóng phí coi như đã kích hoạt trọn khóa (không hạn dùng) nhưng là gói miễn phí → học theo thứ tự.
+// Học viên đã đóng phí trên web giữ nguyên gói (học tự do mọi bài đã mua; bài chưa mua vẫn học được trong app).
+function freeSession(session) {
+  if (!FREE_APP || !session || session.role === 'teacher') return session;
+  if (session.active) return Object.assign({}, session, { maxLessons: 0, expired: false, expiresAt: '' });
+  return Object.assign({}, session, { active: true, expired: false, expiresAt: '', maxLessons: 0, plan: (session.plan ? session.plan + ' · ' : '') + 'Miễn phí' });
+}
 function loadStore() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return;
     const data = JSON.parse(raw);
-    store.session = data.session || null;
+    store.session = freeSession(data.session || null);
     store.progress = data.progress && typeof data.progress === 'object' ? data.progress : {};
   } catch (err) {
     store.session = null;
@@ -7459,12 +7489,12 @@ const Account = {
   },
   // Ghi phiên đăng nhập vào máy sau khi máy chủ chấp nhận.
   apply(result) {
-    store.session = Object.assign({}, result.student, { token: result.token, loginAt: Date.now() });
+    store.session = freeSession(Object.assign({}, result.student, { token: result.token, loginAt: Date.now() }));
     persist();
     if (result.state) mergeProgress(result.state);
   },
   async register(name, email, password, ref) {
-    const result = await this.request({ action: 'register', name, email: cleanEmail(email), password, ref: ref || '' });
+    const result = await this.request({ action: 'register', name, email: cleanEmail(email), password, ref: ref || '', app: APP_MODE });
     if (result.ok) this.apply(result);
     return result;
   },
@@ -7479,7 +7509,7 @@ const Account = {
     if (!session) return { ok: false, reason: 'session' };
     const result = await this.request({ action: 'me', email: session.email, token: session.token });
     if (result.ok && store.session && store.session.email === session.email) {
-      store.session = Object.assign({}, store.session, result.student);
+      store.session = freeSession(Object.assign({}, store.session, result.student));
       persist();
       if (result.state) mergeProgress(result.state);
     }
@@ -13662,5 +13692,108 @@ Board.classRows = function () {
   };
 })();
 </script>
+<!-- ===================================================================== -->
+<!-- THÊM (đợt 4): Ứng dụng Google Play — học miễn phí + quảng cáo AdSense -->
+<!-- ===================================================================== -->
+<script>
+/* ============================ HỌC MIỄN PHÍ ============================ */
+(function freeModeUi() {
+  if (!FREE_APP) return;
+  // Không bán bài: ẩn dải sale, hộp mời bạn (thưởng bài khi đóng học phí), mục học phí của Bánh Bao, nút sale trong lì xì.
+  const renderSale = App.renderSale.bind(App);
+  App.renderSale = function () { const box = document.getElementById('sale-bar'); if (box) { box.hidden = true; box.innerHTML = ''; } };
+  window.inviteHtml = function () { return ''; };
+  try { inviteHtml = function () { return ''; }; } catch (e) { /* bỏ qua */ }
+  window.promoNow = function () { return null; };
+  try { promoNow = function () { return null; }; } catch (e) { /* bỏ qua */ }
+  try { startOffer = function () { return false; }; } catch (e) { /* bỏ qua */ }
+  Modal.offer = function () {};
+  Modal.activate = function () { toast('Trên ứng dụng, mọi bài có video đều học miễn phí. Học xong bài trước là bài sau tự mở.', 'ok', 4200); };
+  const buy = BB_TOPICS.findIndex((t) => t.id === 'buy');
+  if (buy >= 0) BB_TOPICS.splice(buy, 1, { id: 'free', label: 'Học có mất phí không?', say: ['Toàn bộ bài học đều miễn phí! Bạn chỉ cần tạo tài khoản để lưu tiến trình, sổ từ và điểm của mình.', 'Học xong bài trước thì bài sau tự mở. Cố lên nhé! 加油!'] });
+  void renderSale;
+})();
+
+/* ============================ QUẢNG CÁO (Google AdSense) ============================
+   Chỉ đặt ở chỗ không chen vào lúc học: một dải dưới phần bài học và một ô ở màn kết thúc
+   (xong trò chơi, ôn xong sổ từ, sửa xong sổ lỗi, diễn xong nhập vai, đọc theo xong).
+   Không hiện khi xem video có câu hỏi, khi làm bài kiểm tra, với tài khoản giáo viên. */
+const ADS = {
+  cfg: Object.assign({ client: '', slotBanner: '', slotBreak: '' }, APP_CONFIG.ads || {}),
+  demo: /(^|[?&])ads=demo(&|$)/.test(location.search),
+  loaded: false,
+  on() { return (this.demo || (APP_MODE && !!this.cfg.client)) && !!store.session && !isTeacher(); },
+  load() {
+    if (this.loaded || this.demo || !this.cfg.client) return;
+    this.loaded = true;
+    const s = document.createElement('script');
+    s.async = true;
+    s.crossOrigin = 'anonymous';
+    s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + encodeURIComponent(this.cfg.client);
+    document.head.appendChild(s);
+  },
+  unit(slot, kind) {
+    if (this.demo) {
+      return `<div class="w-full ${kind === 'break' ? 'h-[250px] max-w-[300px] mx-auto' : 'h-[90px]'} rounded-lg border-2 border-dashed border-line bg-paper grid place-items-center text-xs text-ink-3">Chỗ quảng cáo ${kind === 'break' ? '300×250' : 'ngang'}</div>`;
+    }
+    if (!slot) return '';
+    return kind === 'break'
+      ? `<ins class="adsbygoogle" style="display:inline-block;width:300px;height:250px" data-ad-client="${esc(this.cfg.client)}" data-ad-slot="${esc(slot)}"></ins>`
+      : `<ins class="adsbygoogle" style="display:block;width:100%;height:90px" data-ad-client="${esc(this.cfg.client)}" data-ad-slot="${esc(slot)}" data-ad-format="horizontal" data-full-width-responsive="false"></ins>`;
+  },
+  fill(box) {
+    if (!box || box.dataset.adDone) return;
+    box.dataset.adDone = '1';
+    const html = this.unit(box.dataset.ad === 'break' ? this.cfg.slotBreak : this.cfg.slotBanner, box.dataset.ad);
+    if (!html) { box.remove(); return; }
+    box.innerHTML = `<p class="mb-1 text-[10px] tracking-wide text-ink-3 text-center">Quảng cáo</p><div class="text-center">${html}</div>`;
+    if (!this.demo) { this.load(); try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) { /* trình chặn quảng cáo: bỏ qua */ } }
+  },
+  // Dải ngang dưới phần bài học: tạo một lần, không tải lại liên tục.
+  banner() {
+    const panel = document.getElementById('panel');
+    if (!panel) return;
+    let box = document.getElementById('ad-main');
+    const show = this.on() && !ui.testId;
+    if (!box && show) {
+      panel.insertAdjacentHTML('afterend', '<div id="ad-main" data-ad="banner" class="shrink-0 min-w-0 rounded-2xl bg-surface border border-line px-3 pt-1.5 pb-2"></div>');
+      box = document.getElementById('ad-main');
+      this.fill(box);
+    }
+    if (box) box.hidden = !show;
+  },
+  init() {
+    if (!this.demo && !(APP_MODE && this.cfg.client)) return;
+    // Ô quảng cáo ở màn kết thúc: chèn chỗ trống, rồi điền khi hiện ra.
+    const breakBox = () => (this.on() ? '<div data-ad="break" class="mt-4"></div>' : '');
+    const wrapEnd = (obj, method, test) => {
+      const orig = obj[method].bind(obj);
+      obj[method] = function () {
+        const r = orig.apply(this, arguments);
+        if (test()) { const card = document.getElementById('modal-card'); if (card && !card.querySelector('[data-ad="break"]')) { card.insertAdjacentHTML('beforeend', breakBox()); card.querySelectorAll('[data-ad="break"]').forEach((b) => ADS.fill(b)); } }
+        return r;
+      };
+    };
+    wrapEnd(G, 'render', () => G.s && G.s.over);
+    wrapEnd(SRS, 'render', () => !SRS.s);
+    wrapEnd(MISS, 'render', () => !MISS.s);
+    wrapEnd(RP, 'render', () => RP.s && RP.s.phase === 'done');
+    wrapEnd(KARA, 'finish', () => true);
+    const renderPanel = App.renderPanel.bind(App);
+    App.renderPanel = function () { renderPanel(); ADS.banner(); };
+    new MutationObserver(() => this.banner()).observe(document.getElementById('view-app'), { attributes: true, attributeFilter: ['hidden'] });
+    this.banner();
+  }
+};
+ADS.init();
+</script>
+
+<style>
+  /* Chừa chỗ cho nhãn "Powered by Netlify" ở góc dưới bên phải: đưa Bánh Bao và khung chat lên cao hơn. */
+  #bb-fab { bottom: 84px; }
+  #bb-panel, #bb-say { bottom: 160px; }
+  @media (min-width: 640px) { #bb-fab { bottom: 88px; } #bb-panel, #bb-say { bottom: 180px; } }
+  #bb-panel { max-height: min(68vh, 600px); }
+</style>
 </body>
 </html>
