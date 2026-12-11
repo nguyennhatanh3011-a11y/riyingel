@@ -16,19 +16,19 @@
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Riying Laoshi · Học tiếng Trung tại nhà</title>
-<meta name="description" content="Học tiếng Trung tại nhà cùng Riying Laoshi: 30 bài video, luyện Nghe – Nói – Đọc – Viết, máy chấm phát âm, kiểm tra sau mỗi 5 bài. Học thử Bài 1 miễn phí, từ 50.000đ / 5 bài.">
+<meta name="description" content="Học tiếng Trung tại nhà cùng Riying Laoshi: 54 bài học qua video (4 cuốn sách), luyện Nghe – Nói – Đọc – Viết, máy chấm phát âm, câu hỏi ngay trong video. Học thử Bài 1 miễn phí, từ 50.000đ / 5 bài.">
 <meta name="robots" content="index, follow">
 <!-- Dán thẻ xác minh Google Search Console đè lên dòng dưới -->
 <meta name="google-site-verification" content="Oa2PIw_-T5utGr3-Fgact6PvZmmLOqomOUssrBt1ZUs" />
 <link rel="canonical" href="https://riyingelearning.netlify.app/">
 <link rel="icon" type="image/png" href="logo-icon.png">
 <link rel="apple-touch-icon" href="logo-icon.png">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#faf5ec">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="vi_VN">
 <meta property="og:url" content="https://riyingelearning.netlify.app/">
 <meta property="og:title" content="Riying Laoshi · Học tiếng Trung tại nhà">
-<meta property="og:description" content="30 bài video, luyện Nghe – Nói – Đọc – Viết, máy chấm phát âm. Học thử Bài 1 miễn phí, từ 50.000đ / 5 bài.">
+<meta property="og:description" content="54 bài học qua video, luyện Nghe – Nói – Đọc – Viết, máy chấm phát âm. Học thử Bài 1 miễn phí, từ 50.000đ / 5 bài.">
 <meta property="og:image" content="https://riyingelearning.netlify.app/banner.jpg">
 <meta property="og:image:width" content="1600">
 <meta property="og:image:height" content="497">
@@ -38,7 +38,7 @@
   "@context": "https://schema.org",
   "@type": "Course",
   "name": "Học tiếng Trung tại nhà cùng Riying Laoshi",
-  "description": "30 bài video luyện Nghe, Nói, Đọc, Viết cho người mới bắt đầu, chia 6 chặng, mỗi chặng 5 bài và một bài kiểm tra.",
+  "description": "54 bài học qua video luyện Nghe, Nói, Đọc, Viết cho người mới bắt đầu, theo 4 cuốn sách.",
   "url": "https://riyingelearning.netlify.app/",
   "inLanguage": "vi",
   "provider": { "@type": "Person", "name": "Riying Laoshi", "url": "https://riyingelearning.netlify.app/" },
@@ -48,50 +48,63 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&display=swap&text=%E5%AD%A6%E4%B9%A0%E6%B1%89%E8%AF%AD%E5%90%AC%E8%AF%B4%E8%AF%BB%E5%86%99%E8%80%83%E8%B5%9B%E6%97%A5%E8%8B%B1%E4%BD%A0%E5%A5%BD%E4%B8%80%E4%BA%8C%E4%B8%89%E5%9B%9B%E7%A6%8F">
 <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 <style type="text/tailwindcss">
-/* Cùng bộ màu, phông và họa tiết ô 田字格 với hoc.html. Bố cục: một cột, thẻ trắng trên nền giấy lam. */
+/* Cùng bộ màu với hoc.html: đỏ son, vàng nghệ trên nền giấy ngà, như logo 日英. */
 @theme {
   --font-sans: "Be Vietnam Pro", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-hanzi: "Kaiti SC", "STKaiti", "KaiTi", "KaiTi_GB2312", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", sans-serif;
-  --font-pinyin: "Segoe UI", Roboto, "SF Pro Text", "Helvetica Neue", "Noto Sans", Arial, sans-serif;
-  --color-paper: #f2f4f9;
+  --font-brush: "Ma Shan Zheng", "STKaiti", "KaiTi", "Kaiti SC", serif;
+  --font-hanzi: "Kaiti SC", "STKaiti", "KaiTi", "KaiTi_GB2312", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --color-paper: #faf5ec;
+  --color-paper-2: #f4ead9;
   --color-surface: #ffffff;
-  --color-ink: #16203a;
-  --color-ink-2: #55607a;
-  --color-ink-3: #8a93a8;
-  --color-line: #dde3ee;
-  --color-brand: #1f47b4;
-  --color-brand-dark: #17378f;
-  --color-brand-soft: #e9effc;
-  --color-stage: #0e1630;
-  --color-stage-2: #1b2750;
-  --color-seal: #b3261e;
-  --color-gold: #a16207;
+  --color-ink: #2b1d18;
+  --color-ink-2: #6e5b52;
+  --color-ink-3: #a8958b;
+  --color-line: #eee1cf;
+  --color-brand: #c8322b;
+  --color-brand-dark: #a0231d;
+  --color-brand-soft: #fdebe6;
+  --color-gold: #e9a21b;
+  --color-gold-dark: #9a6406;
+  --color-gold-soft: #fff3d6;
+  --color-jade: #0f8a6a;
+  --color-jade-soft: #e3f5ee;
+  --color-night: #2a1712;
 }
 @layer base {
+  html { scroll-behavior: smooth; }
   body { background: var(--color-paper); color: var(--color-ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
   :focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
-  ::selection { background: var(--color-brand-soft); }
+  ::selection { background: var(--color-gold-soft); }
   h1, h2, h3 { text-wrap: balance; }
 }
 @layer components {
   .ico { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .brush { font-family: var(--font-brush); font-weight: 400; }
   .hz { font-family: var(--font-hanzi); }
-  .py { font-family: var(--font-pinyin); }
-  .seal { display: inline-grid; place-items: center; flex: none; background: var(--color-seal); color: #fff; font-family: var(--font-hanzi); font-weight: 600; line-height: 1; border-radius: 22%; box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / .28); }
-  .tian {
-    --g: var(--color-line);
-    display: grid; place-items: center; aspect-ratio: 1; line-height: 1; font-family: var(--font-hanzi);
-    border: 1.5px solid var(--color-ink-3); border-radius: 12%;
-    background:
-      repeating-linear-gradient(90deg, var(--g) 0 5px, transparent 5px 10px) center / 100% 1.5px no-repeat,
-      repeating-linear-gradient(0deg, var(--g) 0 5px, transparent 5px 10px) center / 1.5px 100% no-repeat,
-      var(--color-surface);
-  }
-  .tian-dark { --g: #3a4f9c; border-color: #4f6bd0; background-color: #131d3d; color: #fff; }
   .gutter { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  /* Họa tiết mây tường vân, vẽ bằng SVG */
+  .clouds {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='96' viewBox='0 0 160 96'%3E%3Cg fill='none' stroke='%23e9a21b' stroke-width='2' stroke-linecap='round' opacity='.35'%3E%3Cpath d='M20 60c0-9 7-16 16-16 5 0 9 2 12 6 2-8 9-14 18-14 10 0 18 8 18 18 0 1 0 2-.2 3 1.4-.6 2.9-1 4.4-1 7 0 12 5 12 12H20'/%3E%3Cpath d='M42 60c0-5 4-9 9-9s9 4 9 9'/%3E%3Cpath d='M66 52c0-4 3-7 7-7'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 160px 96px;
+  }
+  .clouds-light {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='96' viewBox='0 0 160 96'%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' opacity='.16'%3E%3Cpath d='M20 60c0-9 7-16 16-16 5 0 9 2 12 6 2-8 9-14 18-14 10 0 18 8 18 18 0 1 0 2-.2 3 1.4-.6 2.9-1 4.4-1 7 0 12 5 12 12H20'/%3E%3Cpath d='M42 60c0-5 4-9 9-9s9 4 9 9'/%3E%3Cpath d='M66 52c0-4 3-7 7-7'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 160px 96px;
+  }
+  .seal { display: inline-grid; place-items: center; flex: none; background: var(--color-brand); color: #fff; font-family: var(--font-brush); line-height: 1; border-radius: 22%; box-shadow: inset 0 0 0 2px rgb(255 255 255 / .3); }
+  .card { background: var(--color-surface); border: 1px solid var(--color-line); border-radius: 1.25rem; }
+  .btn-red { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; height: 3rem; padding: 0 1.5rem; border-radius: 999px; background: var(--color-brand); color: #fff; font-weight: 700; box-shadow: 0 10px 24px -12px rgb(200 50 43 / .7); transition: background .15s, transform .15s; }
+  .btn-red:hover { background: var(--color-brand-dark); transform: translateY(-1px); }
+  .btn-ghost { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; height: 3rem; padding: 0 1.4rem; border-radius: 999px; border: 1.5px solid var(--color-line); background: var(--color-surface); color: var(--color-ink); font-weight: 600; transition: border-color .15s, color .15s; }
+  .btn-ghost:hover { border-color: var(--color-brand); color: var(--color-brand); }
+  .lantern { animation: sway 5s ease-in-out infinite; transform-origin: 50% 0; }
+  .lantern.l2 { animation-delay: -2.2s; animation-duration: 6s; }
+  @keyframes sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+  @media (prefers-reduced-motion: reduce) { .lantern { animation: none; } html { scroll-behavior: auto; } }
 }
 </style>
 </head>
@@ -106,153 +119,234 @@
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
   <symbol id="i-key" viewBox="0 0 24 24"><path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4"/><path d="m21 2-9.6 9.6"/><circle cx="7.5" cy="15.5" r="5.5"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></symbol>
+  <symbol id="i-qr" viewBox="0 0 24 24"><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/></symbol>
+  <!-- Đèn lồng -->
+  <symbol id="lantern" viewBox="0 0 60 120">
+    <line x1="30" y1="0" x2="30" y2="22" stroke="#9a6406" stroke-width="2"/>
+    <rect x="20" y="20" width="20" height="7" rx="2" fill="#e9a21b"/>
+    <ellipse cx="30" cy="52" rx="27" ry="26" fill="#c8322b"/>
+    <path d="M30 26c-9 6-13 16-13 26s4 20 13 26M30 26c9 6 13 16 13 26s-4 20-13 26M30 26v52" fill="none" stroke="#a0231d" stroke-width="2"/>
+    <ellipse cx="22" cy="44" rx="5" ry="9" fill="#fff" opacity=".18"/>
+    <rect x="20" y="76" width="20" height="7" rx="2" fill="#e9a21b"/>
+    <path d="M26 83v26M30 83v32M34 83v26" stroke="#e9a21b" stroke-width="2" stroke-linecap="round"/>
+  </symbol>
 </svg>
 
-<header class="sticky top-0 z-20 bg-surface/90 backdrop-blur border-b border-line gutter">
-  <div class="h-14 max-w-5xl mx-auto flex items-center gap-3">
+<header class="sticky top-0 z-30 bg-paper/85 backdrop-blur-md border-b border-line/70 gutter">
+  <div class="h-16 max-w-6xl mx-auto flex items-center gap-4">
     <a href="#" class="flex items-center gap-2.5 min-w-0">
-      <img src="logo-icon.png" alt="" width="32" height="32" class="size-8 rounded-[22%] object-cover">
-      <span class="font-semibold tracking-tight truncate">Riying Laoshi</span>
+      <img src="logo-icon.png" alt="" width="36" height="36" class="size-9 rounded-xl object-cover ring-1 ring-line bg-white">
+      <span class="font-bold tracking-tight text-[17px] truncate">Riying Laoshi</span>
     </a>
+    <nav class="hidden md:flex items-center gap-1 ml-4 text-sm font-medium text-ink-2">
+      <a href="#bai-hoc" class="px-3 py-2 rounded-full hover:text-brand">Bài học</a>
+      <a href="#lo-trinh" class="px-3 py-2 rounded-full hover:text-brand">Lộ trình</a>
+      <a href="#hoc-phi" class="px-3 py-2 rounded-full hover:text-brand">Học phí</a>
+    </nav>
     <span class="flex-1"></span>
-    <a data-learn="login" href="hoc.html" class="h-9 px-3 flex items-center gap-1.5 rounded-lg border border-line text-sm font-medium text-ink-2 hover:border-brand hover:text-brand">
+    <a data-learn="login" href="hoc.html" class="h-10 px-4 flex items-center gap-1.5 rounded-full text-sm font-semibold text-ink-2 hover:text-brand">
       <svg class="ico size-4" aria-hidden="true"><use href="#i-key"></use></svg>Đăng nhập
     </a>
-    <a data-learn="register" href="hoc.html#dang-ky" class="h-9 px-3 flex items-center rounded-lg bg-brand text-white text-sm font-semibold hover:bg-brand-dark max-sm:hidden">Đăng ký học</a>
+    <a data-learn="register" href="hoc.html#dang-ky" class="h-10 px-5 flex items-center rounded-full bg-brand text-white text-sm font-bold hover:bg-brand-dark max-sm:hidden">Đăng ký học</a>
   </div>
 </header>
 
-<main class="gutter">
-  <!-- Mở đầu -->
-  <section class="relative max-w-5xl mx-auto pt-10 pb-12 sm:pt-16 sm:pb-16 grid gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] items-center">
-    <div class="min-w-0 flex flex-col gap-5">
-      <p class="text-xs font-semibold tracking-[.14em] uppercase text-brand">Tiếng Trung cho người mới bắt đầu</p>
-      <h1 class="text-3xl sm:text-5xl font-bold tracking-tight leading-[1.15]">Học tiếng Trung tại nhà, ôn bài mỗi ngày trên điện thoại</h1>
-      <p class="text-ink-2 text-base sm:text-lg leading-relaxed max-w-[52ch]">30 bài video luyện đủ Nghe, Nói, Đọc, Viết. Máy chấm phát âm từng câu, kiểm tra sau mỗi 5 bài, tiến độ lưu theo tài khoản của bạn.</p>
-      <div class="flex flex-wrap gap-3 pt-1">
-        <a data-learn="register" href="hoc.html#dang-ky" class="h-12 px-6 flex items-center gap-2 rounded-xl bg-brand text-white font-semibold hover:bg-brand-dark transition-colors">
-          Học thử Bài 1 miễn phí<svg class="ico size-5" aria-hidden="true"><use href="#i-arrow"></use></svg>
-        </a>
-        <a href="#hoc-phi" class="h-12 px-5 flex items-center rounded-xl border border-line bg-surface font-semibold text-ink hover:border-brand hover:text-brand">Xem học phí</a>
-      </div>
-    </div>
-    <div class="min-w-0" aria-hidden="true">
-      <div class="bg-stage rounded-3xl p-5 sm:p-7 shadow-[0_30px_70px_-36px_rgb(22_32_58/.5)] bg-[radial-gradient(120%_90%_at_50%_0%,var(--color-stage-2),var(--color-stage))]">
-        <div class="grid grid-cols-4 gap-2.5 sm:gap-3">
-          <div class="flex flex-col items-center gap-1.5"><span class="py text-sm text-[#7ea2ff]">xué</span><span class="tian tian-dark w-full text-4xl sm:text-5xl">学</span></div>
-          <div class="flex flex-col items-center gap-1.5"><span class="py text-sm text-[#7ea2ff]">xí</span><span class="tian tian-dark w-full text-4xl sm:text-5xl">习</span></div>
-          <div class="flex flex-col items-center gap-1.5"><span class="py text-sm text-[#7ea2ff]">hàn</span><span class="tian tian-dark w-full text-4xl sm:text-5xl">汉</span></div>
-          <div class="flex flex-col items-center gap-1.5"><span class="py text-sm text-[#7ea2ff]">yǔ</span><span class="tian tian-dark w-full text-4xl sm:text-5xl">语</span></div>
+<main>
+  <!-- ======================= Mở đầu ======================= -->
+  <section class="relative overflow-hidden gutter">
+    <div class="absolute inset-0 clouds opacity-70 [mask-image:linear-gradient(to_bottom,black,transparent_85%)]" aria-hidden="true"></div>
+    <div class="absolute -top-24 -right-24 size-[420px] rounded-full bg-gold/15 blur-3xl" aria-hidden="true"></div>
+    <div class="absolute top-40 -left-32 size-[360px] rounded-full bg-brand/10 blur-3xl" aria-hidden="true"></div>
+    <svg class="lantern absolute top-0 right-[6%] w-12 sm:w-16 h-auto aspect-[1/2] max-lg:hidden" aria-hidden="true"><use href="#lantern"></use></svg>
+    <svg class="lantern l2 absolute top-0 right-[14%] w-9 sm:w-11 h-auto aspect-[1/2] max-lg:hidden" aria-hidden="true"><use href="#lantern"></use></svg>
+
+    <div class="relative max-w-6xl mx-auto pt-12 pb-16 sm:pt-20 sm:pb-24 grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] items-center">
+      <div class="min-w-0 flex flex-col gap-6">
+        <p class="inline-flex w-fit items-center gap-2 rounded-full bg-surface border border-line px-3 py-1.5 text-xs font-semibold text-ink-2">
+          <span class="seal size-5 text-[13px]">学</span>Tiếng Trung cho người mới bắt đầu
+        </p>
+        <h1 class="text-[2.5rem] leading-[1.08] sm:text-6xl sm:leading-[1.05] font-extrabold tracking-tight">
+          Học tiếng Trung tại nhà,<br>
+          <span class="relative inline-block text-brand">ôn bài mỗi ngày
+            <svg class="absolute left-0 -bottom-2 w-full h-3" viewBox="0 0 300 12" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9c60-6 140-8 294-3" fill="none" stroke="#e9a21b" stroke-width="5" stroke-linecap="round"/></svg>
+          </span>
+        </h1>
+        <p class="text-ink-2 text-base sm:text-lg leading-relaxed max-w-[50ch]">54 bài học qua video, có câu hỏi ngay trong video, máy chấm phát âm từng câu. Học trên điện thoại hay máy tính, tiến độ lưu theo tài khoản.</p>
+        <div class="flex flex-wrap gap-3">
+          <a data-learn="register" href="hoc.html#dang-ky" class="btn-red text-base">Học thử Bài 1 miễn phí<svg class="ico size-5" aria-hidden="true"><use href="#i-arrow"></use></svg></a>
+          <a href="#hoc-phi" class="btn-ghost">Xem học phí</a>
         </div>
-        <div class="mt-5 flex items-center gap-3">
-          <span class="size-10 grid place-items-center rounded-full bg-white/10 text-white"><svg class="ico size-4" aria-hidden="true"><use href="#i-play"></use></svg></span>
-          <div class="flex-1 relative h-[5px] rounded-full bg-white/15">
-            <div class="absolute inset-y-0 left-0 w-[58%] rounded-full bg-white/35"></div>
-            <div class="absolute inset-y-0 left-0 w-[42%] rounded-full bg-[#7ea2ff]"></div>
-            <span class="absolute top-1/2 left-[22%] size-[9px] -mt-[4.5px] -ml-[4.5px] rounded-full border-2 border-stage bg-[#34d399]"></span>
-            <span class="absolute top-1/2 left-[42%] size-[9px] -mt-[4.5px] -ml-[4.5px] rounded-full border-2 border-stage bg-[#34d399]"></span>
-            <span class="absolute top-1/2 left-[71%] size-[9px] -mt-[4.5px] -ml-[4.5px] rounded-full border-2 border-stage bg-[#fbbf24]"></span>
+        <dl class="mt-2 grid grid-cols-3 max-w-md divide-x divide-line rounded-2xl bg-surface/80 border border-line">
+          <div class="px-4 py-3"><dt class="text-xs text-ink-2">Bài học</dt><dd class="text-2xl font-extrabold tabular-nums">54</dd></div>
+          <div class="px-4 py-3"><dt class="text-xs text-ink-2">Cuốn sách</dt><dd class="text-2xl font-extrabold tabular-nums">4</dd></div>
+          <div class="px-4 py-3"><dt class="text-xs text-ink-2">Kỹ năng</dt><dd class="text-2xl font-extrabold tabular-nums">4</dd></div>
+        </dl>
+      </div>
+
+      <!-- Ảnh trang học thật -->
+      <div class="relative min-w-0">
+        <div class="absolute -inset-4 sm:-inset-6 rounded-[2rem] bg-gradient-to-br from-gold/30 via-brand/15 to-transparent rotate-2" aria-hidden="true"></div>
+        <figure class="relative rounded-[1.5rem] overflow-hidden bg-surface ring-1 ring-line shadow-[0_40px_80px_-40px_rgb(60_30_20/.55)]">
+          <div class="h-8 flex items-center gap-1.5 px-4 bg-paper-2 border-b border-line" aria-hidden="true">
+            <span class="size-2.5 rounded-full bg-brand/70"></span><span class="size-2.5 rounded-full bg-gold"></span><span class="size-2.5 rounded-full bg-jade/70"></span>
+            <span class="ml-3 text-[11px] text-ink-3 truncate">riyingelearning.netlify.app/hoc.html</span>
           </div>
-          <span class="text-xs text-white/60 tabular-nums">04:12</span>
+          <img src="anh-trang-hoc.jpg" alt="Trang học: video bài 3 cùng các bước Nghe, Nói, Đọc, Viết" width="1200" height="1079" class="block w-full h-auto">
+        </figure>
+        <!-- Thẻ nổi -->
+        <div class="absolute -right-2 sm:-right-6 bottom-[12%] max-sm:hidden card shadow-xl px-3.5 py-3 flex items-center gap-3" aria-hidden="true">
+          <span class="size-10 grid place-items-center rounded-xl bg-jade-soft text-jade"><svg class="ico size-5"><use href="#i-mic"></use></svg></span>
+          <div><p class="text-[11px] text-ink-3 font-semibold uppercase tracking-wide">Chấm phát âm</p><p class="text-sm font-bold"><span class="hz text-base">你好</span> · nǐ hǎo</p></div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Mỗi bài học -->
-  <section class="max-w-5xl mx-auto py-12 border-t border-line" aria-labelledby="h-feat">
-    <h2 id="h-feat" class="text-2xl font-bold tracking-tight">Mỗi bài học có gì</h2>
-    <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      <div class="bg-surface border border-line rounded-2xl p-5 flex gap-4 min-w-0">
-        <span class="size-11 shrink-0 grid place-items-center rounded-xl bg-brand-soft text-brand"><svg class="ico size-5" aria-hidden="true"><use href="#i-play"></use></svg></span>
-        <div class="min-w-0"><h3 class="font-semibold">Video có câu hỏi giữa bài</h3><p class="mt-1 text-sm text-ink-2 leading-relaxed">Video tự dừng ở các mốc để hỏi, trả lời đúng mới học tiếp.</p></div>
+  <!-- ======================= Mỗi bài học ======================= -->
+  <section id="bai-hoc" class="gutter py-16 sm:py-24 bg-surface border-y border-line scroll-mt-16" aria-labelledby="h-feat">
+    <div class="max-w-6xl mx-auto">
+      <div class="flex flex-col gap-3 max-w-2xl">
+        <p class="brush text-3xl text-brand leading-none">听 说 读 写</p>
+        <h2 id="h-feat" class="text-3xl sm:text-4xl font-extrabold tracking-tight">Mỗi bài học có gì</h2>
+        <p class="text-ink-2 text-lg">Một bài đi qua đủ 5 bước: xem video, nghe, nói, đọc, viết. Bước trước xong mới mở bước sau.</p>
       </div>
-      <div class="bg-surface border border-line rounded-2xl p-5 flex gap-4 min-w-0">
-        <span class="size-11 shrink-0 grid place-items-center rounded-xl bg-brand-soft text-brand"><svg class="ico size-5" aria-hidden="true"><use href="#i-mic"></use></svg></span>
-        <div class="min-w-0"><h3 class="font-semibold">Máy chấm phát âm</h3><p class="mt-1 text-sm text-ink-2 leading-relaxed">Đọc to từng câu, máy chấm điểm ngay để bạn sửa phát âm.</p></div>
-      </div>
-      <div class="bg-surface border border-line rounded-2xl p-5 flex gap-4 min-w-0">
-        <span class="size-11 shrink-0 grid place-items-center rounded-xl bg-brand-soft text-brand"><svg class="ico size-5" aria-hidden="true"><use href="#i-pen"></use></svg></span>
-        <div class="min-w-0"><h3 class="font-semibold">Nghe, Đọc, Viết chữ Hán</h3><p class="mt-1 text-sm text-ink-2 leading-relaxed">Bài nghe, thẻ từ vựng và ô tập viết 田字格 trong từng bài.</p></div>
-      </div>
-      <div class="bg-surface border border-line rounded-2xl p-5 flex gap-4 min-w-0">
-        <span class="size-11 shrink-0 grid place-items-center rounded-xl bg-brand-soft text-brand"><svg class="ico size-5" aria-hidden="true"><use href="#i-clock"></use></svg></span>
-        <div class="min-w-0"><h3 class="font-semibold">Kiểm tra sau mỗi 5 bài</h3><p class="mt-1 text-sm text-ink-2 leading-relaxed">Bài kiểm tra 45 phút. Dưới 5/10 điểm thì làm lại bài tập kỹ năng của chặng đó.</p></div>
-      </div>
-      <div class="bg-surface border border-line rounded-2xl p-5 flex gap-4 min-w-0">
-        <span class="size-11 shrink-0 grid place-items-center rounded-xl bg-amber-50 text-gold"><svg class="ico size-5" aria-hidden="true"><use href="#i-trophy"></use></svg></span>
-        <div class="min-w-0"><h3 class="font-semibold">Bảng xếp hạng có thưởng</h3><p class="mt-1 text-sm text-ink-2 leading-relaxed">Hạng 1 mỗi bài kiểm tra, tính cả quá trình học và điểm thi, nhận 10.000đ.</p></div>
-      </div>
-      <div class="bg-surface border border-line rounded-2xl p-5 flex gap-4 min-w-0">
-        <span class="size-11 shrink-0 grid place-items-center rounded-xl bg-brand-soft text-brand"><svg class="ico size-5" aria-hidden="true"><use href="#i-phone"></use></svg></span>
-        <div class="min-w-0"><h3 class="font-semibold">Học trên mọi máy</h3><p class="mt-1 text-sm text-ink-2 leading-relaxed">Đăng nhập bằng email, tiến độ lưu theo tài khoản, học tiếp trên máy khác.</p></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Lộ trình -->
-  <section class="max-w-5xl mx-auto py-12 border-t border-line" aria-labelledby="h-track">
-    <h2 id="h-track" class="text-2xl font-bold tracking-tight">30 bài, chia 6 chặng</h2>
-    <p class="mt-2 text-ink-2">Mỗi chặng 5 bài, kết thúc bằng một bài kiểm tra.</p>
-    <div id="track" class="mt-6 grid gap-3 grid-cols-2 sm:grid-cols-3 lg:grid-cols-6"></div>
-  </section>
-
-  <!-- Học phí -->
-  <section id="hoc-phi" class="max-w-5xl mx-auto py-12 border-t border-line scroll-mt-16" aria-labelledby="h-price">
-    <h2 id="h-price" class="text-2xl font-bold tracking-tight">Học phí</h2>
-    <p class="mt-2 text-ink-2">Chọn bài muốn học, trả theo từng 5 bài.</p>
-    <div class="mt-6 grid gap-4 md:grid-cols-3">
-      <div class="bg-surface border border-line rounded-3xl p-6 flex flex-col gap-1 min-w-0">
-        <p class="text-sm font-semibold text-ink-2">Học thử</p>
-        <p class="text-3xl font-bold tracking-tight">Miễn phí</p>
-        <p class="text-sm text-ink-2">Bài 1, ngay sau khi tạo tài khoản</p>
-      </div>
-      <div class="bg-surface border-2 border-brand rounded-3xl p-6 flex flex-col gap-1 min-w-0 shadow-[0_30px_70px_-40px_rgb(31_71_180/.6)]">
-        <p class="text-sm font-semibold text-brand">Mở theo bài</p>
-        <p class="text-3xl font-bold tracking-tight tabular-nums">50.000đ<span class="text-base font-medium text-ink-2"> / 5 bài</span></p>
-        <ul class="mt-3 flex flex-col gap-1.5 text-sm text-ink-2">
-          <li class="flex gap-2"><svg class="ico size-4 mt-0.5 text-brand" aria-hidden="true"><use href="#i-check"></use></svg>Sách 1 · 15 bài: 150.000đ</li>
-          <li class="flex gap-2"><svg class="ico size-4 mt-0.5 text-brand" aria-hidden="true"><use href="#i-check"></use></svg>Trọn bộ · 30 bài: 300.000đ</li>
-          <li class="flex gap-2"><svg class="ico size-4 mt-0.5 text-brand" aria-hidden="true"><use href="#i-check"></use></svg>Quét mã QR chuyển khoản ngay trong trang học</li>
-        </ul>
-      </div>
-      <div class="bg-surface border border-line rounded-3xl p-6 flex flex-col gap-1 min-w-0">
-        <p class="text-sm font-semibold text-seal">Học viên lớp trực tiếp</p>
-        <p class="text-3xl font-bold tracking-tight">Miễn phí</p>
-        <p class="text-sm text-ink-2">Mở toàn bộ khóa học. Sau khi tạo tài khoản, nhập họ tên và lớp để gửi yêu cầu mở khóa.</p>
+      <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <article class="group relative overflow-hidden card p-6 hover:-translate-y-0.5 hover:shadow-lg transition">
+          <span class="brush absolute -right-2 -bottom-6 text-[120px] leading-none text-brand/[.06] select-none" aria-hidden="true">看</span>
+          <span class="size-12 grid place-items-center rounded-2xl bg-brand text-white"><svg class="ico size-5" aria-hidden="true"><use href="#i-play"></use></svg></span>
+          <h3 class="mt-5 text-lg font-bold">Video có câu hỏi giữa bài</h3>
+          <p class="mt-1.5 text-ink-2 leading-relaxed">Video tự dừng ở các mốc để hỏi. Trả lời đúng mới xem tiếp, không tua bỏ qua được.</p>
+        </article>
+        <article class="group relative overflow-hidden card p-6 hover:-translate-y-0.5 hover:shadow-lg transition">
+          <span class="brush absolute -right-2 -bottom-6 text-[120px] leading-none text-jade/[.08] select-none" aria-hidden="true">说</span>
+          <span class="size-12 grid place-items-center rounded-2xl bg-jade text-white"><svg class="ico size-5" aria-hidden="true"><use href="#i-mic"></use></svg></span>
+          <h3 class="mt-5 text-lg font-bold">Máy chấm phát âm</h3>
+          <p class="mt-1.5 text-ink-2 leading-relaxed">Đọc to từng câu, máy chấm điểm và chỉ ra chữ đọc sai để bạn sửa ngay.</p>
+        </article>
+        <article class="group relative overflow-hidden card p-6 hover:-translate-y-0.5 hover:shadow-lg transition">
+          <span class="brush absolute -right-2 -bottom-6 text-[120px] leading-none text-gold/[.12] select-none" aria-hidden="true">写</span>
+          <span class="size-12 grid place-items-center rounded-2xl bg-gold text-white"><svg class="ico size-5" aria-hidden="true"><use href="#i-pen"></use></svg></span>
+          <h3 class="mt-5 text-lg font-bold">Nghe, Đọc, Viết chữ Hán</h3>
+          <p class="mt-1.5 text-ink-2 leading-relaxed">Bài nghe, bài đọc có pinyin, ghép câu và ô tập viết 田字格 trong từng bài.</p>
+        </article>
+        <article class="group relative overflow-hidden card p-6 hover:-translate-y-0.5 hover:shadow-lg transition">
+          <span class="brush absolute -right-2 -bottom-6 text-[120px] leading-none text-brand/[.06] select-none" aria-hidden="true">考</span>
+          <span class="size-12 grid place-items-center rounded-2xl bg-brand text-white"><svg class="ico size-5" aria-hidden="true"><use href="#i-clock"></use></svg></span>
+          <h3 class="mt-5 text-lg font-bold">Kiểm tra sau mỗi 5 bài</h3>
+          <p class="mt-1.5 text-ink-2 leading-relaxed">Bài kiểm tra 45 phút. Dưới 5/10 điểm thì làm lại bài tập kỹ năng của chặng đó.</p>
+        </article>
+        <article class="group relative overflow-hidden card p-6 hover:-translate-y-0.5 hover:shadow-lg transition">
+          <span class="brush absolute -right-2 -bottom-6 text-[120px] leading-none text-gold/[.12] select-none" aria-hidden="true">赛</span>
+          <span class="size-12 grid place-items-center rounded-2xl bg-gold text-white"><svg class="ico size-5" aria-hidden="true"><use href="#i-trophy"></use></svg></span>
+          <h3 class="mt-5 text-lg font-bold">Bảng xếp hạng có thưởng</h3>
+          <p class="mt-1.5 text-ink-2 leading-relaxed">Hạng 1 mỗi bài kiểm tra, tính cả quá trình học và điểm thi, nhận 10.000đ.</p>
+        </article>
+        <article class="group relative overflow-hidden card p-6 hover:-translate-y-0.5 hover:shadow-lg transition">
+          <span class="brush absolute -right-2 -bottom-6 text-[120px] leading-none text-jade/[.08] select-none" aria-hidden="true">学</span>
+          <span class="size-12 grid place-items-center rounded-2xl bg-jade text-white"><svg class="ico size-5" aria-hidden="true"><use href="#i-phone"></use></svg></span>
+          <h3 class="mt-5 text-lg font-bold">Học trên mọi máy</h3>
+          <p class="mt-1.5 text-ink-2 leading-relaxed">Đăng nhập bằng email, tiến độ lưu theo tài khoản, học tiếp trên máy khác.</p>
+        </article>
       </div>
     </div>
   </section>
 
-  <!-- Đăng ký -->
-  <section class="max-w-5xl mx-auto py-12 border-t border-line" aria-labelledby="h-steps">
-    <h2 id="h-steps" class="text-2xl font-bold tracking-tight">Bắt đầu trong 3 bước</h2>
-    <ol class="mt-6 grid gap-4 md:grid-cols-3">
-      <li class="bg-surface border border-line rounded-2xl p-5 flex gap-4 min-w-0">
-        <span class="size-9 shrink-0 grid place-items-center rounded-full border-2 border-brand text-brand font-bold">1</span>
-        <div class="min-w-0"><h3 class="font-semibold">Tạo tài khoản</h3><p class="mt-1 text-sm text-ink-2 leading-relaxed">Nhập họ tên, email của bạn và tự đặt mật khẩu.</p></div>
-      </li>
-      <li class="bg-surface border border-line rounded-2xl p-5 flex gap-4 min-w-0">
-        <span class="size-9 shrink-0 grid place-items-center rounded-full border-2 border-brand text-brand font-bold">2</span>
-        <div class="min-w-0"><h3 class="font-semibold">Học thử Bài 1</h3><p class="mt-1 text-sm text-ink-2 leading-relaxed">Vào học ngay, không cần trả tiền trước.</p></div>
-      </li>
-      <li class="bg-surface border border-line rounded-2xl p-5 flex gap-4 min-w-0">
-        <span class="size-9 shrink-0 grid place-items-center rounded-full border-2 border-brand text-brand font-bold">3</span>
-        <div class="min-w-0"><h3 class="font-semibold">Mở thêm bài</h3><p class="mt-1 text-sm text-ink-2 leading-relaxed">Chọn bài muốn học, quét QR chuyển khoản. Bài được mở sau khi cô xác nhận.</p></div>
-      </li>
-    </ol>
-    <div class="mt-8 flex flex-wrap gap-3">
-      <a data-learn="register" href="hoc.html#dang-ky" class="h-12 px-6 flex items-center gap-2 rounded-xl bg-brand text-white font-semibold hover:bg-brand-dark transition-colors">
-        Đăng ký học<svg class="ico size-5" aria-hidden="true"><use href="#i-arrow"></use></svg>
-      </a>
-      <a data-learn="login" href="hoc.html" class="h-12 px-5 flex items-center rounded-xl border border-line bg-surface font-semibold text-ink hover:border-brand hover:text-brand">Đã có tài khoản</a>
+  <!-- ======================= Lộ trình ======================= -->
+  <section id="lo-trinh" class="gutter py-16 sm:py-24 scroll-mt-16" aria-labelledby="h-track">
+    <div class="max-w-6xl mx-auto">
+      <div class="flex flex-col gap-3 max-w-2xl">
+        <p class="brush text-3xl text-brand leading-none">一 二 三 四</p>
+        <h2 id="h-track" class="text-3xl sm:text-4xl font-extrabold tracking-tight">54 bài, 4 cuốn sách</h2>
+        <p class="text-ink-2 text-lg">Đi từ chào hỏi, mua sắm đến kể chuyện, bàn luận. Bài 1 học thử miễn phí.</p>
+      </div>
+      <div id="books" class="mt-10 grid gap-5 md:grid-cols-2"></div>
+    </div>
+  </section>
+
+  <!-- ======================= Học phí ======================= -->
+  <section id="hoc-phi" class="gutter py-16 sm:py-24 bg-surface border-y border-line scroll-mt-16" aria-labelledby="h-price">
+    <div class="max-w-6xl mx-auto">
+      <div class="flex flex-col gap-3 max-w-2xl">
+        <p class="brush text-3xl text-brand leading-none">学费</p>
+        <h2 id="h-price" class="text-3xl sm:text-4xl font-extrabold tracking-tight">Học phí</h2>
+        <p class="text-ink-2 text-lg">Học bài nào trả bài đó, mua theo từng 5 bài.</p>
+      </div>
+      <div class="mt-10 grid gap-5 md:grid-cols-3 items-stretch">
+        <div class="card p-7 flex flex-col gap-2 min-w-0">
+          <p class="text-sm font-bold text-jade">Học thử</p>
+          <p class="text-4xl font-extrabold tracking-tight">Miễn phí</p>
+          <p class="text-ink-2">Bài 1, ngay sau khi tạo tài khoản.</p>
+          <span class="flex-1"></span>
+          <a data-learn="register" href="hoc.html#dang-ky" class="btn-ghost mt-5">Tạo tài khoản</a>
+        </div>
+        <div class="relative overflow-hidden rounded-[1.25rem] p-7 flex flex-col gap-2 min-w-0 bg-brand text-white shadow-[0_40px_70px_-40px_rgb(200_50_43/.9)]">
+          <div class="absolute inset-0 clouds-light" aria-hidden="true"></div>
+          <p class="relative text-sm font-bold text-gold-soft">Mở theo bài</p>
+          <p class="relative text-4xl font-extrabold tracking-tight tabular-nums">50.000đ<span class="text-lg font-semibold text-white/75"> / 5 bài</span></p>
+          <ul class="relative mt-3 flex flex-col gap-2 text-white/90">
+            <li class="flex gap-2"><svg class="ico size-5 text-gold" aria-hidden="true"><use href="#i-check"></use></svg>Sách 3 + 4 · 24 bài: 250.000đ</li>
+            <li class="flex gap-2"><svg class="ico size-5 text-gold" aria-hidden="true"><use href="#i-check"></use></svg>Trọn bộ · 54 bài: 550.000đ</li>
+            <li class="flex gap-2"><svg class="ico size-5 text-gold" aria-hidden="true"><use href="#i-qr"></use></svg>Quét QR chuyển khoản ngay trong trang học</li>
+          </ul>
+          <span class="flex-1"></span>
+          <a data-learn="register" href="hoc.html#dang-ky" class="relative mt-5 inline-flex items-center justify-center gap-2 h-12 rounded-full bg-white text-brand font-bold hover:bg-gold-soft">Bắt đầu học<svg class="ico size-5" aria-hidden="true"><use href="#i-arrow"></use></svg></a>
+        </div>
+        <div class="card p-7 flex flex-col gap-2 min-w-0">
+          <p class="text-sm font-bold text-gold-dark">Học viên lớp trực tiếp</p>
+          <p class="text-4xl font-extrabold tracking-tight">Miễn phí</p>
+          <p class="text-ink-2">Mở toàn bộ khóa học. Sau khi tạo tài khoản, nhập họ tên và lớp để gửi yêu cầu mở khóa.</p>
+          <span class="flex-1"></span>
+          <a data-learn="register" href="hoc.html#dang-ky" class="btn-ghost mt-5">Gửi yêu cầu</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= 3 bước ======================= -->
+  <section class="gutter py-16 sm:py-24" aria-labelledby="h-steps">
+    <div class="max-w-6xl mx-auto">
+      <h2 id="h-steps" class="text-3xl sm:text-4xl font-extrabold tracking-tight">Bắt đầu trong 3 bước</h2>
+      <ol class="mt-10 grid gap-5 md:grid-cols-3">
+        <li class="relative card p-6 pt-8 min-w-0">
+          <span class="seal absolute -top-5 left-6 size-11 text-2xl">一</span>
+          <h3 class="text-lg font-bold">Tạo tài khoản</h3>
+          <p class="mt-1.5 text-ink-2 leading-relaxed">Nhập họ tên, email của bạn và tự đặt mật khẩu.</p>
+        </li>
+        <li class="relative card p-6 pt-8 min-w-0">
+          <span class="seal absolute -top-5 left-6 size-11 text-2xl">二</span>
+          <h3 class="text-lg font-bold">Học thử Bài 1</h3>
+          <p class="mt-1.5 text-ink-2 leading-relaxed">Vào học ngay, không cần trả tiền trước.</p>
+        </li>
+        <li class="relative card p-6 pt-8 min-w-0">
+          <span class="seal absolute -top-5 left-6 size-11 text-2xl">三</span>
+          <h3 class="text-lg font-bold">Mở thêm bài</h3>
+          <p class="mt-1.5 text-ink-2 leading-relaxed">Chọn bài muốn học, quét QR chuyển khoản. Bài được mở sau khi cô xác nhận.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ======================= Lời mời cuối ======================= -->
+  <section class="gutter pb-16 sm:pb-24">
+    <div class="relative overflow-hidden max-w-6xl mx-auto rounded-[2rem] bg-night text-white px-6 py-12 sm:px-12 sm:py-16">
+      <div class="absolute inset-0 clouds-light" aria-hidden="true"></div>
+      <span class="brush absolute -right-4 -bottom-10 text-[180px] sm:text-[240px] leading-none text-gold/15 select-none" aria-hidden="true">你好</span>
+      <div class="relative max-w-xl flex flex-col gap-5">
+        <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight">Câu tiếng Trung đầu tiên của bạn bắt đầu từ Bài 1</h2>
+        <p class="text-white/75 text-lg">Tạo tài khoản trong một phút, học thử không mất phí.</p>
+        <div class="flex flex-wrap gap-3">
+          <a data-learn="register" href="hoc.html#dang-ky" class="btn-red text-base">Đăng ký học<svg class="ico size-5" aria-hidden="true"><use href="#i-arrow"></use></svg></a>
+          <a data-learn="login" href="hoc.html" class="inline-flex items-center h-12 px-6 rounded-full border border-white/25 font-semibold hover:bg-white/10">Đã có tài khoản</a>
+        </div>
+      </div>
     </div>
   </section>
 </main>
 
-<footer class="border-t border-line bg-surface gutter">
-  <div class="max-w-5xl mx-auto py-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-ink-2">
-    <span class="flex items-center gap-2"><span class="seal size-6 text-sm">学</span>Riying Laoshi</span>
+<footer class="border-t border-line gutter">
+  <div class="max-w-6xl mx-auto py-8 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-ink-2">
+    <span class="flex items-center gap-2.5"><img src="logo-icon.png" alt="" width="28" height="28" class="size-7 rounded-lg ring-1 ring-line bg-white">Riying Laoshi</span>
     <span class="flex-1"></span>
     <span id="contact"></span>
   </div>
@@ -263,13 +357,12 @@ const APP_CONFIG = {
   learnUrl: "hoc.html",                        // trang học
   registerHash: "#dang-ky",                    // hoc.html mở sẵn thẻ Đăng ký khi có đuôi này
   contactEmail: "nguyennhatanh30.11@gmail.com", // để "" nếu không muốn hiện
-  stages: [
-    { book: "Sách 1", from: 1,  to: 5  },
-    { book: "Sách 1", from: 6,  to: 10 },
-    { book: "Sách 1", from: 11, to: 15 },
-    { book: "Sách 2", from: 16, to: 20 },
-    { book: "Sách 2", from: 21, to: 25 },
-    { book: "Sách 2", from: 26, to: 30 }
+  // Các cuốn sách: tên, khoảng bài, chủ đề, có bài kiểm tra 45 phút sau mỗi 5 bài hay không
+  books: [
+    { name: "Sách 1", from: 1,  to: 15, color: "brand", topics: "Chào hỏi · Gia đình · Giờ giấc · Mua sắm · Hỏi đường", tests: true },
+    { name: "Sách 2", from: 16, to: 30, color: "gold",  topics: "Thời tiết · Thể thao · Du lịch · Gọi điện · Tiễn bạn đi xa", tests: true },
+    { name: "Sách 3", from: 31, to: 42, color: "jade",  topics: "Làm quen · Quán ăn · Chỗ ở · Mua sắm · Bạn bè", tests: false },
+    { name: "Sách 4", from: 43, to: 54, color: "night", topics: "Nghề nghiệp · Gia đình · Sức khỏe · Bốn mùa · Thi cử", tests: false }
   ]
 };
 
@@ -278,26 +371,40 @@ const APP_CONFIG = {
     a.href = APP_CONFIG.learnUrl + (a.dataset.learn === "register" ? APP_CONFIG.registerHash : "");
   });
 
-  const track = document.getElementById("track");
-  APP_CONFIG.stages.forEach(function (s, i) {
-    const card = document.createElement("div");
-    card.className = "bg-surface border border-line rounded-2xl p-4 flex flex-col gap-2 min-w-0";
-    let dots = "";
-    for (let n = s.from; n <= s.to; n++) {
+  const STYLE = {
+    brand: { spine: "bg-brand", chip: "bg-brand-soft text-brand", tag: "text-brand" },
+    gold:  { spine: "bg-gold", chip: "bg-gold-soft text-gold-dark", tag: "text-gold-dark" },
+    jade:  { spine: "bg-jade", chip: "bg-jade-soft text-jade", tag: "text-jade" },
+    night: { spine: "bg-night", chip: "bg-paper-2 text-ink", tag: "text-ink" }
+  };
+  const books = document.getElementById("books");
+  APP_CONFIG.books.forEach(function (b, i) {
+    const st = STYLE[b.color] || STYLE.brand;
+    let chips = "";
+    for (let n = b.from; n <= b.to; n++) {
       const free = n === 1;
-      dots += '<span title="Bài ' + n + (free ? ' · học thử' : '') + '" class="size-6 grid place-items-center rounded-md text-[11px] font-semibold tabular-nums ' +
-        (free ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200' : 'bg-brand-soft text-brand') + '">' + n + '</span>';
+      chips += '<span title="Bài ' + n + (free ? ' · học thử miễn phí' : '') + '" class="size-8 grid place-items-center rounded-lg text-xs font-bold tabular-nums ' +
+        (free ? 'bg-jade text-white' : st.chip) + '">' + n + '</span>';
+      if (b.tests && n % 5 === 0) chips += '<span title="Kiểm tra 45 phút" class="h-8 px-2 grid place-items-center rounded-lg text-[11px] font-bold bg-gold-soft text-gold-dark ring-1 ring-gold/40">KT</span>';
     }
+    const card = document.createElement("article");
+    card.className = "relative overflow-hidden card pl-7 pr-6 py-6 flex flex-col gap-3 min-w-0";
     card.innerHTML =
-      '<p class="text-[11px] font-semibold tracking-[.1em] uppercase text-ink-3">' + s.book + ' · Chặng ' + (i + 1) + '</p>' +
-      '<div class="flex flex-wrap gap-1">' + dots + '</div>' +
-      '<p class="flex items-center gap-1.5 text-xs font-semibold text-gold"><svg class="ico size-3.5" aria-hidden="true"><use href="#i-clock"></use></svg>Kiểm tra 45 phút</p>';
-    track.appendChild(card);
+      '<span class="absolute inset-y-0 left-0 w-2 ' + st.spine + '" aria-hidden="true"></span>' +
+      '<div class="flex items-baseline justify-between gap-3">' +
+        '<h3 class="text-xl font-extrabold">' + b.name + '</h3>' +
+        '<p class="text-sm font-semibold ' + st.tag + ' tabular-nums">Bài ' + b.from + '–' + b.to + ' · ' + (b.to - b.from + 1) + ' bài</p>' +
+      '</div>' +
+      '<p class="text-ink-2">' + b.topics + '</p>' +
+      '<div class="flex flex-wrap gap-1.5 pt-1">' + chips + '</div>' +
+      (b.tests ? '<p class="flex items-center gap-1.5 text-xs font-semibold text-gold-dark"><svg class="ico size-3.5" aria-hidden="true"><use href="#i-clock"></use></svg>KT = bài kiểm tra 45 phút sau mỗi 5 bài</p>'
+               : '<p class="flex items-center gap-1.5 text-xs font-semibold text-ink-2"><svg class="ico size-3.5" aria-hidden="true"><use href="#i-pause"></use></svg>Bài khó hơn, nhiều câu hỏi hơn trong mỗi video</p>');
+    books.appendChild(card);
   });
 
   const contact = document.getElementById("contact");
   if (APP_CONFIG.contactEmail) {
-    contact.innerHTML = 'Liên hệ: <span class="font-medium text-ink select-all">' + APP_CONFIG.contactEmail + '</span>';
+    contact.innerHTML = 'Liên hệ: <a class="font-semibold text-ink hover:text-brand" href="mailto:' + APP_CONFIG.contactEmail + '">' + APP_CONFIG.contactEmail + '</a>';
   } else {
     contact.hidden = true;
   }
