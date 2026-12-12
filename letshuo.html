@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Luyện nói với AI · Riying Laoshi</title>
+<meta name="theme-color" content="#faf5ec">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="logo-icon.png">
+<link rel="apple-touch-icon" href="logo-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<style type="text/tailwindcss">
+/* Cùng bảng màu, phông chữ với hoc.html. Chữ nền 18px (html 112.5%) cho người lớn tuổi; nút cao tối thiểu 56px. */
+@theme {
+  --font-sans: "Be Vietnam Pro", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-hanzi: "Kaiti SC", "STKaiti", "KaiTi", "KaiTi_GB2312", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", sans-serif;
+  --font-pinyin: "Segoe UI", Roboto, "SF Pro Text", "Helvetica Neue", "Noto Sans", Arial, sans-serif;
+
+  --color-paper: #faf5ec;
+  --color-surface: #ffffff;
+  --color-ink: #2b1d18;
+  --color-ink-2: #6e5b52;
+  --color-ink-3: #a8958b;
+  --color-line: #eee1cf;
+  --color-brand: #c8322b;
+  --color-brand-dark: #a0231d;
+  --color-brand-soft: #fdebe6;
+  --color-seal: #b3261e;
+  --color-gold: #a16207;
+
+  --animate-pop: pop .45s cubic-bezier(.2, 1.4, .4, 1);
+  --animate-rise: rise .22s ease-out;
+  @keyframes pop { 0% { transform: scale(.6); } 100% { transform: scale(1); } }
+  @keyframes rise { 0% { opacity: 0; transform: translateY(8px); } 100% { opacity: 1; transform: translateY(0); } }
+}
+
+@keyframes rec-pulse { 0% { box-shadow: 0 0 0 0 rgb(200 50 43 / .45); } 100% { box-shadow: 0 0 0 28px rgb(200 50 43 / 0); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+@layer base {
+  html { font-size: 112.5%; }
+  html, body { min-height: 100%; }
+  body { background: var(--color-paper); color: var(--color-ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; line-height: 1.5; }
+  button:not(:disabled), [role="button"], label[for], a { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 3px solid var(--color-brand); outline-offset: 3px; }
+  ::selection { background: var(--color-brand-soft); }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  }
+}
+
+@layer components {
+  .ico { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .hz { font-family: var(--font-hanzi); }
+  .py { font-family: var(--font-pinyin); }
+  .seal { display: inline-grid; place-items: center; flex: none; background: var(--color-seal); color: #fff; font-family: var(--font-hanzi); font-weight: 600; line-height: 1; border-radius: 22%; box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / .28); }
+  .spin { animation: spin 1s linear infinite; }
+
+  .card { background: var(--color-surface); border: 1px solid var(--color-line); border-radius: 1.5rem; padding: 1.25rem; box-shadow: 0 18px 40px -32px rgb(60 30 20 / .45); }
+  @media (min-width: 640px) { .card { padding: 1.75rem; } }
+
+  .big-card { display: flex; flex-direction: column; align-items: flex-start; gap: .75rem; width: 100%; padding: 1.5rem; text-align: left; background: var(--color-surface); border: 2px solid var(--color-line); border-radius: 1.5rem; box-shadow: 0 18px 40px -32px rgb(60 30 20 / .45); transition: border-color .15s, transform .15s; }
+  .big-card:hover { border-color: var(--color-brand); }
+  .big-card:active { transform: scale(.99); }
+
+  .row-btn { display: flex; align-items: center; gap: .75rem; width: 100%; min-height: 4rem; padding: .75rem 1.25rem; text-align: left; font-size: 1.0625rem; font-weight: 600; line-height: 1.35; background: var(--color-surface); border: 2px solid var(--color-line); border-radius: 1rem; }
+  .row-btn:hover, .row-btn[aria-pressed="true"] { border-color: var(--color-brand); background: var(--color-brand-soft); }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: .6rem; min-height: 3.5rem; padding: 0 1.5rem; font-size: 1.0625rem; font-weight: 700; line-height: 1.2; border-radius: 1rem; border: 2px solid var(--color-line); background: var(--color-surface); color: var(--color-ink); }
+  .btn:hover:not(:disabled) { border-color: var(--color-brand); color: var(--color-brand); }
+  .btn-primary { background: var(--color-brand); border-color: var(--color-brand); color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: var(--color-brand-dark); border-color: var(--color-brand-dark); color: #fff; }
+  .btn:disabled { opacity: .45; }
+
+  .seg { display: grid; gap: .25rem; padding: .25rem; border-radius: 1rem; background: #f3eadb; }
+  .seg button { min-height: 3.25rem; padding: 0 1rem; border-radius: .75rem; font-size: 1.0625rem; font-weight: 700; color: var(--color-ink-2); }
+  .seg button[aria-pressed="true"] { background: var(--color-brand); color: #fff; box-shadow: 0 6px 14px -8px rgb(160 35 29 / .8); }
+
+  .mic { display: grid; place-items: center; width: 7.5rem; height: 7.5rem; border-radius: 9999px; background: var(--color-brand); color: #fff; box-shadow: 0 20px 36px -20px rgb(160 35 29 / .9); transition: transform .15s; }
+  .mic:hover:not(:disabled) { transform: scale(1.04); background: var(--color-brand-dark); }
+  .mic:disabled { background: var(--color-ink-3); box-shadow: none; }
+  .mic[data-rec="true"] { animation: rec-pulse 1.2s ease-out infinite; }
+
+  .nav-link { display: inline-flex; align-items: center; gap: .5rem; min-height: 3rem; padding: 0 1.1rem; border-radius: .9rem; font-size: 1.0625rem; font-weight: 700; color: var(--color-ink-2); }
+  .nav-link:hover { background: var(--color-paper); color: var(--color-brand); }
+  .nav-link[aria-current="page"] { color: var(--color-ink); box-shadow: inset 0 -3px 0 var(--color-brand); border-radius: 0; }
+  .nav-link.nav-hot { background: var(--color-brand); color: #fff; }
+  .nav-link.nav-hot:hover { background: var(--color-brand-dark); color: #fff; }
+
+  .tab-link { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .15rem; min-height: 4.25rem; font-size: .875rem; font-weight: 700; color: var(--color-ink-2); }
+  .tab-link[aria-current="page"] { color: var(--color-brand); }
+  .tab-link .tab-dot { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; margin-top: -.9rem; border-radius: 9999px; background: var(--color-brand); color: #fff; box-shadow: 0 10px 18px -10px rgb(160 35 29 / .9); }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+<symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+<symbol id="i-cloud-off" viewBox="0 0 24 24"><path d="m2 2 20 20"/><path d="M5.782 5.782A7 7 0 0 0 9 19h8.5a4.5 4.5 0 0 0 1.307-.193"/><path d="M21.532 16.5A4.5 4.5 0 0 0 17.5 10h-1.79A7.008 7.008 0 0 0 10 5.07"/></symbol>
+<symbol id="i-image" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></symbol>
+<symbol id="i-key" viewBox="0 0 24 24"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/></symbol>
+<symbol id="i-languages" viewBox="0 0 24 24"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></symbol>
+<symbol id="i-loader" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+<symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></symbol>
+<symbol id="i-notebook" viewBox="0 0 24 24"><path d="M2 6h4"/><path d="M2 10h4"/><path d="M2 14h4"/><path d="M2 18h4"/><rect width="16" height="20" x="4" y="2" rx="2"/><path d="M9.5 8h5"/><path d="M9.5 12H16"/><path d="M9.5 16H14"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></symbol>
+<symbol id="i-pen" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></symbol>
+<symbol id="i-shuffle" viewBox="0 0 24 24"><path d="m18 14 4 4-4 4"/><path d="m18 2 4 4-4 4"/><path d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-7.6a4 4 0 0 1 3.3-1.7H22"/><path d="M2 6h1.972a4 4 0 0 1 3.6 2.2"/><path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45"/></symbol>
+<symbol id="i-square" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/></symbol>
+<symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="22" x2="18" y1="12" y2="12"/><line x1="6" x2="2" y1="12" y2="12"/><line x1="12" x2="12" y1="6" y2="2"/><line x1="12" x2="12" y1="22" y2="18"/></symbol>
+<symbol id="i-turtle" viewBox="0 0 24 24"><path d="m12 10 2 4v3a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-3a8 8 0 1 0-16 0v3a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-3l2-4h4Z"/><path d="M4.82 7.9 8 10"/><path d="M15.18 7.9 12 10"/><path d="M16.93 10H20a2 2 0 0 1 0 4H2"/></symbol>
+<symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+<symbol id="i-volume" viewBox="0 0 24 24"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></symbol>
+</svg>
+
+<header class="sticky top-0 z-30 h-16 bg-surface border-b border-line">
+  <div class="h-full w-full max-w-5xl mx-auto px-4 flex items-center gap-3">
+    <a href="hoc.html" class="flex items-center gap-3 min-w-0" aria-label="Về trang bài học">
+      <img src="logo-icon.png" alt="" class="size-10 rounded-xl object-cover" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'seal size-10 text-xl',textContent:'学'}))">
+      <span class="font-bold tracking-tight truncate text-lg">Riying Laoshi</span>
+    </a>
+    <nav class="hidden md:flex flex-1 items-center justify-center gap-1" aria-label="Chuyên mục">
+      <a class="nav-link" href="hoc.html"><svg class="ico size-5" aria-hidden="true"><use href="#i-play"></use></svg>Bài học</a>
+      <a class="nav-link nav-hot" href="letshuo.html" aria-current="page"><svg class="ico size-5" aria-hidden="true"><use href="#i-mic"></use></svg>Luyện nói AI</a>
+      <a class="nav-link" href="hoc.html#on"><svg class="ico size-5" aria-hidden="true"><use href="#i-notebook"></use></svg>Ôn tập</a>
+      <a class="nav-link" href="hoc.html#me"><svg class="ico size-5" aria-hidden="true"><use href="#i-user"></use></svg>Của tôi</a>
+    </nav>
+    <span class="flex-1 md:hidden"></span>
+    <a id="who" href="hoc.html#me" hidden class="max-md:hidden h-11 px-4 inline-flex items-center rounded-xl bg-paper text-base font-semibold text-ink max-w-48 truncate hover:bg-brand-soft hover:text-brand"></a>
+  </div>
+</header>
+
+<main id="main" class="w-full max-w-3xl mx-auto px-4 pt-5 pb-32 md:pb-12" aria-live="polite"></main>
+
+<nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-surface border-t border-line grid grid-cols-4 pb-[env(safe-area-inset-bottom)]" aria-label="Chuyên mục">
+  <a class="tab-link" href="hoc.html"><svg class="ico size-7" aria-hidden="true"><use href="#i-play"></use></svg>Bài học</a>
+  <a class="tab-link" href="letshuo.html" aria-current="page"><span class="tab-dot"><svg class="ico size-6" aria-hidden="true"><use href="#i-mic"></use></svg></span>Luyện nói AI</a>
+  <a class="tab-link" href="hoc.html#on"><svg class="ico size-7" aria-hidden="true"><use href="#i-notebook"></use></svg>Ôn tập</a>
+  <a class="tab-link" href="hoc.html#me"><svg class="ico size-7" aria-hidden="true"><use href="#i-user"></use></svg>Của tôi</a>
+</nav>
+
+<div id="busy" hidden class="fixed inset-0 z-50 grid place-items-center bg-ink/60 px-6">
+  <div class="card flex flex-col items-center gap-4 text-center max-w-sm w-full">
+    <svg class="ico size-12 text-brand spin" aria-hidden="true"><use href="#i-loader"></use></svg>
+    <p id="busy-text" class="text-xl font-bold"></p>
+  </div>
+</div>
+
+<button id="toast" type="button" hidden class="fixed z-50 inset-x-4 bottom-28 md:bottom-8 mx-auto max-w-lg px-5 py-4 rounded-2xl bg-ink text-white text-lg font-semibold text-left shadow-2xl"></button>
+
+<input id="photo-input" type="file" accept="image/*" hidden>
+<input id="audio-input" type="file" accept="audio/*" hidden>
+
+<script>
+/* ============================ APP_CONFIG: BẮT ĐẦU ============================ */
+const APP_CONFIG = {
+  api: { url: "https://script.google.com/macros/s/AKfycbzPvG4IFgSLcxzBUiNtXNQM57-eaGXINpmpohnz-bdeeKzI5vw23a7WK54HGEUsH5nG5A/exec" },
+  storageKey: "riying-elearning:v1",      // cùng khóa với hoc.html: đăng nhập một lần dùng cho cả hai trang
+  historyKey: "riying-letshuo:history",
+  historyMax: 5,
+  maxRecordSeconds: 90,
+  shortSeconds: 10,                        // dưới mức này điểm tối đa 39
+  maxChars: 600,
+  maxPhotoEdge: 1600,
+  gradeTimeoutMs: 150000,
+
+  // Bài mẫu đọc theo
+  presets: {
+    zh: [
+      { title: "HSK 2 - Đi ăn tại nhà hàng (在餐馆吃饭)", text: "我们今天去那个中国餐馆吃饭吧。那里的菜非常好吃，服务员也很热情。", pinyin: "Wǒmen jīntiān qù nàge zhōngguó cānguǎn chīfàn ba. Nàlǐ de cài fēicháng hǎochī, fúwùyuán yě hěn rèqíng.", meaning: "Hôm nay chúng mình đến nhà hàng Trung Hoa đó ăn cơm nhé. Món ăn ở đó rất ngon, nhân viên phục vụ cũng rất nhiệt tình." },
+      { title: "HSK 3 - Thói quen rèn luyện sức khỏe (锻炼身体)", text: "经常运动对身体好。我每天早上七点都去公园跑步，周末还跟朋友去游泳。", pinyin: "Jīngcháng yùndòng duì shēntǐ hǎo. Wǒ měitiān zǎoshang qī diǎn dōu qù gōngyuán pǎobù, zhōumò hái gēn péngyou qù yóuyǒng.", meaning: "Thường xuyên vận động rất tốt cho sức khỏe. Mỗi sáng 7 giờ tôi đều đến công viên chạy bộ, cuối tuần còn cùng bạn bè đi bơi." },
+      { title: "HSK 4 - Phỏng vấn xin việc và tự tin (面试与自信)", text: "面试的时候，保持自信非常重要。你应该清楚地介绍自己的经历和优势，积极回答面试官的问题。", pinyin: "Miànshì de shíhou, bǎochí zìxìn fēicháng zhòngyào. Nǐ yīnggāi qīngchǔ de jièshào zìjǐ de jīnglì hé yōushì, jījí huídá miànshìguān de wèntí.", meaning: "Khi phỏng vấn, giữ sự tự tin là vô cùng quan trọng. Bạn nên giới thiệu rõ ràng kinh nghiệm và ưu thế của bản thân, tích cực trả lời câu hỏi của người phỏng vấn." },
+      { title: "HSK 5 - Trí tuệ nhân tạo và đời sống (人工智能与生活)", text: "随着科学技术的迅速发展，人工智能已经深入到我们日常生活的方方面面，改变了我们的工作和学习方式。", pinyin: "Suízhe kēxué jìshù de xùnsù fāzhǎn, réngōng zhìnéng yǐjīng shēnrù dào wǒmen rìcháng shēnghuó de fāngfāngmiànmiàn, gǎibiànle wǒmen de gōngzuò hé xuéxí fāngshì.", meaning: "Cùng với sự phát triển nhanh chóng của khoa học công nghệ, trí tuệ nhân tạo đã đi sâu vào mọi khía cạnh đời sống hàng ngày, thay đổi phương thức làm việc và học tập của chúng ta." }
+    ],
+    en: [
+      { title: "Daily Life - Coffee and Productivity", text: "Starting the morning with a hot cup of coffee helps boost focus and productivity throughout the busy workday.", meaning: "Bắt đầu buổi sáng với một tách cà phê nóng giúp tăng cường sự tập trung và năng suất trong suốt ngày làm việc bận rộn." },
+      { title: "Travel - Exploring New Cultures", text: "Traveling allows us to step outside our comfort zone, embrace different cultures, and create lifelong memories with friends.", meaning: "Du lịch cho phép chúng ta bước ra khỏi vùng an toàn, đón nhận các nền văn hóa khác nhau và tạo nên những kỷ niệm đáng nhớ." },
+      { title: "Professional - Teamwork and Communication", text: "Effective communication and active listening are the cornerstones of successful cross-functional project collaboration.", meaning: "Giao tiếp hiệu quả và lắng nghe chủ động là nền tảng của sự hợp tác dự án liên phòng ban thành công." }
+    ]
+  },
+
+  // Đề nói theo trình độ: [chủ đề, đề bài, [gợi ý ý nói]]
+  levels: [
+    { id: "beginner", label: "Mới học" },
+    { id: "intermediate", label: "Trung cấp" },
+    { id: "advanced", label: "Nâng cao" }
+  ],
+  topics: {
+    beginner: [
+      ["Bản thân & Gia đình", "Giới thiệu bản thân và gia đình của bạn", ["Tên, tuổi, quê quán và nghề nghiệp hiện tại của bạn", "Các thành viên trong gia đình bạn gồm những ai và họ làm nghề gì", "Mối quan hệ và thời gian các thành viên quây quần bên nhau"]],
+      ["Đời sống hàng ngày", "Một ngày làm việc hoặc học tập bình thường của bạn", ["Bạn thức dậy lúc mấy giờ và làm những gì vào buổi sáng", "Các hoạt động chính trong giờ làm việc hoặc trên lớp học", "Cách bạn thư giãn và chuẩn bị đi ngủ vào buổi tối"]],
+      ["Sở thích", "Những việc bạn thích làm nhất vào thời gian rảnh rỗi", ["Sở thích yêu thích nhất của bạn (đọc sách, nghe nhạc, chơi thể thao...)", "Bạn bắt đầu sở thích này từ khi nào và thực hiện với ai", "Sở thích đó mang lại niềm vui hoặc lợi ích gì cho bạn"]],
+      ["Ẩm thực", "Món ăn yêu thích nhất của bạn và cách thưởng thức", ["Tên món ăn và nguồn gốc (ẩm thực Việt Nam, Trung Hoa, phương Tây...)", "Hương vị đặc trưng và nguyên liệu chính của món ăn", "Bạn thích tự nấu ở nhà hay đi ăn tại nhà hàng nào"]],
+      ["Nơi chốn & Nhà ở", "Miêu tả ngôi nhà hoặc căn phòng lý tưởng của bạn", ["Vị trí và không gian xung quanh nơi bạn đang sống", "Góc yêu thích nhất trong phòng của bạn và cách bạn trang trí nó", "Điều bạn muốn thay đổi hoặc bổ sung để ngôi nhà ấm cúng hơn"]],
+      ["Thời tiết & Mùa", "Mùa trong năm hoặc kiểu thời tiết bạn yêu thích nhất", ["Mùa nào khiến bạn cảm thấy dễ chịu nhất (xuân, hạ, thu, đông)", "Thời tiết đặc trưng của mùa đó ở nơi bạn sinh sống", "Những hoạt động bạn thường thích làm khi thời tiết như vậy"]],
+      ["Bạn bè", "Kể về một người bạn thân thiết của bạn", ["Người bạn đó tên gì và hai bạn quen nhau trong hoàn cảnh nào", "Tính cách nổi bật và ngoại hình của người bạn ấy", "Kỷ niệm đáng nhớ nhất giữa hai người"]],
+      ["Thú cưng & Động vật", "Thú cưng yêu thích hoặc loài động vật bạn quan tâm", ["Bạn có nuôi thú cưng (chó, mèo...) không, hay thích loài vật nào", "Thói quen ăn uống, tính cách và sự đáng yêu của chúng", "Nuôi thú cưng giúp bạn cảm thấy như thế nào sau ngày bận rộn"]],
+      ["Mua sắm", "Thói quen mua sắm của bạn (trực tuyến hay đi siêu thị)", ["Bạn thích mua sắm qua mạng (Shopee, Lazada...) hay đi chợ, trung tâm thương mại", "Những món đồ bạn thường xuyên mua nhất", "Làm thế nào để bạn chi tiêu tiết kiệm và hợp lý"]],
+      ["Giao thông", "Phương tiện di chuyển hàng ngày của bạn", ["Bạn thường đi lại bằng xe máy, ô tô, xe buýt hay đi bộ", "Ưu điểm và nhược điểm của phương tiện bạn chọn", "Tình hình giao thông vào giờ cao điểm ở thành phố của bạn"]],
+      ["Màu sắc & Thời trang", "Phong cách ăn mặc và màu sắc yêu thích của bạn", ["Bạn thích trang phục thoải mái, năng động hay thanh lịch, công sở", "Màu sắc nào bạn thường chọn khi mua quần áo và ý nghĩa của nó", "Bạn có theo đuổi các xu hướng thời trang mới không"]],
+      ["Thể thao & Sức khỏe", "Môn thể thao bạn thích xem hoặc tập luyện", ["Môn thể thao bạn quan tâm (chạy bộ, bơi lội, bóng đá, cầu lông...)", "Mức độ thường xuyên bạn tập luyện mỗi tuần", "Tập thể dục giúp cải thiện vóc dáng và tinh thần bạn ra sao"]],
+      ["Âm nhạc", "Thể loại âm nhạc và bài hát bạn nghe gần đây", ["Thể loại nhạc bạn hay nghe (Pop, ballad, acoustic, cổ điển...)", "Ca sĩ hoặc ban nhạc bạn yêu thích nhất", "Âm nhạc giúp bạn tập trung hay thư giãn như thế nào"]],
+      ["Phim ảnh", "Bộ phim hoặc chương trình truyền hình bạn ấn tượng", ["Tên bộ phim và thể loại (hài hước, tình cảm, trinh thám...)", "Nhân vật hoặc chi tiết nào làm bạn nhớ nhất", "Lý do bạn muốn giới thiệu bộ phim này cho người khác"]],
+      ["Ngày lễ", "Ngày lễ Tết hoặc ngày kỷ niệm ý nghĩa nhất với bạn", ["Tết Nguyên Đán, Giáng sinh hay sinh nhật của bạn", "Những phong tục hoặc hoạt động gia đình bạn thường làm vào dịp này", "Món ăn hoặc khoảnh khắc bạn mong chờ nhất trong ngày lễ"]],
+      ["Học ngoại ngữ", "Lý do và mục tiêu bạn học ngoại ngữ này", ["Động lực khiến bạn bắt đầu học (sở thích, công việc, du học...)", "Kỹ năng bạn thấy khó nhất (nghe, nói, đọc hay viết)", "Mục tiêu bạn muốn đạt được trong vòng 6 tháng tới"]],
+      ["Cuối tuần", "Cách bạn thường tận hưởng ngày cuối tuần", ["Bạn thích ở nhà nghỉ ngơi hay ra ngoài hẹn hò cà phê cùng bạn bè", "Những việc bạn thường hoàn thành vào thứ Bảy và Chủ Nhật", "Cảm giác của bạn khi bắt đầu một tuần làm việc mới"]],
+      ["Quê hương", "Giới thiệu về quê hương hoặc thành phố bạn đang sống", ["Tên địa danh và vị trí địa lý của thành phố", "Điểm nổi tiếng nhất về ẩm thực, phong cảnh hoặc con người ở đó", "Bạn yêu thích điều gì nhất ở quê hương của mình"]],
+      ["Cà phê & Trà", "Thói quen uống cà phê, trà hoặc đồ uống yêu thích", ["Loại đồ uống bạn thường gọi khi vào quán (cà phê sữa, trà sữa, trà trái cây...)", "Thời điểm trong ngày bạn thích thưởng thức đồ uống này nhất", "Không gian quán cà phê như thế nào sẽ thu hút bạn"]],
+      ["Quà tặng", "Món quà đáng nhớ bạn từng nhận được hoặc trao tặng", ["Món quà đó là gì và ai là người tặng vào dịp nào", "Ý nghĩa tinh thần đặc biệt của món quà đối với bạn", "Cảm xúc của bạn khi nhận được sự quan tâm từ người khác"]],
+      ["Trường học & Thầy cô", "Kể về một người thầy hoặc cô giáo bạn kính trọng", ["Thầy/cô dạy bạn môn học gì và vào giai đoạn nào", "Phương pháp giảng dạy và tính cách ấm áp của người thầy đó", "Lời khuyên hoặc bài học quý giá thầy cô đã truyền cảm hứng cho bạn"]],
+      ["Buổi sáng", "Bữa sáng yêu thích và thói quen khởi đầu ngày mới", ["Bạn thường ăn sáng bằng món gì (phở, bánh mì, hủ tiếu, xôi...)", "Bạn chuẩn bị bữa sáng ở nhà hay mua bên ngoài", "Tầm quan trọng của một bữa sáng dinh dưỡng đối với năng lượng cả ngày"]],
+      ["Điện thoại", "Ứng dụng trên điện thoại thông minh bạn dùng nhiều nhất", ["Tên ứng dụng (mạng xã hội, học tập, nhắn tin, xem video...)", "Bạn sử dụng ứng dụng đó vào mục đích gì mỗi ngày", "Ứng dụng đó giúp cuộc sống của bạn tiện lợi hơn như thế nào"]],
+      ["Du lịch gần", "Một địa điểm dã ngoại ngắn ngày gần thành phố của bạn", ["Tên địa điểm (bãi biển, khu sinh thái, công viên, ngoại ô...)", "Khoảng cách và cách di chuyển đến đó", "Những hoạt động thú vị bạn có thể làm tại địa điểm này"]],
+      ["Sách", "Cuốn sách bạn đã đọc gần đây hoặc thể loại sách bạn thích", ["Tên cuốn sách hoặc tác giả mà bạn biết", "Nội dung chính hoặc thông điệp cuốn sách muốn truyền tải", "Thói quen đọc sách mỗi ngày của bạn diễn ra vào lúc nào"]],
+      ["Sinh nhật", "Cách bạn muốn tổ chức tiệc sinh nhật của mình", ["Bạn thích tiệc đông vui náo nhiệt hay bữa tối ấm cúng cùng người thân", "Bánh sinh nhật và món ăn bạn mong muốn", "Một điều ước bạn dành cho bản thân ở tuổi mới"]],
+      ["Cây xanh & Thiên nhiên", "Sở thích trồng cây, chăm sóc hoa hoặc gần gũi thiên nhiên", ["Bạn có trồng chậu cây hay cắm hoa trong phòng không", "Cảm giác của bạn khi ngắm nhìn cây cối xanh tươi", "Tại sao không gian sống cần có bóng mát cây xanh"]],
+      ["Nghỉ ngơi", "Cách bạn xả stress sau những giờ học tập hay làm việc căng thẳng", ["Ngủ đủ giấc, đi dạo, nghe nhạc hay trò chuyện cùng bạn bè", "Thời điểm bạn cảm thấy cần nghỉ ngơi nạp lại năng lượng nhất", "Tâm trạng của bạn thay đổi ra sao sau khi thư giãn"]],
+      ["Thời gian", "Thói quen đúng giờ và cách bạn quản lý thời gian biểu", ["Bạn là người luôn đúng giờ hay thỉnh thoảng có bị muộn hẹn", "Bạn dùng lịch giấy hay ứng dụng điện thoại để ghi nhớ công việc", "Lợi ích của việc chuẩn bị trước thời gian"]],
+      ["Ước mơ", "Một mục tiêu nhỏ bạn muốn hoàn thành trong tháng tới", ["Mục tiêu cụ thể (học 50 từ vựng mới, tập thể dục 3 buổi/tuần...)", "Kế hoạch bạn dự định thực hiện từng ngày", "Bạn sẽ tự thưởng cho mình món quà gì khi đạt được mục tiêu"]]
+    ],
+    intermediate: [
+      ["Du lịch & Trải nghiệm", "Chuyến du lịch xa đáng nhớ nhất và những bất ngờ trên đường đi", []],
+      ["Công việc & Nghề nghiệp", "Công việc lý tưởng của bạn và các kỹ năng cốt lõi cần có", []],
+      ["Lối sống & Sức khỏe", "Bí quyết duy trì lối sống lành mạnh và cân bằng cuộc sống", []],
+      ["Giáo dục & Kỹ năng", "Phương pháp tự học hiệu quả nhất mà bạn từng áp dụng thành công", []],
+      ["Công nghệ & Cuộc sống", "Ưu và nhược điểm của việc mua sắm và thanh toán trực tuyến", []],
+      ["Mạng xã hội", "Ảnh hưởng của mạng xã hội đối với thói quen giao tiếp của giới trẻ", []],
+      ["Môi trường", "Những hành động thiết thực của cá nhân nhằm giảm rác thải nhựa", []],
+      ["Văn hóa & Lễ hội", "So sánh sự khác biệt giữa Tết xưa và Tết nay trong cảm nhận của bạn", []],
+      ["Tài chính cá nhân", "Quan điểm của bạn về quản lý chi tiêu và tiết kiệm tài chính", []],
+      ["Giao tiếp xã hội", "Kỹ năng lắng nghe trong công việc và duy trì các mối quan hệ", []],
+      ["Thành phố & Đô thị", "Những thách thức khi sống tại các đô thị lớn đông đúc", []],
+      ["Thất bại & Trưởng thành", "Một bài học quý giá bạn rút ra được sau một lần thất bại", []],
+      ["Ẩm thực & Văn hóa", "Ý nghĩa của bữa cơm gia đình trong đời sống hiện đại", []],
+      ["Làm việc nhóm", "Trải nghiệm làm việc nhóm (Teamwork) đáng nhớ nhất của bạn", []],
+      ["Thói quen & Kỷ luật", "Sức mạnh của việc xây dựng những thói quen nhỏ mỗi ngày", []],
+      ["Sách & Đọc sách", "Đọc sách giấy truyền thống và sách điện tử (E-book): Lựa chọn của bạn", []],
+      ["Ngoại ngữ & Cơ hội", "Học thêm một ngoại ngữ mới mở ra những cánh cửa cơ hội nào", []],
+      ["Âm nhạc & Tâm hồn", "Tác động kỳ diệu của âm nhạc đối với cảm xúc và trí não con người", []],
+      ["Xe điện & Tương lai", "Xu hướng chuyển đổi sang xe điện (EV) để bảo vệ môi trường", []],
+      ["Lòng biết ơn", "Thực hành lòng biết ơn và tác động tích cực đến tinh thần", []],
+      ["Người ảnh hưởng", "Một nhân vật truyền cảm hứng mạnh mẽ nhất đến con đường của bạn", []],
+      ["Vận động & Gym", "Lợi ích của việc tập gym hoặc thể thao đối với hiệu suất làm việc", []],
+      ["Du lịch bền vững", "Làm thế nào để trở thành một du khách có trách nhiệm với môi trường", []],
+      ["Giao tiếp công sở", "Nghệ thuật ứng xử và xử lý mâu thuẫn khéo léo nơi công sở", []],
+      ["Thế hệ & Gia đình", "Thu hẹp khoảng cách thế hệ (Generation Gap) giữa cha mẹ và con cái", []],
+      ["Điện ảnh & Nghệ thuật", "Giá trị giáo dục và thông điệp nhân văn qua các tác phẩm điện ảnh", []],
+      ["Lãnh đạo", "Những phẩm chất làm nên một người trưởng nhóm (Team Leader) xuất sắc", []],
+      ["Bảo vệ động vật", "Trách nhiệm của cộng đồng đối với quyền lợi của động vật nuôi", []],
+      ["Thuyết trình", "Bí quyết vượt qua nỗi sợ nói trước đám đông (Public Speaking)", []],
+      ["Làm việc từ xa", "Ưu và nhược điểm của mô hình làm việc từ xa (Work from Home)", []],
+      ["Cà phê & Văn hóa", "Văn hóa cà phê vỉa hè và cà phê hiện đại tại các thành phố lớn", []],
+      ["Ra quyết định", "Cách bạn đưa ra lựa chọn khó khăn khi đứng trước ngã rẽ cuộc đời", []],
+      ["Sự kiên nhẫn", "Tại sao sự kiên nhẫn là chìa khóa then chốt khi học tập kỹ năng mới", []],
+      ["Bảo hiểm & An toàn", "Tầm quan trọng của việc chuẩn bị bảo hiểm y tế và an toàn sức khỏe", []],
+      ["Du lịch một mình", "Trải nghiệm đi du lịch một mình (Solo Travel): Thử thách và tự do", []],
+      ["Quản lý cảm xúc", "Cách kiểm soát cơn tức giận và giữ bình tĩnh trong các tranh luận", []],
+      ["Sáng tạo", "Làm thế nào để nuôi dưỡng tư duy sáng tạo trong cuộc sống hàng ngày", []],
+      ["Tình nguyện & Cộng đồng", "Ý nghĩa của các hoạt động thiện nguyện đối với sự phát triển bản thân", []],
+      ["Văn hóa ứng xử mạng", "Xây dựng văn hóa giao tiếp lịch sự và bình luận tích cực trên Internet", []],
+      ["Nghỉ hưu & Kế hoạch", "Hình dung của bạn về cuộc sống tuổi già an nhàn và ý nghĩa", []]
+    ],
+    advanced: [
+      ["Trí tuệ nhân tạo & Lao động", "Tác động của AI tạo sinh (Generative AI) đối với thị trường việc làm tương lai", []],
+      ["Giáo dục & Chuyển đổi số", "Cá nhân hóa việc học nhờ công nghệ và nguy cơ suy giảm tính tương tác thực tế", []],
+      ["Toàn cầu hóa & Bản sắc", "Bảo tồn bản sắc văn hóa dân tộc trong dòng chảy toàn cầu hóa sâu rộng", []],
+      ["Biến đổi khí hậu", "Trách nhiệm giải trình giữa các quốc gia phát triển và đang phát triển về khí thải", []],
+      ["Kinh tế tuần hoàn", "Mô hình kinh tế tuần hoàn (Circular Economy) thay thế mô hình kinh tế tuyến tính", []],
+      ["Đạo đức công nghệ", "Vấn đề bảo mật dữ liệu cá nhân và đạo đức thuật toán trong kỷ nguyên Big Data", []],
+      ["Sức khỏe tâm thần", "Khủng hoảng sức khỏe tâm thần ở người trẻ trong xã hội siêu kết nối", []],
+      ["Đô thị thông minh", "Quy hoạch đô thị thông minh (Smart City) hướng tới phát triển bền vững và nhân văn", []],
+      ["Già hóa dân số", "Thách thức của xu hướng già hóa dân số đối với hệ thống an sinh xã hội", []],
+      ["Giáo dục đại học", "Giá trị thực sự của tấm bằng đại học trong kỷ nguyên tri thức mở", []],
+      ["Lãnh đạo nhân ái", "Mô hình lãnh đạo phục vụ (Servant Leadership) trong quản trị doanh nghiệp hiện đại", []],
+      ["Khởi nghiệp & Đổi mới", "Văn hóa chấp nhận thất bại và tinh thần khởi nghiệp đổi mới sáng tạo", []],
+      ["Văn học & Triết học", "Vai trò của văn học và các môn khoa học nhân văn trong thời đại kỹ trị (Technocracy)", []],
+      ["Nghệ thuật & AI", "Tranh cãi về tính nguyên bản và bản quyền khi AI sáng tạo tranh, thơ và âm nhạc", []],
+      ["Thương mại quốc tế", "Chủ nghĩa bảo hộ kinh tế và sự phân mảnh của chuỗi cung ứng toàn cầu", []],
+      ["Không gian & Tương lai", "Khám phá không gian vũ trụ: Chi phí đắt đỏ hay sự đầu tư tất yếu cho nhân loại", []],
+      ["Độc lập tài chính", "Trào lưu FIRE (Financial Independence, Retire Early) dưới góc nhìn phản biện", []],
+      ["Năng lượng hạt nhân", "Năng lượng hạt nhân: Giải pháp năng lượng sạch lý tưởng hay rủi ro tiềm ẩn", []],
+      ["Tự do ngôn luận", "Ranh giới giữa tự do ngôn luận và trách nhiệm ngăn chặn tin giả, kích động thù hận", []],
+      ["Nông nghiệp bền vững", "Nông nghiệp công nghệ cao và an ninh lương thực trước biến đổi khí hậu", []],
+      ["Y tế số & Telemedicine", "Khám chữa bệnh từ xa và ứng dụng AI chẩn đoán hình ảnh y khoa", []],
+      ["Du lịch đại chúng", "Hiện tượng quá tải du lịch (Overtourism) và sự hủy hoại di sản văn hóa", []],
+      ["Hạnh phúc quốc gia", "Chỉ số Tổng Hạnh phúc Quốc gia (GNH) thay thế cho Tổng sản phẩm quốc nội (GDP)", []],
+      ["Lối sống tối giản", "Chủ nghĩa tối giản (Minimalism): Lối thoát khỏi bẫy tiêu dùng hay chỉ là trào lưu nhất thời", []],
+      ["Thế giới đa cực", "Tầm quan trọng của ngoại giao đa phương và sự hợp tác quốc tế trong thế giới bất định", []],
+      ["Bất bình đẳng thu nhập", "Khoảng cách giàu nghèo ngày càng nới rộng và đề xuất Thu nhập cơ bản phổ quát (UBI)", []],
+      ["Đa dạng & Hòa nhập", "Chính sách Đa dạng, Công bằng và Hòa nhập (DEI) trong tổ chức và trường học", []],
+      ["Công nghệ sinh học", "Công nghệ chỉnh sửa gen CRISPR và câu hỏi đạo đức về 'thiết kế con người'", []],
+      ["Đọc sâu & Chú ý", "Sự xói mòn khả năng tập trung sâu (Deep Work) trước làn sóng video ngắn dạng TikTok", []],
+      ["Ý nghĩa cuộc sống", "Triết lý Ikigai của Nhật Bản: Đi tìm lý do để thức dậy mỗi sớm mai", []]
+    ]
+  }
+};
+/* ============================= APP_CONFIG: KẾT THÚC ============================= */
+
+const $ = (selector, root = document) => root.querySelector(selector);
+const esc = (value) => String(value == null ? '' : value).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const icon = (name, cls = 'size-6') => `<svg class="ico ${cls}" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
+const clip = (value, max) => String(value == null ? '' : value).replace(/\s+/g, ' ').trim().slice(0, max);
+
+const S = {
+  session: null,
+  access: 'checking',                 // checking | ok | gate | locked | offline
+  quota: { teacher: false, limit: 1, left: 0 },
+  view: 'home',                       // home | read | free | practice | result
+  back: 'home',                       // nơi nút "Quay lại" ở màn luyện trở về
+  lang: 'zh',
+  level: 'beginner',
+  ownOpen: false,
+  task: null,
+  rec: { state: 'idle', seconds: 0, blob: null, url: '', fromFile: false, playing: false },
+  result: null,
+  resultTask: null
+};
+
+/* ---------------------------------------------------------------------------------- */
+/* Máy chủ                                                                             */
+/* ---------------------------------------------------------------------------------- */
+async function call(payload, timeoutMs = 30000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const response = await fetch(APP_CONFIG.api.url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload),
+      redirect: 'follow',
+      signal: controller.signal
+    });
+    const data = await response.json();
+    return data && typeof data === 'object' ? data : { ok: false, reason: 'network' };
+  } catch (err) {
+    return { ok: false, reason: err && err.name === 'AbortError' ? 'timeout' : 'network' };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+const authed = (extra) => Object.assign({ email: S.session.email, token: S.session.token }, extra);
+
+const MESSAGES = {
+  session: 'Tài khoản vừa đăng nhập ở máy khác. Đăng nhập lại để tiếp tục.',
+  locked: 'Luyện nói AI dành cho tài khoản đã mở khóa khóa học.',
+  noaudio: 'Chưa có bản ghi âm.',
+  toolong: 'Bản ghi quá dài. Hãy ghi ngắn lại, dưới 90 giây.',
+  notext: 'Chưa có bài mẫu hoặc đề bài.',
+  noimage: 'Chưa có ảnh.',
+  quota: 'Hôm nay đã hết lượt chấm. Ngày mai có lượt mới.',
+  nokey: 'Máy chấm bài chưa được bật. Nhờ cô giáo kiểm tra giúp.',
+  busy: 'Máy chấm đang bận. Chờ vài phút rồi thử lại. Lượt chấm chưa bị trừ.',
+  ai: 'Máy chưa chấm được bài này. Hãy ghi lại và thử lần nữa. Lượt chấm chưa bị trừ.',
+  timeout: 'Chấm bài quá lâu. Kiểm tra mạng rồi thử lại.',
+  network: 'Không kết nối được mạng. Kiểm tra mạng rồi thử lại.',
+  unknown: 'Máy chấm bài chưa sẵn sàng. Thử lại sau ít phút.'
+};
+const say = (reason) => MESSAGES[reason] || MESSAGES.network;
+
+/* ---------------------------------------------------------------------------------- */
+/* Thông báo nhỏ + màn chờ                                                             */
+/* ---------------------------------------------------------------------------------- */
+let toastTimer = 0;
+function toast(message) {
+  const node = $('#toast');
+  node.textContent = message;
+  node.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { node.hidden = true; }, 9000);
+}
+$('#toast').addEventListener('click', () => { $('#toast').hidden = true; });
+function busy(message) {
+  $('#busy').hidden = !message;
+  if (message) $('#busy-text').textContent = message;
+}
+
+/* ---------------------------------------------------------------------------------- */
+/* Phiên đăng nhập (dùng chung với hoc.html) và lịch sử                                */
+/* ---------------------------------------------------------------------------------- */
+function loadSession() {
+  try {
+    const data = JSON.parse(localStorage.getItem(APP_CONFIG.storageKey) || 'null');
+    const session = data && data.session;
+    S.session = session && session.email && session.token ? session : null;
+  } catch (err) {
+    S.session = null;
+  }
+}
+function history() {
+  try {
+    const list = JSON.parse(localStorage.getItem(APP_CONFIG.historyKey) || '[]');
+    return Array.isArray(list) ? list.filter((item) => item && item.result && item.email === (S.session && S.session.email)) : [];
+  } catch (err) {
+    return [];
+  }
+}
+function pushHistory(task, result) {
+  let all = [];
+  try { all = JSON.parse(localStorage.getItem(APP_CONFIG.historyKey) || '[]'); if (!Array.isArray(all)) all = []; } catch (err) { all = []; }
+  all.unshift({ t: new Date().toISOString(), email: S.session.email, title: task.title, mode: task.mode, lang: task.lang, result });
+  try { localStorage.setItem(APP_CONFIG.historyKey, JSON.stringify(all.slice(0, 30))); } catch (err) { /* bộ nhớ đầy: bỏ qua */ }
+}
+
+/* ---------------------------------------------------------------------------------- */
+/* Đọc mẫu bằng giọng của máy                                                          */
+/* ---------------------------------------------------------------------------------- */
+function speak(text, lang, slow) {
+  if (!('speechSynthesis' in window)) { toast('Máy này chưa có giọng đọc mẫu.'); return; }
+  speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(text);
+  const prefix = lang === 'en' ? 'en' : 'zh';
+  utter.lang = lang === 'en' ? 'en-US' : 'zh-CN';
+  utter.rate = slow ? 0.6 : 0.9;
+  const voice = speechSynthesis.getVoices().find((v) => String(v.lang).toLowerCase().replace('_', '-').startsWith(prefix));
+  if (voice) utter.voice = voice;
+  speechSynthesis.speak(utter);
+}
+
+/* ---------------------------------------------------------------------------------- */
+/* Ghi âm và đổi sang WAV 16 kHz                                                       */
+/* ---------------------------------------------------------------------------------- */
+const R = { recorder: null, stream: null, chunks: [], timer: 0, startAt: 0, audio: null };
+
+function stopTracks() {
+  if (R.stream) R.stream.getTracks().forEach((track) => track.stop());
+  R.stream = null;
+}
+function micMessage(err) {
+  const name = err && err.name;
+  if (name === 'NotAllowedError' || name === 'SecurityError') return 'Máy chưa cho dùng micro. Bấm biểu tượng ổ khóa cạnh địa chỉ trang, chọn cho phép Micro, rồi thử lại.';
+  if (name === 'NotFoundError') return 'Không tìm thấy micro trên máy này.';
+  return 'Không mở được micro. Đóng các ứng dụng đang dùng micro rồi thử lại.';
+}
+function canTalk() { return S.quota.teacher || S.quota.left > 0; }
+
+async function recStart() {
+  if (!canTalk()) { toast(say('quota')); return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
+    toast('Trình duyệt này chưa ghi âm được. Hãy mở bằng Chrome hoặc Safari bản mới.');
+    return;
+  }
+  try {
+    R.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+  } catch (err) {
+    toast(micMessage(err));
+    return;
+  }
+  const mime = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'].find((type) => MediaRecorder.isTypeSupported(type)) || '';
+  R.chunks = [];
+  R.recorder = mime ? new MediaRecorder(R.stream, { mimeType: mime }) : new MediaRecorder(R.stream);
+  R.recorder.ondataavailable = (event) => { if (event.data && event.data.size) R.chunks.push(event.data); };
+  R.recorder.onstop = () => {
+    stopTracks();
+    const type = (R.recorder && R.recorder.mimeType) || mime || 'audio/webm';
+    const blob = new Blob(R.chunks, { type });
+    const seconds = Math.min(APP_CONFIG.maxRecordSeconds, (Date.now() - R.startAt) / 1000);
+    clearRecUrl();
+    if (blob.size < 1500) {
+      S.rec = { state: 'idle', seconds: 0, blob: null, url: '', fromFile: false, playing: false };
+      toast('Chưa thu được âm thanh. Hãy thử ghi lại.');
+    } else {
+      S.rec = { state: 'ready', seconds, blob, url: URL.createObjectURL(blob), fromFile: false, playing: false };
+    }
+    render();
+  };
+  R.recorder.start(250);
+  R.startAt = Date.now();
+  clearRecUrl();
+  S.rec = { state: 'recording', seconds: 0, blob: null, url: '', fromFile: false, playing: false };
+  render();
+  clearInterval(R.timer);
+  R.timer = setInterval(recTick, 200);
+}
+function clock(seconds) {
+  const whole = Math.max(0, Math.floor(seconds));
+  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
+}
+function recTick() {
+  const seconds = (Date.now() - R.startAt) / 1000;
+  S.rec.seconds = seconds;
+  const time = $('#rec-time');
+  const bar = $('#rec-bar');
+  if (time) time.textContent = clock(seconds);
+  if (bar) bar.style.width = `${Math.min(100, (seconds / APP_CONFIG.maxRecordSeconds) * 100)}%`;
+  if (seconds >= APP_CONFIG.maxRecordSeconds) recStop();
+}
+function recStop() {
+  clearInterval(R.timer);
+  if (R.recorder && R.recorder.state !== 'inactive') R.recorder.stop();
+}
+function clearRecUrl() {
+  if (R.audio) { R.audio.pause(); R.audio = null; }
+  if (S.rec && S.rec.url) { try { URL.revokeObjectURL(S.rec.url); } catch (err) { /* bỏ qua */ } }
+}
+function recReset() {
+  clearInterval(R.timer);
+  if (R.recorder && R.recorder.state !== 'inactive') { R.recorder.onstop = null; try { R.recorder.stop(); } catch (err) { /* bỏ qua */ } }
+  stopTracks();
+  clearRecUrl();
+  S.rec = { state: 'idle', seconds: 0, blob: null, url: '', fromFile: false, playing: false };
+}
+function recPlay() {
+  if (!S.rec.url) return;
+  if (R.audio && !R.audio.paused) { R.audio.pause(); S.rec.playing = false; render(); return; }
+  R.audio = new Audio(S.rec.url);
+  R.audio.onended = () => { S.rec.playing = false; render(); };
+  R.audio.play().then(() => { S.rec.playing = true; render(); }).catch(() => toast('Không phát lại được bản ghi này.'));
+}
+
+function encodeWav(samples, rate) {
+  const buffer = new ArrayBuffer(44 + samples.length * 2);
+  const view = new DataView(buffer);
+  const text = (offset, value) => { for (let i = 0; i < value.length; i++) view.setUint8(offset + i, value.charCodeAt(i)); };
+  text(0, 'RIFF'); view.setUint32(4, 36 + samples.length * 2, true); text(8, 'WAVE'); text(12, 'fmt ');
+  view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+  view.setUint32(24, rate, true); view.setUint32(28, rate * 2, true); view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+  text(36, 'data'); view.setUint32(40, samples.length * 2, true);
+  for (let i = 0; i < samples.length; i++) {
+    const v = Math.max(-1, Math.min(1, samples[i]));
+    view.setInt16(44 + i * 2, v < 0 ? v * 0x8000 : v * 0x7fff, true);
+  }
+  return new Blob([buffer], { type: 'audio/wav' });
+}
+async function toWav16k(blob) {
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  const Offline = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  if (!Ctx || !Offline) throw new Error('no-audio-context');
+  const data = await blob.arrayBuffer();
+  const ctx = new Ctx();
+  let decoded;
+  try {
+    decoded = await new Promise((resolve, reject) => { const p = ctx.decodeAudioData(data.slice(0), resolve, reject); if (p && p.catch) p.catch(reject); });
+  } finally {
+    try { ctx.close(); } catch (err) { /* bỏ qua */ }
+  }
+  const length = Math.max(1, Math.ceil(decoded.duration * 16000));
+  const offline = new Offline(1, length, 16000);
+  const source = offline.createBufferSource();
+  source.buffer = decoded;
+  source.connect(offline.destination);
+  source.start(0);
+  const rendered = await offline.startRendering();
+  const pcm = rendered.getChannelData(0);
+  let peak = 0;
+  for (let i = 0; i < pcm.length; i += 7) { const a = Math.abs(pcm[i]); if (a > peak) peak = a; }
+  return { blob: encodeWav(pcm, 16000), seconds: decoded.duration, peak };
+}
+function toBase64(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result).split(',')[1] || '');
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(blob);
+  });
+}
+
+function recBack(message) {
+  if (S.rec.state === 'sending') S.rec.state = 'ready';
+  busy('');
+  if (message) toast(message);
+  render();
+}
+
+async function recSend() {
+  if (S.rec.state !== 'ready' || !S.task || !S.rec.blob) return;
+  if (!canTalk()) { toast(say('quota')); return; }
+  const task = S.task;
+  S.rec.state = 'sending';
+  busy('Máy đang nghe và chấm bài. Chờ khoảng nửa phút, đừng tắt trang nhé.');
+  let audio = '';
+  let mime = 'audio/wav';
+  let seconds = Math.round(S.rec.seconds);
+  try {
+    const wav = await toWav16k(S.rec.blob);
+    if (wav.seconds > APP_CONFIG.maxRecordSeconds + 2) return recBack('Bản ghi dài hơn 90 giây. Hãy chọn bản ngắn hơn.');
+    if (wav.peak < 0.015) return recBack('Không nghe thấy tiếng nói trong bản ghi. Kiểm tra micro rồi ghi lại.');
+    seconds = Math.round(wav.seconds);
+    audio = await toBase64(wav.blob);
+  } catch (err) {
+    if (S.rec.blob.size > 3000000) return recBack('Máy không xử lý được bản ghi này. Hãy ghi lại.');
+    audio = await toBase64(S.rec.blob);
+    mime = String(S.rec.blob.type || 'audio/webm').split(';')[0];
+  }
+  const payload = authed({ action: 'letshuo-grade', mode: task.mode, language: task.lang, level: task.level, seconds, mimeType: mime, audio });
+  if (task.mode === 'read_aloud') payload.referenceText = task.text;
+  else { payload.topic = task.topic; payload.hints = (task.hints || []).join('; '); }
+  const reply = await call(payload, APP_CONFIG.gradeTimeoutMs);
+  if (reply.ok && reply.result) {
+    S.quota.teacher = !!reply.teacher;
+    if (!reply.teacher) S.quota.left = Math.max(0, Number(reply.left) || 0);
+    S.result = reply.result;
+    S.resultTask = { title: task.title, mode: task.mode, lang: task.lang, level: task.level, text: task.text, topic: task.topic };
+    pushHistory(task, reply.result);
+    recReset();
+    S.view = 'result';
+    busy('');
+    render();
+    window.scrollTo(0, 0);
+    return;
+  }
+  if (reply.reason === 'session' || reply.reason === 'locked') { busy(''); S.access = reply.reason === 'session' ? 'gate' : 'locked'; render(); return; }
+  if (reply.reason === 'quota') { S.quota.left = 0; return recBack(say('quota')); }
+  recBack(say(reply.reason));
+}
+
+/* ---------------------------------------------------------------------------------- */
+/* Ảnh trang sách, dịch, phiên âm                                                       */
+/* ---------------------------------------------------------------------------------- */
+function shrinkPhoto(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, APP_CONFIG.maxPhotoEdge / Math.max(img.naturalWidth, img.naturalHeight));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+      canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(url);
+      resolve(canvas.toDataURL('image/jpeg', 0.85).split(',')[1]);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('image')); };
+    img.src = url;
+  });
+}
+async function photoPicked(file) {
+  if (!file) return;
+  busy('Máy đang đọc chữ trong ảnh…');
+  try {
+    const image = await shrinkPhoto(file);
+    const reply = await call(authed({ action: 'letshuo-assist', task: 'ocr', language: S.lang, mimeType: 'image/jpeg', image }), 60000);
+    busy('');
+    if (reply.ok && reply.text) {
+      S.task = { mode: 'read_aloud', lang: S.lang, level: 'beginner', title: 'Bài từ ảnh', text: reply.text, pinyin: reply.phonetics || '', meaning: reply.meaning || '' };
+      S.back = 'read'; S.view = 'practice'; recReset(); render(); window.scrollTo(0, 0);
+    } else if (reply.ok) {
+      toast('Không thấy chữ trong ảnh. Chụp gần và rõ hơn nhé.');
+    } else {
+      toast(say(reply.reason));
+    }
+  } catch (err) {
+    busy('');
+    toast('Không mở được ảnh này. Hãy chọn ảnh khác.');
+  }
+}
+async function translateTask() {
+  if (!S.task || !S.task.text) return;
+  busy('Đang lấy phiên âm và nghĩa…');
+  const reply = await call(authed({ action: 'letshuo-assist', task: 'translate', language: S.task.lang, text: S.task.text }), 45000);
+  busy('');
+  if (reply.ok) { S.task.pinyin = reply.pinyin || ''; S.task.meaning = reply.meaning || ''; render(); }
+  else toast(say(reply.reason));
+}
+
+/* ---------------------------------------------------------------------------------- */
+/* Giao diện                                                                           */
+/* ---------------------------------------------------------------------------------- */
+const LEVEL_LABEL = { beginner: 'Mới học', intermediate: 'Trung cấp', advanced: 'Nâng cao' };
+const BREAKDOWN = {
+  read_aloud: [['pronunciation', 'Phát âm', 50], ['completeness', 'Đọc đủ ý', 30], ['fluency', 'Trôi chảy', 20]],
+  free_speaking: [['pronunciation', 'Phát âm', 30], ['grammar', 'Ngữ pháp', 25], ['vocabulary', 'Từ vựng', 25], ['fluency', 'Trôi chảy', 20]]
+};
+function grade(score) {
+  if (score >= 85) return { label: 'Xuất sắc', color: '#059669' };
+  if (score >= 70) return { label: 'Khá', color: '#0284c7' };
+  if (score >= 50) return { label: 'Trung bình', color: '#d97706' };
+  return { label: 'Cần luyện thêm', color: '#e11d48' };
+}
+const backBtn = (action, label = 'Quay lại') => `<button type="button" data-action="${action}" class="self-start h-14 pl-3 pr-5 inline-flex items-center gap-1 rounded-2xl text-lg font-bold text-ink-2 hover:bg-surface hover:text-brand">${icon('chevron-left', 'size-7')}${label}</button>`;
+
+function quotaChip() {
+  const q = S.quota;
+  if (q.teacher) return `<p class="self-start inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-emerald-50 text-emerald-800 text-lg font-bold">${icon('check', 'size-6')}Giáo viên · không giới hạn</p>`;
+  if (q.left > 0) return `<p class="self-start inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-emerald-50 text-emerald-800 text-lg font-bold">${icon('mic', 'size-6')}Hôm nay còn <span class="text-2xl tabular-nums">${q.left}</span> lượt chấm</p>`;
+  return `<p class="self-start inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-amber-50 text-amber-800 text-lg font-bold">${icon('clock', 'size-6')}Hết lượt hôm nay · mai có lượt mới</p>`;
+}
+function langToggle() {
+  return `<div class="seg grid-cols-2" role="group" aria-label="Ngôn ngữ">
+    <button type="button" data-action="lang" data-lang="zh" aria-pressed="${S.lang === 'zh'}"><span class="hz text-2xl">中文</span></button>
+    <button type="button" data-action="lang" data-lang="en" aria-pressed="${S.lang === 'en'}">English</button>
+  </div>`;
+}
+
+function viewHome() {
+  const items = history().slice(0, APP_CONFIG.historyMax);
+  const recent = items.length ? `<div class="flex flex-col gap-3 pt-2">
+    <h2 class="text-lg font-bold text-ink-2">Gần đây</h2>
+    ${items.map((item, i) => {
+      const score = Math.round(item.result.scores && item.result.scores.overall || 0);
+      const d = new Date(item.t);
+      const when = isNaN(d) ? '' : `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
+      return `<button type="button" data-action="open-history" data-i="${i}" class="row-btn">
+        <span class="size-12 shrink-0 grid place-items-center rounded-full text-white text-xl font-bold tabular-nums" style="background:${grade(score).color}">${score}</span>
+        <span class="flex-1 min-w-0"><span class="block truncate">${esc(item.title)}</span><span class="block text-base font-medium text-ink-2">${esc(when)} · ${esc(grade(score).label)}</span></span>
+        ${icon('chevron-right', 'size-6 text-ink-3')}
+      </button>`;
+    }).join('')}
+  </div>` : '';
+  return `<section class="flex flex-col gap-5 animate-rise">
+    <h1 class="sr-only">Luyện nói với AI</h1>
+    ${quotaChip()}
+    <div class="grid gap-4 md:grid-cols-2">
+      <button type="button" data-action="mode" data-mode="read_aloud" class="big-card">
+        <span class="size-16 grid place-items-center rounded-2xl bg-brand-soft text-brand">${icon('volume', 'size-9')}</span>
+        <span class="text-2xl font-bold">Đọc theo bài mẫu</span>
+        <span class="text-lg text-ink-2">Nghe mẫu rồi đọc lại</span>
+      </button>
+      <button type="button" data-action="mode" data-mode="free_speaking" class="big-card">
+        <span class="size-16 grid place-items-center rounded-2xl bg-brand-soft text-brand">${icon('chat', 'size-9')}</span>
+        <span class="text-2xl font-bold">Nói theo đề bài</span>
+        <span class="text-lg text-ink-2">Chọn đề rồi tự nói</span>
+      </button>
+    </div>
+    ${recent}
+  </section>`;
+}
+
+function viewRead() {
+  const list = APP_CONFIG.presets[S.lang];
+  const own = S.ownOpen ? `<div class="card flex flex-col gap-3">
+    <label for="own-text" class="text-lg font-bold">Gõ hoặc dán bài cần đọc</label>
+    <textarea id="own-text" rows="4" maxlength="${APP_CONFIG.maxChars}" class="w-full rounded-2xl border-2 border-line bg-paper p-4 text-xl ${S.lang === 'zh' ? 'hz' : ''} focus:bg-surface focus:border-brand focus:outline-none"></textarea>
+    <button type="button" data-action="own-use" class="btn btn-primary">${icon('check', 'size-6')}Dùng bài này</button>
+  </div>` : '';
+  return `<section class="flex flex-col gap-5 animate-rise">
+    ${backBtn('home')}
+    ${langToggle()}
+    <div class="flex flex-col gap-3">
+      ${list.map((p, i) => `<button type="button" data-action="pick-preset" data-i="${i}" class="row-btn"><span class="flex-1">${esc(p.title)}</span>${icon('chevron-right', 'size-6 text-ink-3')}</button>`).join('')}
+    </div>
+    <div class="grid gap-3 sm:grid-cols-2">
+      <button type="button" data-action="own-toggle" class="btn">${icon('pen', 'size-6')}Gõ hoặc dán bài</button>
+      <button type="button" data-action="photo" class="btn">${icon('image', 'size-6')}Chụp ảnh trang sách</button>
+    </div>
+    ${own}
+  </section>`;
+}
+
+function viewFree() {
+  const list = APP_CONFIG.topics[S.level];
+  return `<section class="flex flex-col gap-5 animate-rise">
+    ${backBtn('home')}
+    ${langToggle()}
+    <div class="seg grid-cols-3" role="group" aria-label="Trình độ">
+      ${APP_CONFIG.levels.map((lv) => `<button type="button" data-action="level" data-level="${lv.id}" aria-pressed="${S.level === lv.id}">${esc(lv.label)}</button>`).join('')}
+    </div>
+    <button type="button" data-action="random-topic" class="btn btn-primary h-16">${icon('shuffle', 'size-6')}Chọn đề ngẫu nhiên</button>
+    <div class="flex flex-col gap-3">
+      ${list.map((t, i) => `<button type="button" data-action="pick-topic" data-i="${i}" class="row-btn"><span class="flex-1 min-w-0"><span class="block text-base font-medium text-ink-2">${esc(t[0])}</span><span class="block">${esc(t[1])}</span></span>${icon('chevron-right', 'size-6 text-ink-3 shrink-0')}</button>`).join('')}
+    </div>
+  </section>`;
+}
+
+function recorderHtml() {
+  const rec = S.rec;
+  if (!canTalk()) {
+    return `<div class="card flex flex-col items-center gap-4 text-center">
+      <span class="mic" aria-hidden="true" style="background:var(--color-ink-3);box-shadow:none">${icon('mic', 'size-14')}</span>
+      <p class="text-xl font-bold">${esc(say('quota'))}</p>
+      <p class="text-lg text-ink-2">Vẫn có thể nghe mẫu và tập đọc thầm.</p>
+    </div>`;
+  }
+  if (rec.state === 'recording') {
+    return `<div class="card flex flex-col items-center gap-5">
+      <button type="button" data-action="rec-stop" class="mic" data-rec="true" aria-label="Dừng ghi âm">${icon('square', 'size-12')}</button>
+      <p class="text-lg font-bold text-brand">Đang ghi âm · bấm để dừng</p>
+      <p class="text-5xl font-bold tabular-nums"><span id="rec-time">${clock(rec.seconds)}</span><span class="text-2xl text-ink-3"> / ${clock(APP_CONFIG.maxRecordSeconds)}</span></p>
+      <div class="w-full h-3 rounded-full bg-line overflow-hidden"><div id="rec-bar" class="h-full bg-brand" style="width:${Math.min(100, (rec.seconds / APP_CONFIG.maxRecordSeconds) * 100)}%"></div></div>
+    </div>`;
+  }
+  if (rec.state === 'ready' || rec.state === 'sending') {
+    const short = !rec.fromFile && rec.seconds < APP_CONFIG.shortSeconds;
+    return `<div class="card flex flex-col gap-4">
+      <div class="flex items-center justify-between gap-3">
+        <p class="text-xl font-bold">${rec.fromFile ? 'Đã chọn file ghi âm' : `Đã ghi ${clock(rec.seconds)}`}</p>
+        <button type="button" data-action="rec-play" class="btn h-14">${icon(rec.playing ? 'pause' : 'play', 'size-6')}${rec.playing ? 'Dừng' : 'Nghe lại'}</button>
+      </div>
+      ${short ? `<p class="px-4 py-3 rounded-2xl bg-amber-50 text-amber-800 text-lg font-semibold">${icon('alert', 'size-5 inline -mt-1 mr-1')}Bản ghi dưới ${APP_CONFIG.shortSeconds} giây, điểm tối đa chỉ 39. Nên ghi lại cho dài hơn.</p>` : ''}
+      <div class="grid gap-3 sm:grid-cols-2">
+        <button type="button" data-action="rec-redo" class="btn">${icon('refresh', 'size-6')}Ghi lại</button>
+        <button type="button" data-action="rec-send" class="btn btn-primary">${icon('send', 'size-6')}Gửi chấm điểm</button>
+      </div>
+    </div>`;
+  }
+  return `<div class="card flex flex-col items-center gap-4">
+    <button type="button" data-action="rec-start" class="mic" aria-label="Bắt đầu ghi âm">${icon('mic', 'size-14')}</button>
+    <p class="text-xl font-bold">Bấm micro để ghi âm</p>
+    <button type="button" data-action="pick-audio" class="inline-flex items-center gap-2 h-12 px-4 rounded-xl text-lg font-semibold text-ink-2 hover:text-brand">${icon('upload', 'size-5')}Chọn file ghi âm có sẵn</button>
+  </div>`;
+}
+
+function viewPractice() {
+  const task = S.task;
+  let prompt;
+  if (task.mode === 'read_aloud') {
+    const zh = task.lang !== 'en';
+    prompt = `<div class="card flex flex-col gap-4">
+      <p class="${zh ? 'hz text-4xl sm:text-5xl leading-[1.55]' : 'text-3xl leading-snug font-semibold'}">${esc(task.text)}</p>
+      ${task.pinyin ? `<p class="py text-xl leading-relaxed text-ink-2">${esc(task.pinyin)}</p>` : ''}
+      ${task.meaning ? `<p class="text-lg leading-relaxed text-ink-2">${esc(task.meaning)}</p>` : ''}
+      <div class="grid gap-3 sm:grid-cols-2">
+        <button type="button" data-action="speak" class="btn">${icon('volume', 'size-6')}Nghe mẫu</button>
+        <button type="button" data-action="speak" data-slow="1" class="btn">${icon('turtle', 'size-6')}Nghe chậm</button>
+      </div>
+      ${!task.pinyin && !task.meaning ? `<button type="button" data-action="translate" class="btn">${icon('languages', 'size-6')}Xem phiên âm và nghĩa</button>` : ''}
+    </div>`;
+  } else {
+    prompt = `<div class="card flex flex-col gap-4">
+      <p class="text-base font-bold text-brand">${esc(task.category || '')}</p>
+      <p class="text-2xl sm:text-3xl font-bold leading-snug">${esc(task.topic)}</p>
+      ${task.hints && task.hints.length ? `<ul class="flex flex-col gap-3 text-lg leading-relaxed text-ink-2">${task.hints.map((h) => `<li class="flex gap-3"><span class="mt-2.5 size-2.5 shrink-0 rounded-full bg-brand"></span><span>${esc(h)}</span></li>`).join('')}</ul>` : ''}
+      <p class="text-lg font-semibold text-ink-2">Nói bằng ${task.lang === 'en' ? 'tiếng Anh' : 'tiếng Trung'}, khoảng 1 phút.</p>
+    </div>`;
+  }
+  return `<section class="flex flex-col gap-5 animate-rise">
+    ${backBtn('back')}
+    ${prompt}
+    ${recorderHtml()}
+  </section>`;
+}
+
+function viewResult() {
+  const r = S.result;
+  const task = S.resultTask || {};
+  const score = Math.round((r.scores && r.scores.overall) || 0);
+  const g = grade(score);
+  const circ = 2 * Math.PI * 54;
+  const rows = (BREAKDOWN[r.mode] || BREAKDOWN.read_aloud).map(([key, label, max]) => {
+    const value = Math.round((r.scores && r.scores.breakdown && r.scores.breakdown[key]) || 0);
+    return `<div class="flex flex-col gap-1.5">
+      <div class="flex items-baseline justify-between text-lg font-bold"><span>${label}</span><span class="tabular-nums">${value}<span class="text-ink-3 font-semibold">/${max}</span></span></div>
+      <div class="h-3 rounded-full bg-line overflow-hidden"><div class="h-full rounded-full" style="width:${Math.min(100, (value / max) * 100)}%;background:${g.color}"></div></div>
+    </div>`;
+  }).join('');
+  const fb = r.feedback || {};
+  const zh = task.lang !== 'en';
+  const errors = (fb.errors || []).length ? `<div class="card flex flex-col gap-4">
+    <h2 class="text-xl font-bold">Lỗi cần sửa</h2>
+    ${fb.errors.map((e) => `<div class="flex flex-col gap-1.5 pb-4 border-b border-line last:border-0 last:pb-0">
+      <p class="text-lg"><span class="font-bold text-rose-700">Bạn nói: </span><span class="${zh ? 'hz text-xl' : ''}">${esc(e.original)}</span></p>
+      <p class="text-lg"><span class="font-bold text-emerald-700">Nên nói: </span><span class="${zh ? 'hz text-xl' : ''}">${esc(e.corrected)}</span></p>
+      <p class="text-lg text-ink-2">${esc(e.explanation)}</p>
+    </div>`).join('')}
+  </div>` : '';
+  return `<section class="flex flex-col gap-5 animate-rise">
+    <div class="card flex flex-col items-center gap-3 text-center">
+      <div class="relative size-44">
+        <svg viewBox="0 0 120 120" class="size-full -rotate-90" aria-hidden="true">
+          <circle cx="60" cy="60" r="54" fill="none" stroke="var(--color-line)" stroke-width="10"/>
+          <circle cx="60" cy="60" r="54" fill="none" stroke="${g.color}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${(circ * (1 - Math.min(100, score) / 100)).toFixed(1)}"/>
+        </svg>
+        <span class="absolute inset-0 grid place-items-center text-6xl font-bold tabular-nums" aria-label="${score} điểm">${score}</span>
+      </div>
+      <p class="text-3xl font-bold" style="color:${g.color}">${g.label}</p>
+      <p class="text-lg text-ink-2">${esc(task.title || '')}</p>
+    </div>
+    <div class="card flex flex-col gap-4">${rows}</div>
+    ${fb.strengths ? `<div class="card flex flex-col gap-2"><h2 class="text-xl font-bold text-emerald-700">${icon('check', 'size-6 inline -mt-1 mr-1')}Làm tốt</h2><p class="text-lg leading-relaxed">${esc(fb.strengths)}</p></div>` : ''}
+    ${fb.areas_for_improvement ? `<div class="card flex flex-col gap-2"><h2 class="text-xl font-bold text-amber-700">${icon('target', 'size-6 inline -mt-1 mr-1')}Cần luyện thêm</h2><p class="text-lg leading-relaxed">${esc(fb.areas_for_improvement)}</p></div>` : ''}
+    ${errors}
+    ${fb.improved_version ? `<div class="card flex flex-col gap-3"><h2 class="text-xl font-bold">Câu nói mẫu</h2><p class="${zh ? 'hz text-3xl leading-[1.55]' : 'text-2xl leading-snug'}">${esc(fb.improved_version)}</p><button type="button" data-action="speak-model" class="btn self-start">${icon('volume', 'size-6')}Nghe câu mẫu</button></div>` : ''}
+    ${r.transcript ? `<div class="card flex flex-col gap-2"><h2 class="text-xl font-bold">Máy nghe được</h2><p class="${zh ? 'hz text-2xl leading-[1.55]' : 'text-xl leading-snug'} text-ink-2">${esc(r.transcript)}</p></div>` : ''}
+    <div class="grid gap-3 sm:grid-cols-2">
+      <button type="button" data-action="again" class="btn">${icon('refresh', 'size-6')}Luyện lại bài này</button>
+      <button type="button" data-action="home" class="btn btn-primary">${icon('mic', 'size-6')}Bài khác</button>
+    </div>
+  </section>`;
+}
+
+function viewMessage(iconName, title, buttons) {
+  return `<section class="card flex flex-col items-center gap-5 text-center mt-6 animate-rise">
+    <span class="size-20 grid place-items-center rounded-3xl bg-brand-soft text-brand">${icon(iconName, 'size-10')}</span>
+    <p class="text-2xl font-bold leading-snug">${esc(title)}</p>
+    <div class="flex flex-col gap-3 w-full max-w-xs">${buttons}</div>
+  </section>`;
+}
+
+function render() {
+  const main = $('#main');
+  if (S.access === 'checking') { main.innerHTML = `<div class="grid place-items-center py-24">${icon('loader', 'size-12 text-brand spin')}</div>`; return; }
+  if (S.access === 'gate') { main.innerHTML = viewMessage('user', S.session ? MESSAGES.session : 'Đăng nhập để luyện nói với AI', `<a href="hoc.html" class="btn btn-primary">Đăng nhập</a>`); return; }
+  if (S.access === 'locked') { main.innerHTML = viewMessage('lock', MESSAGES.locked, `<a href="hoc.html#me" class="btn btn-primary">${icon('key', 'size-6')}Mở khóa khóa học</a><a href="hoc.html" class="btn">Về bài học</a>`); return; }
+  if (S.access === 'offline') { main.innerHTML = viewMessage('cloud-off', S.offlineText || MESSAGES.unknown, `<button type="button" data-action="retry" class="btn btn-primary">${icon('refresh', 'size-6')}Thử lại</button>`); return; }
+  const views = { home: viewHome, read: viewRead, free: viewFree, practice: viewPractice, result: viewResult };
+  main.innerHTML = (views[S.view] || viewHome)();
+}
+
+/* ---------------------------------------------------------------------------------- */
+/* Hành động                                                                            */
+/* ---------------------------------------------------------------------------------- */
+function go(view, back) {
+  recReset();
+  S.view = view;
+  if (back) S.back = back;
+  render();
+  window.scrollTo(0, 0);
+}
+function startTask(task, back) {
+  S.task = task;
+  go('practice', back);
+}
+function topicTask(index) {
+  const item = APP_CONFIG.topics[S.level][index];
+  if (!item) return;
+  startTask({ mode: 'free_speaking', lang: S.lang, level: S.level, title: item[1], category: item[0], topic: item[1], hints: item[2] || [] }, 'free');
+}
+
+const ACTIONS = {
+  retry: () => init(),
+  home: () => go('home'),
+  back: () => go(S.back || 'home'),
+  mode: (el) => { S.lang = 'zh'; S.ownOpen = false; go(el.dataset.mode === 'read_aloud' ? 'read' : 'free', 'home'); },
+  lang: (el) => { S.lang = el.dataset.lang === 'en' ? 'en' : 'zh'; render(); },
+  level: (el) => { S.level = el.dataset.level; render(); },
+  'pick-preset': (el) => {
+    const p = APP_CONFIG.presets[S.lang][Number(el.dataset.i)];
+    if (p) startTask({ mode: 'read_aloud', lang: S.lang, level: 'beginner', title: p.title, text: p.text, pinyin: p.pinyin || '', meaning: p.meaning || '' }, 'read');
+  },
+  'pick-topic': (el) => topicTask(Number(el.dataset.i)),
+  'random-topic': () => topicTask(Math.floor(Math.random() * APP_CONFIG.topics[S.level].length)),
+  'own-toggle': () => { S.ownOpen = !S.ownOpen; render(); if (S.ownOpen) { const box = $('#own-text'); if (box) box.focus(); } },
+  'own-use': () => {
+    const text = clip($('#own-text') && $('#own-text').value, APP_CONFIG.maxChars);
+    if (!text) { toast('Hãy gõ hoặc dán đoạn văn cần đọc.'); return; }
+    startTask({ mode: 'read_aloud', lang: S.lang, level: 'beginner', title: 'Bài của tôi', text, pinyin: '', meaning: '' }, 'read');
+  },
+  photo: () => { const input = $('#photo-input'); input.value = ''; input.click(); },
+  speak: (el) => { if (S.task) speak(S.task.text, S.task.lang, !!el.dataset.slow); },
+  'speak-model': () => { if (S.result && S.result.feedback) speak(S.result.feedback.improved_version, (S.resultTask || {}).lang, false); },
+  translate: () => translateTask(),
+  'rec-start': () => recStart(),
+  'rec-stop': () => recStop(),
+  'rec-play': () => recPlay(),
+  'rec-redo': () => { recReset(); render(); },
+  'rec-send': () => recSend(),
+  'pick-audio': () => { const input = $('#audio-input'); input.value = ''; input.click(); },
+  'open-history': (el) => {
+    const item = history()[Number(el.dataset.i)];
+    if (!item) return;
+    S.result = item.result;
+    S.resultTask = { title: item.title, mode: item.mode, lang: item.lang };
+    go('result');
+  },
+  again: () => {
+    const t = S.resultTask || {};
+    if (t.mode === 'read_aloud' && t.text) { S.task = { mode: 'read_aloud', lang: t.lang, level: t.level || 'beginner', title: t.title, text: t.text, pinyin: '', meaning: '' }; go('practice'); }
+    else if (t.topic) { S.task = { mode: 'free_speaking', lang: t.lang, level: t.level || 'beginner', title: t.title, topic: t.topic, hints: [] }; go('practice'); }
+    else go('home');
+  }
+};
+
+document.addEventListener('click', (event) => {
+  const el = event.target.closest('[data-action]');
+  if (!el || !ACTIONS[el.dataset.action]) return;
+  if (el.tagName === 'A') return;
+  ACTIONS[el.dataset.action](el);
+});
+$('#photo-input').addEventListener('change', (event) => photoPicked(event.target.files && event.target.files[0]));
+$('#audio-input').addEventListener('change', (event) => {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  if (file.size > 12 * 1024 * 1024) { toast('File quá lớn. Hãy chọn file ngắn hơn, dưới 90 giây.'); return; }
+  recReset();
+  S.rec = { state: 'ready', seconds: 0, blob: file, url: URL.createObjectURL(file), fromFile: true, playing: false };
+  render();
+});
+window.addEventListener('pagehide', () => { recReset(); if ('speechSynthesis' in window) speechSynthesis.cancel(); });
+
+/* ---------------------------------------------------------------------------------- */
+/* Khởi động                                                                           */
+/* ---------------------------------------------------------------------------------- */
+async function init() {
+  loadSession();
+  const who = $('#who');
+  if (S.session) { who.textContent = S.session.name || S.session.email; who.hidden = false; } else who.hidden = true;
+  if (!S.session) { S.access = 'gate'; render(); return; }
+  S.access = 'checking';
+  render();
+  const status = await call(authed({ action: 'letshuo-status' }));
+  if (status.ok) {
+    S.quota = { teacher: !!status.teacher, limit: Number(status.limit) || 0, left: Number(status.left) || 0 };
+    S.access = 'ok';
+  } else if (status.reason === 'session') S.access = 'gate';
+  else if (status.reason === 'locked') S.access = 'locked';
+  else { S.access = 'offline'; S.offlineText = say(status.reason); }
+  render();
+}
+init();
+</script>
+</body>
+</html>
