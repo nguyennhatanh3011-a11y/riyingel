@@ -14408,6 +14408,241 @@ const PYB = {
 })();
 </script>
 
+<script>
+/* ============================ ĐỀ THI THỬ HSK ĐẦY ĐỦ (tải đề từ thư mục hsk/) ============================ */
+const HSK_CATALOG = [
+  { id: 'hsk1', name: 'HSK 1', min: 40, q: 40 },
+  { id: 'hsk2', name: 'HSK 2', min: 55, q: 60 },
+  { id: 'hsk3', name: 'HSK 3', min: 90, q: 80 },
+  { id: 'hsk4', name: 'HSK 4', min: 105, q: 100 },
+  { id: 'hsk5', name: 'HSK 5', min: 125, q: 100 },
+  { id: 'hsk6', name: 'HSK 6', min: 140, q: 101 }
+];
+const HSKX = {
+  cache: {}, s: null, timer: 0, ready: {},
+  // Đề nào đã có file thì hiện; đề chưa soạn xong thì ẩn
+  async probe() {
+    await Promise.all(HSK_CATALOG.map(async (c) => {
+      if (this.ready[c.id] != null) return;
+      try { const r = await fetch(`hsk/${c.id}.json`, { method: 'HEAD', cache: 'no-store' }); this.ready[c.id] = r.ok; } catch (e) { this.ready[c.id] = false; }
+    }));
+  },
+  async load(id) {
+    if (this.cache[id]) return this.cache[id];
+    const r = await fetch(`hsk/${id}.json`, { cache: 'no-cache' });
+    if (!r.ok) throw new Error('nofile');
+    const t = await r.json();
+    this.cache[id] = t;
+    return t;
+  },
+  list() {
+    const rows = HSK_CATALOG.filter((c) => this.ready[c.id] !== false).map((c) => {
+      const best = exGet(c.id + 'x');
+      const max = c.id === 'hsk1' || c.id === 'hsk2' || c.id === 'hsk6' ? 200 : 300;
+      return `<button type="button" data-x="hsx-intro" data-id="${c.id}" class="p-3 rounded-2xl border border-line bg-surface text-left flex items-center gap-3 hover:border-brand">
+        <span class="size-11 shrink-0 grid place-items-center rounded-xl bg-rose-50 text-rose-600 font-bold">${c.id.slice(-1)}</span>
+        <span class="min-w-0 flex-1"><span class="block font-semibold leading-tight">${esc(c.name)}</span><span class="block text-xs text-ink-2">${c.q} câu · ${c.min} phút${best ? ` · cao nhất ${best}/${max}` : ''}</span></span>${icon('chevron-right', 'size-4 text-ink-3')}</button>`;
+    });
+    return rows.join('') || '<p class="text-sm text-ink-3">Đang cập nhật đề…</p>';
+  },
+  flat(t) {
+    const items = [];
+    t.sections.forEach((sec, si) => sec.parts.forEach((p, pi) => {
+      const push = (it, g) => items.push({ sec, si, p, pi, g, it, n: items.length + 1 });
+      if (p.groups) p.groups.forEach((g) => g.items.forEach((it) => push(it, g)));
+      else p.items.forEach((it) => push(it, null));
+    }));
+    items.forEach((x) => {
+      if (x.p.type === 'mc') { const set = shuffleArr(x.it.o.map((o, j) => ({ o, ok: j === 0 }))); x.opts = set.map((y) => y.o); x.ans = set.findIndex((y) => y.ok); }
+      else if (x.p.type === 'pick') { x.opts = x.g.opts; x.ans = x.it.ans; }
+      else if (x.p.type === 'tf') { x.ans = x.it.ans ? 0 : 1; }
+      if (x.p.type === 'order') x.pool = shuffleArr(x.it.w.map((w, j) => ({ w, j })));
+    });
+    return items;
+  },
+  async intro(id) {
+    this.stop(); this.s = null;
+    setCard(`<div class="flex items-center gap-3">${backBtn('x-them')}<h2 id="modal-title" class="flex-1 font-semibold">Thi thử ${esc(id.toUpperCase().replace('HSK', 'HSK '))}</h2>${closeBtn()}</div><p class="mt-6 text-sm text-ink-2">Đang tải đề…</p>`);
+    let t;
+    try { t = await this.load(id); } catch (e) { setCard(`<div class="flex items-center gap-3">${backBtn('x-them')}<h2 id="modal-title" class="flex-1 font-semibold">Thi thử</h2>${closeBtn()}</div><p class="mt-6 text-sm text-rose-600">Chưa tải được đề. Kiểm tra mạng rồi thử lại.</p>`); return; }
+    const secs = t.sections.map((s) => { const n = s.parts.reduce((a, p) => a + (p.groups ? p.groups.reduce((b, g) => b + g.items.length, 0) : p.items.length), 0); return `<li class="flex gap-2">${icon(s.k === 'nghe' ? 'headphones' : s.k === 'doc' ? 'book' : 'pen', 'size-4 text-brand mt-0.5')}<span>${esc(s.name)}: ${n} câu</span></li>`; }).join('');
+    setCard(`<div class="flex items-center gap-3">${backBtn('x-them')}<h2 id="modal-title" class="flex-1 font-semibold">${esc(t.name)}</h2>${closeBtn()}</div>
+      <ul class="mt-3 text-sm flex flex-col gap-1.5">${secs}<li class="flex gap-2">${icon('clock', 'size-4 text-brand mt-0.5')}<span>Thời gian: ${t.min} phút · hết giờ tự nộp bài</span></li>
+      <li class="flex gap-2">${icon('trophy', 'size-4 text-brand mt-0.5')}<span>${t.sections.length * 100} điểm (mỗi phần 100) · đạt từ ${t.pass} điểm</span></li></ul>
+      <p class="mt-3 text-xs text-ink-3">Đề luyện tập do Riying Laoshi soạn theo cấu trúc đề HSK, không phải đề thi chính thức. Mỗi đoạn nghe được nghe tối đa 2 lần.${t.sections.some((s) => s.parts.some((p) => p.type === 'essay')) ? ' Phần viết đoạn văn không chấm tự động: sau khi nộp sẽ có bài mẫu để tự so.' : ''}</p>
+      <button type="button" data-x="hsx-start" data-id="${t.id}" class="mt-4 w-full h-12 rounded-xl bg-brand text-white font-semibold">Bắt đầu làm bài</button>`);
+  },
+  async start(id) {
+    const t = await this.load(id);
+    this.stop();
+    this.s = { t, items: this.flat(t), i: 0, end: Date.now() + t.min * 60000, done: false, a: {}, plays: {} };
+    this.timer = setInterval(() => { if (!this.s || this.s.done) return this.stop(); const el = document.getElementById('hsx-clock'); if (!el) return this.stop(); const left = this.s.end - Date.now(); if (left <= 0) this.finish(); else el.textContent = HSKT.clock(left); }, 1000);
+    this.render(true);
+  },
+  stop() { if (this.timer) clearInterval(this.timer); this.timer = 0; this.hush(); },
+  hush() { try { speechSynthesis.cancel(); } catch (e) { /* bỏ qua */ } if (this.audio) { this.audio.pause(); this.audio = null; } },
+  zhVoice() { const v = speechSynthesis.getVoices().filter((x) => /^zh(-|_)?(CN|Hans)?/i.test(x.lang) && !/HK|TW/i.test(x.lang)); return v.find((x) => /xiaoxiao|google|natural/i.test(x.name)) || v[0] || null; },
+  play() {
+    const s = this.s; const x = s.items[s.i];
+    if (!x.it.a && !x.it.au) return;
+    const used = s.plays[x.n] || 0;
+    if (used >= 2) return;
+    s.plays[x.n] = used + 1;
+    this.hush();
+    if (x.it.au) { this.audio = new Audio(x.it.au); this.audio.play().catch(() => {}); this.render(); return; }
+    const voice = this.zhVoice();
+    x.it.a.forEach(([who, text], k) => {
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'zh-CN'; if (voice) u.voice = voice;
+      u.rate = s.t.level >= 5 ? 0.95 : 0.88;
+      u.pitch = who === '女' ? 1.35 : who === '男' ? 0.75 : 1.0;
+      speechSynthesis.speak(u);
+      if (k < x.it.a.length - 1) { const gap = new SpeechSynthesisUtterance('，'); gap.lang = 'zh-CN'; gap.volume = 0; speechSynthesis.speak(gap); }
+    });
+    this.render();
+  },
+  answered(x) { const v = this.s.a[x.n]; if (x.p.type === 'order') return Array.isArray(v) && v.length > 0; if (x.p.type === 'essay' || x.p.type === 'hanzi') return !!(v && String(v).trim()); return v != null; },
+  norm(t) { return String(t || '').replace(/[\s，。？！、,.?!“”"'：:；;]/g, ''); },
+  isRight(x) {
+    const v = this.s.a[x.n];
+    if (x.p.type === 'order') { const got = this.norm((v || []).map((j) => x.it.w[j]).join('')); return x.it.ans.some((a) => this.norm(a) === got); }
+    if (x.p.type === 'hanzi') return this.norm(v) === this.norm(x.it.ans);
+    if (x.p.type === 'essay') return false;
+    return v === x.ans;
+  },
+  render(auto) {
+    const s = this.s; if (!s) return;
+    if (s.done) return this.result();
+    const x = s.items[s.i], it = x.it, type = x.p.type, v = s.a[x.n];
+    const first = s.items.findIndex((y) => y.p === x.p) === s.i;
+    const dots = s.items.map((y, j) => `<button type="button" data-x="hsx-go" data-j="${j}" class="size-6 rounded text-[10px] font-semibold ${j === s.i ? 'bg-brand text-white' : this.answered(y) ? 'bg-brand-soft text-brand' : 'bg-paper text-ink-3'}">${j + 1}</button>`).join('');
+    const audio = (it.a || it.au) ? `<button type="button" data-x="hsx-play" ${(s.plays[x.n] || 0) >= 2 ? 'disabled' : ''} class="mt-2 h-10 px-4 rounded-xl bg-brand-soft text-brand font-semibold inline-flex items-center gap-2 disabled:opacity-50">${icon('volume', 'size-4')}Nghe (${2 - (s.plays[x.n] || 0)} lần)</button>` : '';
+    const zh = (t) => `<span class="hz" lang="zh-CN">${esc(t)}</span>`;
+    let body = '';
+    const optBtn = (label, j, big) => `<button type="button" data-x="hsx-pick" data-j="${j}" class="p-3 rounded-xl border text-left ${v === j ? 'border-brand bg-brand-soft' : 'border-line bg-surface hover:border-brand'} ${big ? 'text-center text-4xl leading-none' : 'hz text-lg'}" lang="zh-CN"><span class="text-ink-3 mr-2 text-sm font-sans">${'ABCDEF'[j]}</span>${esc(label)}</button>`;
+    if (type === 'pick') {
+      const emoji = x.opts.every((o) => /\p{Extended_Pictographic}/u.test(o) && o.length <= 4);
+      body = `${it.s ? `<p class="mt-2 hz text-xl" lang="zh-CN">${esc(it.s)}</p>` : ''}<div class="mt-3 grid ${emoji ? 'grid-cols-3 sm:grid-cols-6' : 'grid-cols-1 sm:grid-cols-2'} gap-2">${x.opts.map((o, j) => optBtn(o, j, emoji)).join('')}</div>`;
+    } else if (type === 'tf') {
+      body = `${it.e ? `<p class="mt-3 text-6xl leading-none">${esc(it.e)}</p>` : ''}${it.p ? `<div class="mt-3 p-3 rounded-xl bg-paper hz text-lg leading-relaxed" lang="zh-CN">${esc(it.p)}</div>` : ''}${it.s ? `<p class="mt-3 hz text-lg" lang="zh-CN">${esc(it.s)}</p>` : ''}<div class="mt-3 grid grid-cols-2 gap-2">${['对 · Đúng ✓', '错 · Sai ✗'].map((l, j) => `<button type="button" data-x="hsx-pick" data-j="${j}" class="h-12 rounded-xl border font-semibold ${v === j ? 'border-brand bg-brand-soft text-brand' : 'border-line bg-surface hover:border-brand'}">${l}</button>`).join('')}</div>`;
+    } else if (type === 'mc') {
+      body = `${it.p ? `<div class="mt-3 p-3 rounded-xl bg-paper hz text-lg leading-relaxed whitespace-pre-line max-h-[40vh] overflow-y-auto scroll-thin" lang="zh-CN">${esc(it.p)}</div>` : ''}${it.q ? `<p class="mt-3 hz text-lg font-semibold" lang="zh-CN">${esc(it.q)}</p>` : ''}
+        ${x.opts.every((o) => /\p{Extended_Pictographic}/u.test(o) && o.length <= 4) ? `<div class="mt-3 grid grid-cols-3 gap-2">${x.opts.map((o, j) => optBtn(o, j, true)).join('')}</div>` : `<div class="mt-3 flex flex-col gap-2">${x.opts.map((o, j) => optBtn(o, j, false)).join('')}</div>`}`;
+    } else if (type === 'order') {
+      const got = Array.isArray(v) ? v : [];
+      body = `<div class="mt-3 min-h-14 p-2 rounded-xl border-2 border-dashed border-line flex flex-wrap gap-2">${got.map((j, k) => `<button type="button" data-x="hsx-unword" data-k="${k}" class="h-11 px-3 rounded-lg bg-brand text-white hz text-lg" lang="zh-CN">${esc(it.w[j])}</button>`).join('') || '<span class="text-sm text-ink-3 self-center px-1">Bấm các từ bên dưới theo đúng thứ tự</span>'}</div>
+        <div class="mt-2 flex flex-wrap gap-2">${x.pool.filter((p) => !got.includes(p.j)).map((p) => `<button type="button" data-x="hsx-word" data-j="${p.j}" class="h-11 px-3 rounded-lg border border-line bg-surface hz text-lg hover:border-brand" lang="zh-CN">${esc(p.w)}</button>`).join('')}</div>`;
+    } else if (type === 'hanzi') {
+      body = `<p class="mt-3 hz text-xl" lang="zh-CN">${esc(it.s).replace('（ ）', `（<span class="py text-base text-brand">${esc(it.py)}</span>）`)}</p>
+        <input id="hsx-input" value="${esc(v || '')}" maxlength="3" class="mt-3 w-32 h-14 rounded-xl border border-line text-center hz text-3xl" lang="zh-CN" autocomplete="off" placeholder="?">`;
+    } else if (type === 'essay') {
+      body = `${it.w ? `<p class="mt-2 text-sm">Từ bắt buộc dùng: ${it.w.map((w) => `<b class="hz" lang="zh-CN">${esc(w)}</b>`).join('、')}</p>` : ''}${it.e ? `<p class="mt-2 text-5xl">${esc(it.e)}</p>` : ''}${it.p ? `<div class="mt-3 p-3 rounded-xl bg-paper hz text-base leading-relaxed whitespace-pre-line max-h-[36vh] overflow-y-auto scroll-thin" lang="zh-CN">${esc(it.p)}</div>` : ''}
+        <p class="mt-2 text-sm text-ink-2">${esc(it.q || '')}</p>
+        <textarea id="hsx-essay" rows="6" class="mt-2 w-full p-3 rounded-xl border border-line hz text-lg" lang="zh-CN" placeholder="Viết bằng chữ Hán…">${esc(v || '')}</textarea>
+        <p class="mt-1 text-xs text-ink-3"><span id="hsx-count">${String(v || '').replace(/\s/g, '').length}</span> chữ</p>`;
+    }
+    setCard(`<div class="flex items-center gap-2"><h2 id="modal-title" class="flex-1 font-semibold">${esc(s.t.name)}</h2>
+        <span class="h-8 px-3 rounded-lg bg-paper text-sm font-semibold tabular-nums inline-flex items-center gap-1.5">${icon('clock', 'size-4')}<span id="hsx-clock">${HSKT.clock(s.end - Date.now())}</span></span>
+        <button type="button" data-x="hsx-submit" class="h-8 px-3 rounded-lg bg-brand text-white text-sm font-semibold">Nộp bài</button></div>
+      <details class="mt-2"><summary class="text-xs text-ink-2 cursor-pointer">Danh sách câu (${s.items.filter((y) => this.answered(y)).length}/${s.items.length} đã làm)</summary><div class="mt-2 flex flex-wrap gap-1 max-h-32 overflow-y-auto scroll-thin">${dots}</div></details>
+      <p class="mt-3 text-xs font-bold text-brand">${esc(x.sec.name.toUpperCase())} · CÂU ${x.n}/${s.items.length}</p>
+      <p class="mt-1 text-sm text-ink-2 hz" lang="zh-CN">${esc(x.p.t)}</p>
+      ${audio}${body}
+      <div class="mt-4 flex gap-2"><button type="button" data-x="hsx-go" data-j="${s.i - 1}" ${s.i ? '' : 'disabled'} class="flex-1 h-11 rounded-xl border border-line font-semibold disabled:opacity-40">Câu trước</button>
+        <button type="button" data-x="hsx-go" data-j="${s.i + 1}" ${s.i < s.items.length - 1 ? '' : 'disabled'} class="flex-1 h-11 rounded-xl bg-brand text-white font-semibold disabled:opacity-40">Câu sau</button></div>`);
+    const inp = document.getElementById('hsx-input') || document.getElementById('hsx-essay');
+    if (inp) inp.addEventListener('input', () => { s.a[x.n] = inp.value; const c = document.getElementById('hsx-count'); if (c) c.textContent = inp.value.replace(/\s/g, '').length; });
+    if (auto && (it.a || it.au) && !s.plays[x.n] && (first || x.p.type !== 'mc' || true)) setTimeout(() => { if (this.s === s && s.items[s.i] === x && !s.plays[x.n]) this.play(); }, 450);
+  },
+  finish() {
+    const s = this.s; if (!s || s.done) return;
+    s.done = true; this.stop();
+    s.secScore = s.t.sections.map((sec, si) => {
+      const its = s.items.filter((x) => x.si === si && x.p.type !== 'essay');
+      if (!its.length) return null;
+      return Math.round((its.filter((x) => this.isRight(x)).length / its.length) * 100);
+    });
+    s.total = s.secScore.reduce((a, b) => a + (b || 0), 0);
+    const scored = s.secScore.filter((x) => x != null).length;
+    s.max = scored * 100; s.passAdj = Math.round((s.t.pass * scored) / s.t.sections.length);
+    s.best = exSet(s.t.id + 'x', s.total);
+    if (s.best && canSave()) { FUN.addXp(Math.round(s.total / 10)); FUN.sync(); }
+    SFX.play(s.total >= s.passAdj ? 'done' : 'wrong');
+    this.render();
+  },
+  ansText(x) {
+    if (x.p.type === 'tf') return x.it.ans ? '对 ✓' : '错 ✗';
+    if (x.p.type === 'order') return x.it.ans[0];
+    if (x.p.type === 'hanzi') return x.it.ans;
+    return `${'ABCDEF'[x.ans]}. ${x.opts[x.ans]}`;
+  },
+  userText(x) {
+    const v = this.s.a[x.n];
+    if (v == null || v === '' || (Array.isArray(v) && !v.length)) return '';
+    if (x.p.type === 'tf') return v === 0 ? '对 ✓' : '错 ✗';
+    if (x.p.type === 'order') return v.map((j) => x.it.w[j]).join('');
+    if (x.p.type === 'hanzi') return v;
+    return `${'ABCDEF'[v]}. ${x.opts[v]}`;
+  },
+  result() {
+    const s = this.s;
+    const max = s.max, pass = s.passAdj;
+    const wrong = s.items.filter((x) => x.p.type !== 'essay' && !this.isRight(x)).map((x) => {
+      const script = x.it.a ? x.it.a.map(([w, t]) => `${w}：${t}`).join('<br>') : '';
+      const u = this.userText(x);
+      return `<li class="py-2 border-t border-line first:border-t-0 text-sm"><span class="font-semibold">Câu ${x.n}</span>${x.it.s ? ` · <span class="hz" lang="zh-CN">${esc(x.it.s)}</span>` : ''}${x.it.q ? ` · <span class="hz" lang="zh-CN">${esc(x.it.q)}</span>` : ''}
+        ${script ? `<div class="mt-1 p-2 rounded-lg bg-paper hz text-sm" lang="zh-CN">${script}</div>` : ''}
+        <div class="mt-1"><span class="text-emerald-700">Đáp án: <span class="hz" lang="zh-CN">${esc(this.ansText(x))}</span></span> · ${u ? `<span class="text-rose-600">Bạn: <span class="hz" lang="zh-CN">${esc(u)}</span></span>` : '<span class="text-ink-3">Bỏ trống</span>'}</div></li>`;
+    }).join('');
+    const essays = s.items.filter((x) => x.p.type === 'essay').map((x) => `<li class="py-2 border-t border-line first:border-t-0 text-sm"><span class="font-semibold">Câu ${x.n}</span> · Bài của bạn: <span class="hz" lang="zh-CN">${esc(s.a[x.n] || '(bỏ trống)')}</span>
+      <div class="mt-1 p-2 rounded-lg bg-emerald-50 hz text-sm whitespace-pre-line" lang="zh-CN">Bài mẫu：${esc(x.it.sample || '')}</div></li>`).join('');
+    setCard(`<div class="flex items-center gap-3">${backBtn('x-them')}<h2 id="modal-title" class="flex-1 font-semibold">Kết quả ${esc(s.t.name)}</h2>${closeBtn()}</div>
+      <div class="mt-3 p-4 rounded-2xl ${s.total >= pass ? 'bg-amber-50' : 'bg-paper'} flex items-center gap-3"><img src="${FUN_POSE[s.total >= pass ? 'cup' : 'nghi'] || FUN_POSE.normal}" alt="" class="size-16 object-contain">
+        <div class="flex-1"><p class="text-3xl font-bold tabular-nums">${s.total}<span class="text-base text-ink-2">/${max}</span></p><p class="text-sm text-ink-2">${s.total >= pass ? `Đạt (từ ${pass} điểm)` : `Chưa đạt, cần ${pass} điểm`}${s.best ? ' · kỷ lục mới!' : ''}</p></div></div>
+      <div class="mt-3 grid grid-cols-${s.t.sections.length} gap-2 text-center text-sm">${s.t.sections.map((sec, si) => `<div class="p-2 rounded-xl bg-paper"><p class="text-ink-2 text-xs">${esc(sec.name.split('·')[1] || sec.name)}</p><p class="font-bold">${s.secScore[si] == null ? '—' : s.secScore[si]}</p></div>`).join('')}</div>
+      ${essays ? `<p class="mt-4 mb-1 text-sm font-semibold text-ink-2">Phần viết đoạn văn (tự so với bài mẫu, không tính điểm)</p><ul>${essays}</ul>` : ''}
+      ${wrong ? `<p class="mt-4 mb-1 text-sm font-semibold text-ink-2">Câu làm sai (kèm lời thoại phần nghe)</p><ul class="max-h-[40vh] overflow-y-auto scroll-thin">${wrong}</ul>` : ''}
+      <button type="button" data-x="hsx-start" data-id="${s.t.id}" class="mt-4 w-full h-11 rounded-xl border border-line font-semibold">Thi lại</button>`);
+  },
+  click(b) {
+    const act = b.dataset.x;
+    if (act === 'hsx-intro') { this.intro(b.dataset.id); return; }
+    if (act === 'hsx-start') { this.start(b.dataset.id); return; }
+    const s = this.s; if (!s || s.done) return;
+    const x = s.items[s.i];
+    if (act === 'hsx-play') this.play();
+    else if (act === 'hsx-pick') { s.a[x.n] = Number(b.dataset.j); this.render(); }
+    else if (act === 'hsx-word') { const v = Array.isArray(s.a[x.n]) ? s.a[x.n] : []; v.push(Number(b.dataset.j)); s.a[x.n] = v; this.render(); }
+    else if (act === 'hsx-unword') { const v = s.a[x.n] || []; v.splice(Number(b.dataset.k), 1); this.render(); }
+    else if (act === 'hsx-go') { const j = Number(b.dataset.j); if (j >= 0 && j < s.items.length) { this.hush(); s.i = j; this.render(true); } }
+    else if (act === 'hsx-submit') {
+      const blank = s.items.filter((y) => !this.answered(y)).length;
+      if (blank && !s.confirm) { s.confirm = true; toast(`Còn ${blank} câu chưa làm. Bấm “Nộp bài” lần nữa để nộp.`); return; }
+      this.finish();
+    }
+  }
+};
+(() => {
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-x^="hsx-"]');
+    if (!b) return;
+    if ($('#modal').hidden) Modal.open('', true);
+    HSKX.click(b);
+  });
+  // Thay danh sách thi thử cũ bằng danh sách đề đầy đủ
+  HSKT.list = function () { return HSKX.list(); };
+  const open = HUB.open;
+  HUB.open = function (tab) {
+    open.call(this, tab);
+    if (this.tab === 'them' && Object.keys(HSKX.ready).length < HSK_CATALOG.length) {
+      HSKX.probe().then(() => { if (this.tab === 'them' && !$('#modal').hidden && document.querySelector('[data-x="hsx-intro"],[data-x="hsk-intro"]')) open.call(this, 'them'); });
+    }
+  };
+  const close = Modal.close.bind(Modal);
+  Modal.close = function () { HSKX.stop(); HSKX.s = null; return close(); };
+})();
+</script>
+
 <style>
   /* Khung chat gọn: không quá nửa trang */
   #bb-panel { max-height: min(50dvh, 460px); }
