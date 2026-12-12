@@ -13833,6 +13833,106 @@ ADS.init();
 <script>
 /* ============================ LUYỆN THÊM: KHÓA NGẮN · THI THỬ HSK · BẢNG PINYIN ============================ */
 const KH_COURSES = [
+  { id: 'hangngay', e: '💬', name: 'Giao tiếp hằng ngày', sub: 'Chào hỏi, ăn uống, quốc tịch, ngày giờ, gia đình, mua bán, hỏi chỗ', units: [
+    { t: 'Chào hỏi', p: [
+      ['你好！', 'Nǐ hǎo!', 'Xin chào!'],
+      ['您好，很高兴认识您。', 'Nín hǎo, hěn gāoxìng rènshi nín.', 'Chào anh/chị, rất vui được quen biết.'],
+      ['你叫什么名字？', 'Nǐ jiào shénme míngzi?', 'Bạn tên là gì?'],
+      ['我叫阿英。', 'Wǒ jiào Ā Yīng.', 'Tôi tên là A Anh.'],
+      ['你最近怎么样？', 'Nǐ zuìjìn zěnmeyàng?', 'Dạo này bạn thế nào?'],
+      ['我很好，谢谢！', 'Wǒ hěn hǎo, xièxie!', 'Tôi khỏe, cảm ơn!']] },
+    { t: 'Đói, khát, ăn gì', p: [
+      ['你饿吗？', 'Nǐ è ma?', 'Bạn đói không?'],
+      ['我有点儿饿。', 'Wǒ yǒudiǎnr è.', 'Tôi hơi đói.'],
+      ['你渴不渴？', 'Nǐ kě bu kě?', 'Bạn có khát không?'],
+      ['我想喝水。', 'Wǒ xiǎng hē shuǐ.', 'Tôi muốn uống nước.'],
+      ['我们去吃饭吧。', 'Wǒmen qù chīfàn ba.', 'Chúng ta đi ăn cơm đi.'],
+      ['你想吃面条还是米饭？', 'Nǐ xiǎng chī miàntiáo háishi mǐfàn?', 'Bạn muốn ăn mì hay ăn cơm?']] },
+    { t: 'Quốc tịch, nghề nghiệp', p: [
+      ['你是哪国人？', 'Nǐ shì nǎ guó rén?', 'Bạn là người nước nào?'],
+      ['我是越南人。', 'Wǒ shì Yuènán rén.', 'Tôi là người Việt Nam.'],
+      ['她也是越南人吗？', 'Tā yě shì Yuènán rén ma?', 'Cô ấy cũng là người Việt Nam à?'],
+      ['你做什么工作？', 'Nǐ zuò shénme gōngzuò?', 'Bạn làm công việc gì?'],
+      ['我是老师。', 'Wǒ shì lǎoshī.', 'Tôi là giáo viên.'],
+      ['你会说汉语吗？', 'Nǐ huì shuō Hànyǔ ma?', 'Bạn biết nói tiếng Trung không?']] },
+    { t: 'Ngày tháng', p: [
+      ['今天几月几号？', 'Jīntiān jǐ yuè jǐ hào?', 'Hôm nay ngày mấy tháng mấy?'],
+      ['今天十二月十二号。', 'Jīntiān shí\'èr yuè shí\'èr hào.', 'Hôm nay ngày 12 tháng 12.'],
+      ['今天星期几？', 'Jīntiān xīngqī jǐ?', 'Hôm nay thứ mấy?'],
+      ['明天星期六。', 'Míngtiān xīngqīliù.', 'Ngày mai thứ Bảy.'],
+      ['你的生日是几月几号？', 'Nǐ de shēngrì shì jǐ yuè jǐ hào?', 'Sinh nhật bạn ngày mấy tháng mấy?'],
+      ['祝你生日快乐！', 'Zhù nǐ shēngrì kuàilè!', 'Chúc bạn sinh nhật vui vẻ!']] },
+    { t: 'Giờ giấc', p: [
+      ['现在几点？', 'Xiànzài jǐ diǎn?', 'Bây giờ mấy giờ?'],
+      ['现在八点半。', 'Xiànzài bā diǎn bàn.', 'Bây giờ tám giờ rưỡi.'],
+      ['你几点上班？', 'Nǐ jǐ diǎn shàngbān?', 'Mấy giờ bạn đi làm?'],
+      ['我五点下班。', 'Wǒ wǔ diǎn xiàbān.', 'Năm giờ tôi tan làm.'],
+      ['你每天几点起床？', 'Nǐ měitiān jǐ diǎn qǐchuáng?', 'Mỗi ngày mấy giờ bạn dậy?'],
+      ['我们明天见。', 'Wǒmen míngtiān jiàn.', 'Mai chúng ta gặp nhau nhé.']] },
+    { t: 'Gia đình', p: [
+      ['你家有几口人？', 'Nǐ jiā yǒu jǐ kǒu rén?', 'Nhà bạn có mấy người?'],
+      ['我家有四口人。', 'Wǒ jiā yǒu sì kǒu rén.', 'Nhà tôi có bốn người.'],
+      ['爸爸、妈妈、哥哥和我。', 'Bàba, māma, gēge hé wǒ.', 'Bố, mẹ, anh trai và tôi.'],
+      ['你有兄弟姐妹吗？', 'Nǐ yǒu xiōngdì jiěmèi ma?', 'Bạn có anh chị em không?'],
+      ['我没有姐姐，有一个妹妹。', 'Wǒ méiyǒu jiějie, yǒu yí ge mèimei.', 'Tôi không có chị, có một em gái.'],
+      ['你结婚了吗？', 'Nǐ jiéhūn le ma?', 'Bạn kết hôn chưa?']] },
+    { t: 'Mua trái cây', p: [
+      ['苹果多少钱一斤？', 'Píngguǒ duōshao qián yì jīn?', 'Táo bao nhiêu tiền một cân?'],
+      ['八块钱一斤。', 'Bā kuài qián yì jīn.', 'Tám tệ một cân.'],
+      ['我要两斤香蕉。', 'Wǒ yào liǎng jīn xiāngjiāo.', 'Tôi lấy hai cân chuối.'],
+      ['西瓜甜不甜？', 'Xīguā tián bu tián?', 'Dưa hấu có ngọt không?'],
+      ['还要别的吗？', 'Hái yào bié de ma?', 'Còn lấy gì nữa không?'],
+      ['一共多少钱？', 'Yígòng duōshao qián?', 'Tổng cộng bao nhiêu tiền?']] },
+    { t: 'Hỏi chỗ', p: [
+      ['请问，洗手间在哪儿？', 'Qǐngwèn, xǐshǒujiān zài nǎr?', 'Xin hỏi, nhà vệ sinh ở đâu?'],
+      ['在二楼，电梯旁边。', 'Zài èr lóu, diàntī pángbiān.', 'Ở tầng hai, cạnh thang máy.'],
+      ['附近有超市吗？', 'Fùjìn yǒu chāoshì ma?', 'Gần đây có siêu thị không?'],
+      ['银行在超市对面。', 'Yínháng zài chāoshì duìmiàn.', 'Ngân hàng ở đối diện siêu thị.'],
+      ['离这儿远吗？', 'Lí zhèr yuǎn ma?', 'Cách đây xa không?'],
+      ['不远，走路五分钟。', 'Bù yuǎn, zǒulù wǔ fēnzhōng.', 'Không xa, đi bộ năm phút.']] }] },
+  { id: 'doisong', e: '🏠', name: 'Sống ở Trung Quốc', sub: 'Đi khám, ngân hàng, điện thoại, thuê nhà, trường học, nhận hàng', units: [
+    { t: 'Đi khám bệnh', p: [
+      ['我不舒服，想看医生。', 'Wǒ bù shūfu, xiǎng kàn yīshēng.', 'Tôi không khỏe, muốn đi khám.'],
+      ['你哪儿不舒服？', 'Nǐ nǎr bù shūfu?', 'Bạn khó chịu ở đâu?'],
+      ['我头疼，还有点儿发烧。', 'Wǒ tóu téng, hái yǒudiǎnr fāshāo.', 'Tôi đau đầu, còn hơi sốt.'],
+      ['这个药一天吃三次。', 'Zhège yào yì tiān chī sān cì.', 'Thuốc này mỗi ngày uống ba lần.'],
+      ['多喝水，多休息。', 'Duō hē shuǐ, duō xiūxi.', 'Uống nhiều nước, nghỉ ngơi nhiều.'],
+      ['挂号在哪儿？', 'Guàhào zài nǎr?', 'Đăng ký khám ở đâu?']] },
+    { t: 'Ngân hàng, đổi tiền', p: [
+      ['我想换钱。', 'Wǒ xiǎng huàn qián.', 'Tôi muốn đổi tiền.'],
+      ['今天的汇率是多少？', 'Jīntiān de huìlǜ shì duōshao?', 'Tỷ giá hôm nay là bao nhiêu?'],
+      ['我想开一个账户。', 'Wǒ xiǎng kāi yí ge zhànghù.', 'Tôi muốn mở một tài khoản.'],
+      ['请填一下这张表。', 'Qǐng tián yíxià zhè zhāng biǎo.', 'Xin điền vào tờ đơn này.'],
+      ['请在这儿签字。', 'Qǐng zài zhèr qiānzì.', 'Xin ký tên ở đây.'],
+      ['自动取款机在哪儿？', 'Zìdòng qǔkuǎnjī zài nǎr?', 'Máy rút tiền tự động ở đâu?']] },
+    { t: 'Gọi điện thoại', p: [
+      ['喂，请问是王老师吗？', 'Wèi, qǐngwèn shì Wáng lǎoshī ma?', 'Alô, xin hỏi có phải thầy/cô Vương không?'],
+      ['我就是，您是哪位？', 'Wǒ jiù shì, nín shì nǎ wèi?', 'Tôi đây, ai đấy ạ?'],
+      ['他现在不在，你等一下再打吧。', 'Tā xiànzài bú zài, nǐ děng yíxià zài dǎ ba.', 'Anh ấy không có ở đây, lát nữa bạn gọi lại nhé.'],
+      ['你的手机号码是多少？', 'Nǐ de shǒujī hàomǎ shì duōshao?', 'Số điện thoại của bạn là bao nhiêu?'],
+      ['请你说慢一点儿。', 'Qǐng nǐ shuō màn yìdiǎnr.', 'Xin bạn nói chậm một chút.'],
+      ['我听不清楚。', 'Wǒ tīng bu qīngchu.', 'Tôi nghe không rõ.']] },
+    { t: 'Thuê nhà', p: [
+      ['我想租一套房子。', 'Wǒ xiǎng zū yí tào fángzi.', 'Tôi muốn thuê một căn nhà.'],
+      ['一个月房租多少钱？', 'Yí ge yuè fángzū duōshao qián?', 'Tiền thuê một tháng bao nhiêu?'],
+      ['水电费包括在里面吗？', 'Shuǐdiànfèi bāokuò zài lǐmiàn ma?', 'Tiền điện nước đã bao gồm chưa?'],
+      ['我可以先看看房子吗？', 'Wǒ kěyǐ xiān kànkan fángzi ma?', 'Tôi xem nhà trước được không?'],
+      ['离地铁站近吗？', 'Lí dìtiě zhàn jìn ma?', 'Gần ga tàu điện ngầm không?'],
+      ['我想住一年。', 'Wǒ xiǎng zhù yì nián.', 'Tôi muốn ở một năm.']] },
+    { t: 'Ở trường học', p: [
+      ['老师，这个字怎么读？', 'Lǎoshī, zhège zì zěnme dú?', 'Thưa cô, chữ này đọc thế nào?'],
+      ['这个词是什么意思？', 'Zhège cí shì shénme yìsi?', 'Từ này nghĩa là gì?'],
+      ['请再说一遍。', 'Qǐng zài shuō yí biàn.', 'Xin nói lại một lần nữa.'],
+      ['我明白了。', 'Wǒ míngbai le.', 'Em hiểu rồi.'],
+      ['今天的作业是什么？', 'Jīntiān de zuòyè shì shénme?', 'Bài tập hôm nay là gì?'],
+      ['对不起，我迟到了。', 'Duìbuqǐ, wǒ chídào le.', 'Xin lỗi, em đến muộn.']] },
+    { t: 'Nhận hàng, giao đồ ăn', p: [
+      ['你好，你的快递到了。', 'Nǐ hǎo, nǐ de kuàidì dào le.', 'Chào bạn, hàng chuyển phát của bạn đến rồi.'],
+      ['请放在门口吧。', 'Qǐng fàng zài ménkǒu ba.', 'Xin để ở trước cửa nhé.'],
+      ['我马上下楼拿。', 'Wǒ mǎshàng xià lóu ná.', 'Tôi xuống lấy ngay.'],
+      ['我点了外卖。', 'Wǒ diǎnle wàimài.', 'Tôi đã gọi đồ ăn giao tận nơi.'],
+      ['大概多长时间能到？', 'Dàgài duō cháng shíjiān néng dào?', 'Khoảng bao lâu thì đến?'],
+      ['我的地址是这个。', 'Wǒ de dìzhǐ shì zhège.', 'Địa chỉ của tôi là cái này.']] }] },
   { id: 'dulich', e: '✈️', name: 'Tiếng Trung du lịch', sub: 'Sân bay, taxi, khách sạn, ăn uống, mua sắm, hỏi đường', units: [
     { t: 'Ở sân bay', p: [
       ['护照在这儿。', 'Hùzhào zài zhèr.', 'Hộ chiếu đây ạ.'],
