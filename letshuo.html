@@ -138,7 +138,7 @@
   .nav-link.nav-hot { background: var(--color-brand); color: #fff; box-shadow: 0 10px 20px -12px rgb(160 35 29 / .9); }
   .nav-link.nav-hot:hover { background: var(--color-brand-dark); color: #fff; }
   .nav-link.nav-hot[aria-current="page"] { box-shadow: 0 0 0 3px var(--color-brand-soft), 0 10px 20px -12px rgb(160 35 29 / .9); }
-  .tab-link { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .15rem; min-height: 4.25rem; font-size: .875rem; font-weight: 700; color: var(--color-ink-2); }
+  .tab-link { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .15rem; min-height: 4.25rem; font-size: .875rem; font-weight: 700; white-space: nowrap; color: var(--color-ink-2); }
   .tab-link[aria-current="page"] { color: var(--color-brand); }
   .tab-link .tab-dot { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; margin-top: -.9rem; border-radius: 9999px; background: var(--color-brand); color: #fff; box-shadow: 0 10px 18px -10px rgb(160 35 29 / .9); }
 }
@@ -203,7 +203,7 @@
 
 <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-surface border-t border-line grid grid-cols-4 pb-[env(safe-area-inset-bottom)]" aria-label="Chuyên mục">
   <a class="tab-link" href="hoc.html"><svg class="ico size-7" aria-hidden="true"><use href="#i-play"></use></svg>Bài học</a>
-  <a class="tab-link" href="letshuo.html" aria-current="page"><span class="tab-dot"><svg class="ico size-6" aria-hidden="true"><use href="#i-mic"></use></svg></span>Luyện nói AI</a>
+  <a class="tab-link" href="letshuo.html" aria-current="page"><span class="tab-dot"><svg class="ico size-6" aria-hidden="true"><use href="#i-mic"></use></svg></span>Luyện nói</a>
   <a class="tab-link" href="hoc.html#on"><svg class="ico size-7" aria-hidden="true"><use href="#i-notebook"></use></svg>Ôn tập</a>
   <a class="tab-link" href="hoc.html#me"><svg class="ico size-7" aria-hidden="true"><use href="#i-user"></use></svg>Của tôi</a>
 </nav>
@@ -231,7 +231,7 @@ const APP_CONFIG = {
   maxRecordSeconds: 90,
   shortSeconds: 10,                        // dưới mức này điểm tối đa 39
   maxChars: 600,
-  maxPhotoEdge: 1600,
+  maxPhotoEdge: 1280,
   gradeTimeoutMs: 150000,
 
   // Bài mẫu đọc theo
@@ -676,18 +676,18 @@ async function recSend() {
 /* ---------------------------------------------------------------------------------- */
 /* Ảnh trang sách, dịch, phiên âm                                                       */
 /* ---------------------------------------------------------------------------------- */
-function shrinkPhoto(file) {
+function shrinkPhoto(file, edge = APP_CONFIG.maxPhotoEdge, quality = 0.8) {
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file);
     const img = new Image();
     img.onload = () => {
-      const scale = Math.min(1, APP_CONFIG.maxPhotoEdge / Math.max(img.naturalWidth, img.naturalHeight));
+      const scale = Math.min(1, edge / Math.max(img.naturalWidth, img.naturalHeight));
       const canvas = document.createElement('canvas');
       canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
       canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
       canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
       URL.revokeObjectURL(url);
-      resolve(canvas.toDataURL('image/jpeg', 0.85).split(',')[1]);
+      resolve(canvas.toDataURL('image/jpeg', quality).split(',')[1]);
     };
     img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('image')); };
     img.src = url;
@@ -698,7 +698,14 @@ async function photoPicked(file) {
   busy('Máy đang đọc chữ trong ảnh…');
   try {
     const image = await shrinkPhoto(file);
-    const reply = await call(authed({ action: 'letshuo-assist', task: 'ocr', language: S.lang, mimeType: 'image/jpeg', image }), 60000);
+    let reply = await call(authed({ action: 'letshuo-assist', task: 'ocr', language: S.lang, mimeType: 'image/jpeg', image }), 60000);
+    if (!reply.ok && (reply.reason === 'network' || reply.reason === 'timeout')) {
+      // Mạng điện thoại chập chờn: gửi lại một lần với ảnh nhỏ hơn.
+      busy('Mạng hơi chậm, máy đang gửi lại ảnh…');
+      await new Promise((r) => setTimeout(r, 1200));
+      const small = await shrinkPhoto(file, 1000, 0.72);
+      reply = await call(authed({ action: 'letshuo-assist', task: 'ocr', language: S.lang, mimeType: 'image/jpeg', image: small }), 60000);
+    }
     busy('');
     if (reply.ok && reply.text) {
       S.task = { mode: 'read_aloud', lang: S.lang, level: 'beginner', title: 'Bài từ ảnh', text: reply.text, pinyin: reply.phonetics || '', meaning: reply.meaning || '' };
@@ -706,7 +713,7 @@ async function photoPicked(file) {
     } else if (reply.ok) {
       toast('Không thấy chữ trong ảnh. Chụp gần và rõ hơn nhé.');
     } else {
-      toast(say(reply.reason));
+      toast(reply.reason === 'network' ? 'Không gửi được ảnh lên máy chủ. Kiểm tra mạng (Wi-Fi hoặc 4G) rồi chụp lại.' : say(reply.reason));
     }
   } catch (err) {
     busy('');
@@ -756,7 +763,7 @@ function pageHead(title, sub, action) {
 }
 function steps(active) {
   const names = ['Chọn bài', 'Ghi âm', 'Xem điểm'];
-  return `<div class="steps text-base max-sm:text-sm">${names.map((n, i) => `${i ? `<span class="arrow max-sm:hidden">${icon('chevron-right', 'size-4')}</span>` : ''}<span class="s ${i === active ? 'on' : ''}"><b>${i + 1}</b>${n}</span>`).join('')}</div>`;
+  return `<div class="steps text-base max-sm:hidden">${names.map((n, i) => `${i ? `<span class="arrow max-sm:hidden">${icon('chevron-right', 'size-4')}</span>` : ''}<span class="s ${i === active ? 'on' : ''}"><b>${i + 1}</b>${n}</span>`).join('')}</div>`;
 }
 function quotaPill(dark) {
   const q = S.quota;
@@ -784,7 +791,7 @@ function viewHome() {
       const t = splitTitle(item.title);
       return `<button type="button" data-action="open-history" data-i="${i}" class="item">
         <span class="size-14 shrink-0 grid place-items-center rounded-2xl text-xl font-bold tabular-nums" style="background:${g.soft};color:${g.color}">${score}</span>
-        <span class="flex-1 min-w-0"><span class="block font-semibold text-lg truncate">${esc(t.name)}</span><span class="block text-base text-ink-2">${esc(when)} · <span style="color:${g.color}" class="font-semibold">${esc(g.label)}</span></span></span>
+        <span class="flex-1 min-w-0"><span class="block font-semibold text-lg leading-snug line-clamp-2">${esc(t.name)}</span><span class="block text-base text-ink-2">${esc(when)} · <span style="color:${g.color}" class="font-semibold">${esc(g.label)}</span></span></span>
         ${icon('chevron-right', 'size-6 text-ink-3')}
       </button>`;
     }).join('')}
@@ -847,10 +854,10 @@ function viewRead() {
       ${list.map((p, i) => {
         const t = splitTitle(p.title);
         return `<button type="button" data-action="pick-preset" data-i="${i}" class="item">
-          <span class="badge">${i + 1}</span>
+          <span class="badge max-sm:size-9 max-sm:rounded-lg">${i + 1}</span>
           <span class="flex-1 min-w-0 flex flex-col gap-1">
-            <span class="flex items-center gap-2 min-w-0">${t.tag ? `<span class="chip">${esc(t.tag)}</span>` : ''}<span class="font-semibold text-lg truncate">${esc(t.name)}</span></span>
-            <span class="${S.lang === 'zh' ? 'hz text-xl' : 'text-base'} text-ink-2 truncate">${esc(p.text)}</span>
+            <span class="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">${t.tag ? `<span class="chip">${esc(t.tag)}</span>` : ''}<span class="font-semibold text-lg leading-snug">${esc(t.name)}</span></span>
+            <span class="${S.lang === 'zh' ? 'hz text-xl' : 'text-base'} text-ink-2 line-clamp-2">${esc(p.text)}</span>
           </span>
           ${icon('chevron-right', 'size-6 text-ink-3 shrink-0')}
         </button>`;
@@ -876,7 +883,7 @@ function viewFree() {
     <button type="button" data-action="random-topic" class="btn btn-primary h-16 text-lg">${icon('shuffle', 'size-6')}Bốc đề ngẫu nhiên</button>
     <div class="flex flex-col gap-3">
       ${list.map((t, i) => `<button type="button" data-action="pick-topic" data-i="${i}" class="item">
-        <span class="badge">${i + 1}</span>
+        <span class="badge max-sm:size-9 max-sm:rounded-lg">${i + 1}</span>
         <span class="flex-1 min-w-0 flex flex-col gap-1"><span><span class="chip">${esc(t[0])}</span></span><span class="font-semibold text-lg leading-snug">${esc(t[1])}</span></span>
         ${icon('chevron-right', 'size-6 text-ink-3 shrink-0')}
       </button>`).join('')}
