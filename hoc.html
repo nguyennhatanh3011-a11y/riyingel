@@ -14589,7 +14589,16 @@ const HSKX = {
     if (used >= 2) return;
     s.plays[x.n] = used + 1;
     this.hush();
-    if (x.it.au) { this.audio = new Audio(x.it.au); this.audio.play().catch(() => {}); this.render(); return; }
+    if (x.it.au) {
+      const au = new Audio(x.it.au); this.audio = au;
+      au.addEventListener('error', () => { if (this.audio === au && x.it.a) { this.audio = null; this.speak(x, s); } });
+      au.play().catch(() => { if (this.audio === au && au.error && x.it.a) { this.audio = null; this.speak(x, s); } });
+      this.render(); return;
+    }
+    this.speak(x, s); this.render();
+  },
+  speak(x, s) {
+    if (!x.it.a) return;
     const voice = this.zhVoice();
     x.it.a.forEach(([who, text], k) => {
       const u = new SpeechSynthesisUtterance(text);
@@ -14599,7 +14608,6 @@ const HSKX = {
       speechSynthesis.speak(u);
       if (k < x.it.a.length - 1) { const gap = new SpeechSynthesisUtterance('，'); gap.lang = 'zh-CN'; gap.volume = 0; speechSynthesis.speak(gap); }
     });
-    this.render();
   },
   answered(x) { const v = this.s.a[x.n]; if (x.p.type === 'order') return Array.isArray(v) && v.length > 0; if (x.p.type === 'essay' || x.p.type === 'hanzi') return !!(v && String(v).trim()); return v != null; },
   norm(t) { return String(t || '').replace(/[\s，。？！、,.?!“”"'：:；;]/g, ''); },
