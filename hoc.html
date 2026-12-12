@@ -14470,7 +14470,11 @@ const PYB = {
     <p class="mt-5 mb-2 text-sm font-semibold text-ink-2">Phát âm</p>
     <button type="button" data-x="py-open" class="w-full p-3 rounded-2xl border border-line bg-surface text-left flex items-center gap-3 hover:border-brand">
       <span class="size-11 shrink-0 grid place-items-center rounded-xl bg-sky-50 text-sky-600">${icon('ear', 'size-5')}</span>
-      <span class="min-w-0 flex-1"><span class="block font-semibold leading-tight">Bảng phát âm pinyin</span><span class="block text-xs text-ink-2">Bấm từng âm để nghe · luyện tai nghe thanh điệu${exGet('tone') ? ` · kỷ lục ${exGet('tone')}/10` : ''}</span></span>${icon('chevron-right', 'size-4 text-ink-3')}</button>`;
+      <span class="min-w-0 flex-1"><span class="block font-semibold leading-tight">Bảng phát âm pinyin</span><span class="block text-xs text-ink-2">Bấm từng âm để nghe · luyện tai nghe thanh điệu${exGet('tone') ? ` · kỷ lục ${exGet('tone')}/10` : ''}</span></span>${icon('chevron-right', 'size-4 text-ink-3')}</button>
+    <p class="mt-5 mb-2 text-sm font-semibold text-ink-2">Luyện nói với AI</p>
+    <a href="https://letshuo.netlify.app/" target="_blank" rel="noopener" class="w-full p-3 rounded-2xl border border-line bg-surface text-left flex items-center gap-3 hover:border-brand">
+      <span class="size-11 shrink-0 grid place-items-center rounded-xl bg-rose-50 text-rose-600">${icon('mic', 'size-5')}</span>
+      <span class="min-w-0 flex-1"><span class="block font-semibold leading-tight">LETSHUO · chấm bài nói</span><span class="block text-xs text-ink-2">Ghi âm · AI chấm phát âm và nhận xét</span></span>${icon('chevron-right', 'size-4 text-ink-3')}</a>`;
   const open = HUB.open;
   HUB.open = function (tab) {
     KH.s = null; HSKT.stop(); HSKT.s = null; PYB.s = null;
