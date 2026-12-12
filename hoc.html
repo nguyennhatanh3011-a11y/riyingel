@@ -11461,7 +11461,12 @@ const BB = {
   inApp() { const v = document.getElementById('view-app'); return !!(v && !v.hidden); },
   viVoice() {
     if (!('speechSynthesis' in window)) return null;
-    return speechSynthesis.getVoices().find((v) => /^vi(-|_|$)/i.test(v.lang)) || null;
+    const vi = speechSynthesis.getVoices().filter((v) => /^vi(-|_|$)/i.test(v.lang));
+    if (!vi.length) return null;
+    // Ưu tiên giọng nữ trẻ, tự nhiên; tránh giọng nam trầm (Microsoft An, NamMinh)
+    const prefer = [/hoaimy/i, /google/i, /linh|mai|thu|nu|female|nữ/i];
+    for (const re of prefer) { const v = vi.find((x) => re.test(x.name)); if (v) return v; }
+    return vi.find((x) => !/\ban\b|namminh|male|nam\b/i.test(x.name)) || vi[0];
   },
   setVoiceIcon() {
     const b = document.getElementById('bb-voice');
@@ -11482,7 +11487,9 @@ const BB = {
     try {
       speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text.replace(/[🚩✏️🏆😊🥟👋]/gu, ''));
-      u.voice = voice; u.lang = voice.lang; u.rate = 1.05; u.pitch = 1.25;
+      u.voice = voice; u.lang = voice.lang;
+      const natural = /natural|online|google/i.test(voice.name);
+      u.rate = natural ? 1.08 : 1.12; u.pitch = natural ? 1.3 : 1.6;
       u.onstart = () => this.talk(true);
       u.onend = u.onerror = () => this.talk(false);
       speechSynthesis.speak(u);
@@ -13820,6 +13827,584 @@ ADS.init();
     if (g) { BB.chips(g.dataset.bbGroup); return; }
     if (e.target.closest('[data-bb-back]')) BB.chips();
   });
+})();
+</script>
+
+<script>
+/* ============================ LUYỆN THÊM: KHÓA NGẮN · THI THỬ HSK · BẢNG PINYIN ============================ */
+const KH_COURSES = [
+  { id: 'dulich', e: '✈️', name: 'Tiếng Trung du lịch', sub: 'Sân bay, taxi, khách sạn, ăn uống, mua sắm, hỏi đường', units: [
+    { t: 'Ở sân bay', p: [
+      ['护照在这儿。', 'Hùzhào zài zhèr.', 'Hộ chiếu đây ạ.'],
+      ['我是来旅游的。', 'Wǒ shì lái lǚyóu de.', 'Tôi đến để du lịch.'],
+      ['我去上海。', 'Wǒ qù Shànghǎi.', 'Tôi đi Thượng Hải.'],
+      ['行李在哪儿取？', 'Xíngli zài nǎr qǔ?', 'Lấy hành lý ở đâu?'],
+      ['出口在哪儿？', 'Chūkǒu zài nǎr?', 'Lối ra ở đâu?'],
+      ['谢谢，再见！', 'Xièxie, zàijiàn!', 'Cảm ơn, tạm biệt!']] },
+    { t: 'Đi taxi', p: [
+      ['师傅，去这个地址。', 'Shīfu, qù zhège dìzhǐ.', 'Bác tài, cho tôi đến địa chỉ này.'],
+      ['到那儿要多长时间？', 'Dào nàr yào duō cháng shíjiān?', 'Đến đó mất bao lâu?'],
+      ['请开慢一点儿。', 'Qǐng kāi màn yìdiǎnr.', 'Xin chạy chậm một chút.'],
+      ['在这儿停吧。', 'Zài zhèr tíng ba.', 'Dừng ở đây nhé.'],
+      ['多少钱？', 'Duōshao qián?', 'Bao nhiêu tiền?'],
+      ['可以用微信付吗？', 'Kěyǐ yòng Wēixìn fù ma?', 'Trả bằng WeChat được không?']] },
+    { t: 'Ở khách sạn', p: [
+      ['我订了一个房间。', 'Wǒ dìngle yí ge fángjiān.', 'Tôi đã đặt một phòng.'],
+      ['这是我的护照。', 'Zhè shì wǒ de hùzhào.', 'Đây là hộ chiếu của tôi.'],
+      ['早饭几点开始？', 'Zǎofàn jǐ diǎn kāishǐ?', 'Bữa sáng mấy giờ bắt đầu?'],
+      ['空调坏了。', 'Kōngtiáo huài le.', 'Máy lạnh bị hỏng rồi.'],
+      ['可以帮我叫一辆车吗？', 'Kěyǐ bāng wǒ jiào yí liàng chē ma?', 'Gọi giúp tôi một chiếc xe được không?'],
+      ['我明天上午退房。', 'Wǒ míngtiān shàngwǔ tuì fáng.', 'Sáng mai tôi trả phòng.']] },
+    { t: 'Ở nhà hàng', p: [
+      ['服务员，点菜。', 'Fúwùyuán, diǎn cài.', 'Phục vụ ơi, gọi món.'],
+      ['有菜单吗？', 'Yǒu càidān ma?', 'Có thực đơn không?'],
+      ['不要太辣。', 'Bú yào tài là.', 'Đừng cay quá.'],
+      ['我要一碗米饭。', 'Wǒ yào yì wǎn mǐfàn.', 'Tôi muốn một bát cơm.'],
+      ['这个菜很好吃。', 'Zhège cài hěn hǎochī.', 'Món này rất ngon.'],
+      ['买单。', 'Mǎidān.', 'Tính tiền.']] },
+    { t: 'Đi mua sắm', p: [
+      ['这个多少钱？', 'Zhège duōshao qián?', 'Cái này bao nhiêu tiền?'],
+      ['太贵了，便宜一点儿吧。', 'Tài guì le, piányi yìdiǎnr ba.', 'Đắt quá, bớt chút đi.'],
+      ['有大一点儿的吗？', 'Yǒu dà yìdiǎnr de ma?', 'Có cái lớn hơn chút không?'],
+      ['我可以试试吗？', 'Wǒ kěyǐ shìshi ma?', 'Tôi thử được không?'],
+      ['我要这个。', 'Wǒ yào zhège.', 'Tôi lấy cái này.'],
+      ['可以刷卡吗？', 'Kěyǐ shuā kǎ ma?', 'Quẹt thẻ được không?']] },
+    { t: 'Hỏi đường', p: [
+      ['请问，地铁站在哪儿？', 'Qǐngwèn, dìtiě zhàn zài nǎr?', 'Xin hỏi, ga tàu điện ngầm ở đâu?'],
+      ['一直往前走。', 'Yìzhí wǎng qián zǒu.', 'Đi thẳng về phía trước.'],
+      ['往左拐。', 'Wǎng zuǒ guǎi.', 'Rẽ trái.'],
+      ['离这儿远吗？', 'Lí zhèr yuǎn ma?', 'Cách đây có xa không?'],
+      ['走路要十分钟。', 'Zǒulù yào shí fēnzhōng.', 'Đi bộ mất mười phút.'],
+      ['我迷路了。', 'Wǒ mílù le.', 'Tôi bị lạc đường rồi.']] }
+  ] },
+  { id: 'nhamay', e: '🏭', name: 'Tiếng Trung đi làm nhà máy', sub: 'Chào hỏi, ca làm, nhận việc, an toàn, xin phép, tiền lương', units: [
+    { t: 'Chào hỏi ở xưởng', p: [
+      ['组长好！', 'Zǔzhǎng hǎo!', 'Chào tổ trưởng!'],
+      ['我是新来的工人。', 'Wǒ shì xīn lái de gōngrén.', 'Tôi là công nhân mới.'],
+      ['我叫阿明。', 'Wǒ jiào Ā Míng.', 'Tôi tên là Minh.'],
+      ['我在三号车间工作。', 'Wǒ zài sān hào chējiān gōngzuò.', 'Tôi làm ở xưởng số 3.'],
+      ['请多关照。', 'Qǐng duō guānzhào.', 'Mong được giúp đỡ nhiều.'],
+      ['明天见。', 'Míngtiān jiàn.', 'Mai gặp lại.']] },
+    { t: 'Giờ làm và ca', p: [
+      ['几点上班？', 'Jǐ diǎn shàngbān?', 'Mấy giờ vào làm?'],
+      ['我上白班。', 'Wǒ shàng báibān.', 'Tôi làm ca ngày.'],
+      ['今天要加班吗？', 'Jīntiān yào jiābān ma?', 'Hôm nay có tăng ca không?'],
+      ['几点下班？', 'Jǐ diǎn xiàbān?', 'Mấy giờ tan ca?'],
+      ['我要打卡。', 'Wǒ yào dǎkǎ.', 'Tôi phải chấm công.'],
+      ['休息十分钟。', 'Xiūxi shí fēnzhōng.', 'Nghỉ mười phút.']] },
+    { t: 'Nhận việc', p: [
+      ['这个怎么做？', 'Zhège zěnme zuò?', 'Cái này làm thế nào?'],
+      ['请再说一遍。', 'Qǐng zài shuō yí biàn.', 'Xin nói lại một lần.'],
+      ['我明白了。', 'Wǒ míngbai le.', 'Tôi hiểu rồi.'],
+      ['我不太明白。', 'Wǒ bú tài míngbai.', 'Tôi không hiểu lắm.'],
+      ['做完了。', 'Zuò wán le.', 'Làm xong rồi.'],
+      ['下一步做什么？', 'Xià yí bù zuò shénme?', 'Bước tiếp theo làm gì?']] },
+    { t: 'An toàn lao động', p: [
+      ['请戴好安全帽。', 'Qǐng dàihǎo ānquánmào.', 'Hãy đội mũ bảo hộ.'],
+      ['这里不能抽烟。', 'Zhèlǐ bù néng chōuyān.', 'Ở đây không được hút thuốc.'],
+      ['小心！', 'Xiǎoxīn!', 'Cẩn thận!'],
+      ['机器坏了。', 'Jīqì huài le.', 'Máy hỏng rồi.'],
+      ['我的手受伤了。', 'Wǒ de shǒu shòushāng le.', 'Tay tôi bị thương rồi.'],
+      ['快叫组长！', 'Kuài jiào zǔzhǎng!', 'Mau gọi tổ trưởng!']] },
+    { t: 'Xin phép, xin nghỉ', p: [
+      ['我想请一天假。', 'Wǒ xiǎng qǐng yì tiān jià.', 'Tôi muốn xin nghỉ một ngày.'],
+      ['我生病了。', 'Wǒ shēngbìng le.', 'Tôi bị ốm.'],
+      ['我可以去洗手间吗？', 'Wǒ kěyǐ qù xǐshǒujiān ma?', 'Tôi đi vệ sinh được không?'],
+      ['我家里有事。', 'Wǒ jiā li yǒu shì.', 'Nhà tôi có việc.'],
+      ['我明天能来。', 'Wǒ míngtiān néng lái.', 'Mai tôi đến được.'],
+      ['对不起，我迟到了。', 'Duìbuqǐ, wǒ chídào le.', 'Xin lỗi, tôi đến muộn.']] },
+    { t: 'Tiền lương', p: [
+      ['什么时候发工资？', 'Shénme shíhou fā gōngzī?', 'Khi nào phát lương?'],
+      ['加班费怎么算？', 'Jiābān fèi zěnme suàn?', 'Tiền tăng ca tính thế nào?'],
+      ['这个月工资多少？', 'Zhège yuè gōngzī duōshao?', 'Lương tháng này bao nhiêu?'],
+      ['我的工资少了。', 'Wǒ de gōngzī shǎo le.', 'Lương của tôi bị thiếu.'],
+      ['我想换车间。', 'Wǒ xiǎng huàn chējiān.', 'Tôi muốn đổi xưởng.'],
+      ['谢谢经理。', 'Xièxie jīnglǐ.', 'Cảm ơn giám đốc.']] }
+  ] },
+  { id: 'banhang', e: '🛍️', name: 'Tiếng Trung bán hàng online', sub: 'Chào khách, giới thiệu, báo giá, chốt đơn, giao hàng, đổi trả', units: [
+    { t: 'Chào khách', p: [
+      ['亲，你好！', 'Qīn, nǐ hǎo!', 'Chào bạn thân mến! (cách gọi khách trên sàn)'],
+      ['欢迎光临！', 'Huānyíng guānglín!', 'Chào mừng quý khách!'],
+      ['有什么可以帮你？', 'Yǒu shénme kěyǐ bāng nǐ?', 'Mình có thể giúp gì cho bạn?'],
+      ['请稍等。', 'Qǐng shāo děng.', 'Xin đợi một chút.'],
+      ['这款有现货。', 'Zhè kuǎn yǒu xiànhuò.', 'Mẫu này có sẵn hàng.'],
+      ['谢谢你的支持！', 'Xièxie nǐ de zhīchí!', 'Cảm ơn bạn đã ủng hộ!']] },
+    { t: 'Giới thiệu sản phẩm', p: [
+      ['这是新款。', 'Zhè shì xīnkuǎn.', 'Đây là mẫu mới.'],
+      ['质量很好。', 'Zhìliàng hěn hǎo.', 'Chất lượng rất tốt.'],
+      ['有三个颜色。', 'Yǒu sān ge yánsè.', 'Có ba màu.'],
+      ['这款卖得最好。', 'Zhè kuǎn mài de zuì hǎo.', 'Mẫu này bán chạy nhất.'],
+      ['你穿多大码？', 'Nǐ chuān duō dà mǎ?', 'Bạn mặc cỡ bao nhiêu?'],
+      ['我们是工厂直销。', 'Wǒmen shì gōngchǎng zhíxiāo.', 'Chúng tôi bán thẳng từ xưởng.']] },
+    { t: 'Báo giá', p: [
+      ['这个一百块。', 'Zhège yìbǎi kuài.', 'Cái này một trăm tệ.'],
+      ['今天打八折。', 'Jīntiān dǎ bā zhé.', 'Hôm nay giảm 20%.'],
+      ['买两件包邮。', 'Mǎi liǎng jiàn bāo yóu.', 'Mua hai món miễn phí vận chuyển.'],
+      ['这是最低价了。', 'Zhè shì zuì dī jià le.', 'Đây là giá thấp nhất rồi.'],
+      ['批发价更便宜。', 'Pīfā jià gèng piányi.', 'Giá sỉ còn rẻ hơn.'],
+      ['可以先付定金。', 'Kěyǐ xiān fù dìngjīn.', 'Có thể đặt cọc trước.']] },
+    { t: 'Chốt đơn', p: [
+      ['请发地址给我。', 'Qǐng fā dìzhǐ gěi wǒ.', 'Bạn gửi địa chỉ cho mình nhé.'],
+      ['你要几件？', 'Nǐ yào jǐ jiàn?', 'Bạn lấy mấy món?'],
+      ['已经下单了。', 'Yǐjīng xià dān le.', 'Đã đặt đơn rồi.'],
+      ['请核对一下信息。', 'Qǐng héduì yíxià xìnxī.', 'Bạn kiểm tra lại thông tin nhé.'],
+      ['付款成功了。', 'Fùkuǎn chénggōng le.', 'Thanh toán thành công rồi.'],
+      ['我们今天发货。', 'Wǒmen jīntiān fā huò.', 'Hôm nay chúng tôi gửi hàng.']] },
+    { t: 'Giao hàng', p: [
+      ['快递三天到。', 'Kuàidì sān tiān dào.', 'Chuyển phát ba ngày tới.'],
+      ['这是快递单号。', 'Zhè shì kuàidì dānhào.', 'Đây là mã vận đơn.'],
+      ['已经发货了。', 'Yǐjīng fā huò le.', 'Đã gửi hàng rồi.'],
+      ['你收到货了吗？', 'Nǐ shōudào huò le ma?', 'Bạn nhận được hàng chưa?'],
+      ['路上可能会慢一点儿。', 'Lùshang kěnéng huì màn yìdiǎnr.', 'Trên đường có thể chậm một chút.'],
+      ['请注意查收。', 'Qǐng zhùyì cháshōu.', 'Bạn chú ý kiểm tra và nhận hàng nhé.']] },
+    { t: 'Đổi trả, chăm sóc khách', p: [
+      ['有问题可以退换。', 'Yǒu wèntí kěyǐ tuìhuàn.', 'Có vấn đề có thể đổi trả.'],
+      ['请拍照给我看看。', 'Qǐng pāizhào gěi wǒ kànkan.', 'Bạn chụp ảnh cho mình xem nhé.'],
+      ['不好意思，给你添麻烦了。', 'Bù hǎoyìsi, gěi nǐ tiān máfan le.', 'Xin lỗi đã làm phiền bạn.'],
+      ['我们给你换一件新的。', 'Wǒmen gěi nǐ huàn yí jiàn xīn de.', 'Chúng tôi đổi cho bạn cái mới.'],
+      ['运费我们出。', 'Yùnfèi wǒmen chū.', 'Phí vận chuyển chúng tôi chịu.'],
+      ['记得给个好评哦！', 'Jìde gěi ge hǎopíng o!', 'Nhớ đánh giá tốt nhé!']] }
+  ] }
+];
+
+const HSK_TESTS = [
+  { id: 'hsk1', name: 'Thi thử HSK 1', min: 15, q: [
+    { k: 'n', s: '我喜欢喝茶。', o: ['Tôi thích uống trà', 'Tôi thích uống nước', 'Tôi không thích trà'] },
+    { k: 'n', s: '今天星期三。', o: ['Hôm nay thứ Tư', 'Hôm nay thứ Ba', 'Hôm nay Chủ nhật'] },
+    { k: 'n', s: '他是我的老师。', o: ['Anh ấy là thầy giáo của tôi', 'Anh ấy là bạn tôi', 'Anh ấy là học sinh'] },
+    { k: 'n', s: '现在十点。', o: ['Bây giờ là 10 giờ', 'Bây giờ là 4 giờ', 'Bây giờ là 7 giờ'] },
+    { k: 'n', s: '我在医院工作。', o: ['Tôi làm ở bệnh viện', 'Tôi làm ở trường học', 'Tôi làm ở nhà hàng'] },
+    { k: 'n', s: '桌子上有三本书。', o: ['Trên bàn có 3 quyển sách', 'Trên ghế có 3 quyển sách', 'Trên bàn có 4 cái cốc'] },
+    { k: 'n', s: '你去哪儿？我去商店。', h: 'Người trả lời đi đâu?', o: ['Cửa hàng', 'Bệnh viện', 'Trường học'] },
+    { k: 'n', s: '明天天气很冷。', o: ['Ngày mai trời rất lạnh', 'Ngày mai trời rất nóng', 'Hôm nay trời mưa'] },
+    { k: 'd', s: '我想买一个苹果。', o: ['Tôi muốn mua một quả táo', 'Tôi muốn ăn cơm', 'Tôi muốn mua một chiếc điện thoại'] },
+    { k: 'd', s: '她的女儿七岁了。', o: ['Con gái cô ấy 7 tuổi', 'Con trai cô ấy 7 tuổi', 'Cô ấy 17 tuổi'] },
+    { k: 'd', s: '我们坐出租车去吧。', o: ['Chúng ta đi taxi đi', 'Chúng ta đi bộ đi', 'Chúng ta ngồi xuống đi'] },
+    { k: 'd', s: '这件衣服太大了。', o: ['Cái áo này to quá', 'Cái áo này đẹp quá', 'Cái áo này rẻ quá'] },
+    { k: 'f', s: '我___中国人。', o: ['是', '有', '在'] },
+    { k: 'f', s: '你叫___名字？', o: ['什么', '哪儿', '谁'] },
+    { k: 'f', s: '我住___北京。', o: ['在', '是', '有'] },
+    { k: 'f', s: '你好吗？我很___。', o: ['好', '大', '多'] },
+    { k: 'f', s: '这___多少钱？', o: ['个', '本', '口'] },
+    { k: 'f', s: '我们一起去看___吧。', o: ['电影', '米饭', '医生'] },
+    { k: 'f', s: '我有两___猫。', o: ['只', '本', '岁'] },
+    { k: 'f', s: '你会___汉语吗？', o: ['说', '吃', '看'] }
+  ] },
+  { id: 'hsk2', name: 'Thi thử HSK 2', min: 20, q: [
+    { k: 'n', s: '我每天早上六点起床。', o: ['Mỗi sáng tôi dậy lúc 6 giờ', 'Mỗi tối tôi ngủ lúc 6 giờ', 'Mỗi sáng tôi dậy lúc 7 giờ'] },
+    { k: 'n', s: '这个房间比那个大。', o: ['Phòng này lớn hơn phòng kia', 'Phòng kia lớn hơn phòng này', 'Hai phòng bằng nhau'] },
+    { k: 'n', s: '我已经吃过晚饭了。', o: ['Tôi đã ăn tối rồi', 'Tôi chưa ăn tối', 'Tôi sắp ăn sáng'] },
+    { k: 'n', s: '因为下雨，所以我没去跑步。', o: ['Vì trời mưa nên tôi không đi chạy bộ', 'Trời đẹp nên tôi đi chạy bộ', 'Vì mệt nên tôi không đi làm'] },
+    { k: 'n', s: '她唱歌唱得非常好。', o: ['Cô ấy hát rất hay', 'Cô ấy nhảy rất đẹp', 'Cô ấy không biết hát'] },
+    { k: 'n', s: '火车站离这儿不远。', o: ['Ga tàu cách đây không xa', 'Sân bay cách đây rất xa', 'Ga tàu cách đây rất xa'] },
+    { k: 'n', s: '你的手机在桌子上呢。', o: ['Điện thoại của bạn ở trên bàn', 'Điện thoại của bạn ở trong túi', 'Điện thoại của bạn bị mất'] },
+    { k: 'n', s: '我觉得这个题很难。', o: ['Tôi thấy câu này rất khó', 'Tôi thấy câu này rất dễ', 'Tôi không biết câu này'] },
+    { k: 'd', s: '他一边吃饭一边看电视。', o: ['Anh ấy vừa ăn cơm vừa xem TV', 'Anh ấy ăn xong rồi mới xem TV', 'Anh ấy không xem TV'] },
+    { k: 'd', s: '请你帮我介绍一下。', o: ['Nhờ bạn giới thiệu giúp tôi', 'Nhờ bạn mở cửa giúp tôi', 'Nhờ bạn đợi tôi'] },
+    { k: 'd', s: '我们公司离机场很近。', o: ['Công ty chúng tôi rất gần sân bay', 'Công ty chúng tôi rất xa sân bay', 'Nhà tôi rất gần sân bay'] },
+    { k: 'd', s: '这次考试你准备好了吗？', o: ['Kỳ thi này bạn chuẩn bị xong chưa?', 'Kỳ thi này bạn đỗ chưa?', 'Bạn có đi thi không?'] },
+    { k: 'f', s: '我___学了一年汉语了。', o: ['已经', '正在', '可能'] },
+    { k: 'f', s: '外面下雪了，你多穿___衣服吧。', o: ['点儿', '个', '次'] },
+    { k: 'f', s: '他跑___很快。', o: ['得', '的', '地'] },
+    { k: 'f', s: '我___他高。', o: ['比', '跟', '对'] },
+    { k: 'f', s: '你___过长城吗？', o: ['去', '来', '走'] },
+    { k: 'f', s: '___明天不下雨，我们就去公园。', o: ['如果', '因为', '但是'] },
+    { k: 'f', s: '这本书我看___了。', o: ['完', '给', '往'] },
+    { k: 'f', s: '我给你___个电话。', o: ['打', '做', '说'] }
+  ] }
+];
+
+// Bảng pinyin: [âm, chữ ví dụ, phiên âm ví dụ]
+const PY_INITIALS = [['b', '波', 'bō'], ['p', '坡', 'pō'], ['m', '摸', 'mō'], ['f', '佛', 'fó'], ['d', '得', 'dé'], ['t', '特', 'tè'], ['n', '你', 'nǐ'], ['l', '乐', 'lè'],
+  ['g', '哥', 'gē'], ['k', '科', 'kē'], ['h', '喝', 'hē'], ['j', '鸡', 'jī'], ['q', '七', 'qī'], ['x', '西', 'xī'],
+  ['zh', '知', 'zhī'], ['ch', '吃', 'chī'], ['sh', '诗', 'shī'], ['r', '日', 'rì'], ['z', '资', 'zī'], ['c', '词', 'cí'], ['s', '思', 'sī']];
+const PY_FINALS = [['a', '啊', 'ā'], ['o', '哦', 'ó'], ['e', '鹅', 'é'], ['i', '衣', 'yī'], ['u', '乌', 'wū'], ['ü', '鱼', 'yú'], ['er', '儿', 'ér'],
+  ['ai', '爱', 'ài'], ['ei', '杯', 'bēi'], ['ao', '奥', 'ào'], ['ou', '欧', 'ōu'], ['an', '安', 'ān'], ['en', '恩', 'ēn'], ['ang', '昂', 'áng'], ['eng', '灯', 'dēng'], ['ong', '东', 'dōng'],
+  ['ia', '呀', 'yā'], ['ie', '耶', 'yē'], ['iao', '腰', 'yāo'], ['iu', '优', 'yōu'], ['ian', '烟', 'yān'], ['in', '因', 'yīn'], ['iang', '羊', 'yáng'], ['ing', '英', 'yīng'], ['iong', '用', 'yòng'],
+  ['ua', '蛙', 'wā'], ['uo', '我', 'wǒ'], ['uai', '外', 'wài'], ['ui', '位', 'wèi'], ['uan', '弯', 'wān'], ['un', '温', 'wēn'], ['uang', '王', 'wáng'], ['ueng', '翁', 'wēng'],
+  ['üe', '月', 'yuè'], ['üan', '元', 'yuán'], ['ün', '云', 'yún']];
+const PY_TONES = [['妈', 'mā', 1], ['麻', 'má', 2], ['马', 'mǎ', 3], ['骂', 'mà', 4]];
+const PY_DRILL = [['妈', 1], ['麻', 2], ['马', 3], ['骂', 4], ['八', 1], ['拔', 2], ['把', 3], ['爸', 4], ['汤', 1], ['糖', 2], ['躺', 3], ['烫', 4],
+  ['衣', 1], ['姨', 2], ['椅', 3], ['意', 4], ['书', 1], ['熟', 2], ['鼠', 3], ['树', 4], ['飞', 1], ['肥', 2], ['买', 3], ['卖', 4], ['天', 1], ['来', 2], ['好', 3], ['去', 4]];
+
+const shuffleArr = (a) => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+const exGet = (k) => { const f = store.session ? FUN.data() : {}; return Number((f.ex || {})[k]) || 0; };
+const exSet = (k, v) => { if (!canSave()) return false; const f = FUN.data(); f.ex = f.ex || {}; const old = Number(f.ex[k]) || 0; if (v > old) f.ex[k] = v; return v > old; };
+
+/* ---------- Khóa ngắn ---------- */
+const KH = {
+  s: null,
+  free: 2,   // 2 bài đầu mỗi khóa học thử
+  open(c, i) { return i < this.free || isTeacher() || !!(store.session && store.session.active); },
+  done(c, i) { return exGet(`kh:${c.id}:${i}`) >= 80; },
+  count(c) { return c.units.filter((u, i) => this.done(c, i)).length; },
+  list() {
+    return KH_COURSES.map((c) => {
+      const n = this.count(c);
+      return `<button type="button" data-x="kh-course" data-c="${c.id}" class="p-3 rounded-2xl border border-line bg-surface text-left flex items-center gap-3 hover:border-brand">
+        <span class="text-3xl leading-none">${c.e}</span><span class="min-w-0 flex-1"><span class="block font-semibold leading-tight">${esc(c.name)}</span>
+        <span class="block text-xs text-ink-2">${c.units.length} bài · ${n ? `xong ${n}/${c.units.length}` : `học thử ${this.free} bài đầu`}</span></span>${icon('chevron-right', 'size-4 text-ink-3')}</button>`;
+    }).join('');
+  },
+  course(id) {
+    const c = KH_COURSES.find((x) => x.id === id);
+    if (!c) return;
+    this.s = { c };
+    const units = c.units.map((u, i) => {
+      const ok = this.open(c, i), dn = this.done(c, i);
+      return `<button type="button" data-x="${ok ? 'kh-unit' : 'kh-lock'}" data-c="${c.id}" data-i="${i}" class="p-3 rounded-xl border text-left flex items-center gap-3 ${ok ? 'border-line bg-surface hover:border-brand' : 'border-line bg-paper'}">
+        <span class="size-9 shrink-0 grid place-items-center rounded-lg text-sm font-bold ${dn ? 'bg-emerald-500 text-white' : ok ? 'bg-brand-soft text-brand' : 'bg-paper text-ink-3'}">${dn ? icon('check', 'size-4') : ok ? i + 1 : icon('crown', 'size-4')}</span>
+        <span class="min-w-0 flex-1"><span class="block font-semibold leading-tight">${esc(u.t)}</span><span class="block text-xs text-ink-2">${ok ? `${u.p.length} câu · nghe, nói, kiểm tra${dn ? ` · ${exGet(`kh:${c.id}:${i}`)}%` : ''}` : 'Cần kích hoạt tài khoản'}</span></span></button>`;
+    }).join('');
+    setCard(`<div class="flex items-center gap-3">${backBtn('x-them')}<span class="text-2xl">${c.e}</span><h2 id="modal-title" class="flex-1 font-semibold">${esc(c.name)}</h2>${closeBtn()}</div>
+      <p class="mt-1 text-sm text-ink-2">${esc(c.sub)}</p>
+      <div class="mt-3 grid sm:grid-cols-2 gap-2">${units}</div>`);
+  },
+  unit(cid, i) {
+    const c = KH_COURSES.find((x) => x.id === cid);
+    const u = c && c.units[i];
+    if (!u) return;
+    this.s = { c, i, u, step: 'learn', said: {}, rec: -1, err: '' };
+    this.render();
+  },
+  render() {
+    const s = this.s;
+    if (!s || !s.u) return;
+    const tabs = [['learn', 'Học câu'], ['speak', 'Luyện nói'], ['quiz', 'Kiểm tra']].map(([k, l]) => `<button type="button" data-x="kh-step" data-k="${k}" class="flex-1 h-9 rounded-lg text-sm font-semibold ${s.step === k ? 'bg-surface shadow-sm text-ink' : 'text-ink-2'}">${l}</button>`).join('');
+    let body = '';
+    if (s.step === 'learn') {
+      body = `<ul class="flex flex-col gap-2">${s.u.p.map((p, j) => `<li class="p-3 rounded-xl border border-line bg-surface flex items-center gap-3">
+        <button type="button" data-x="kh-play" data-j="${j}" class="size-10 shrink-0 grid place-items-center rounded-full bg-brand-soft text-brand" aria-label="Nghe">${icon('volume', 'size-5')}</button>
+        <span class="min-w-0"><span class="block hz text-xl" lang="zh-CN">${esc(p[0])}</span><span class="block py text-sm text-ink-2">${esc(p[1])}</span><span class="block text-sm">${esc(p[2])}</span></span></li>`).join('')}</ul>
+        <button type="button" data-x="kh-step" data-k="speak" class="mt-3 w-full h-11 rounded-xl bg-brand text-white font-semibold">Sang luyện nói</button>`;
+    } else if (s.step === 'speak') {
+      const asr = Voice.mode === 'asr';
+      body = `<ul class="flex flex-col gap-2">${s.u.p.map((p, j) => {
+        const r = s.said[j];
+        return `<li class="p-3 rounded-xl border ${r && r.pass ? 'border-emerald-300 bg-emerald-50' : 'border-line bg-surface'} flex items-center gap-3">
+          <span class="min-w-0 flex-1"><span class="block hz text-lg" lang="zh-CN">${esc(p[0])}</span><span class="block py text-xs text-ink-2">${esc(p[1])}</span>
+          ${r ? `<span class="block text-xs ${r.pass ? 'text-emerald-700' : 'text-rose-600'}">${r.heard != null ? `Máy nghe: <span class="hz">${esc(r.heard || '…')}</span> · ${r.score}%` : 'Đã nói'}</span>` : ''}</span>
+          <button type="button" data-x="kh-play" data-j="${j}" class="size-9 shrink-0 grid place-items-center rounded-full text-ink-2 hover:text-brand" aria-label="Nghe mẫu">${icon('volume', 'size-4')}</button>
+          ${asr ? `<button type="button" data-x="kh-rec" data-j="${j}" class="size-11 shrink-0 grid place-items-center rounded-full ${s.rec === j ? 'bg-rose-600 animate-pulse' : 'bg-brand'} text-white" aria-label="Nói">${icon(s.rec === j ? 'square' : 'mic', 'size-5')}</button>`
+            : `<button type="button" data-x="kh-self" data-j="${j}" class="h-9 px-3 shrink-0 rounded-lg border border-line text-xs font-semibold">Đã nói</button>`}</li>`;
+      }).join('')}</ul>
+        ${s.err ? `<p class="mt-2 text-sm text-rose-600">${esc(s.err)}</p>` : ''}
+        ${asr ? '' : '<p class="mt-2 text-xs text-ink-3">Trình duyệt này chưa chấm được giọng nói. Mở bằng Chrome để được chấm điểm.</p>'}
+        <button type="button" data-x="kh-step" data-k="quiz" class="mt-3 w-full h-11 rounded-xl bg-brand text-white font-semibold">Làm bài kiểm tra</button>`;
+    } else if (s.step === 'quiz') {
+      const q = s.q;
+      if (q.i >= q.items.length) {
+        const pct = Math.round((q.right / q.items.length) * 100);
+        const best = exSet(`kh:${s.c.id}:${s.i}`, pct);
+        if (best && pct >= 80) { FUN.addXp(15); FUN.sync(); }
+        const next = s.c.units[s.i + 1];
+        body = `<div class="p-4 rounded-2xl ${pct >= 80 ? 'bg-amber-50' : 'bg-paper'} flex items-center gap-3"><img src="${FUN_POSE[pct >= 80 ? 'cup' : 'nghi'] || FUN_POSE.normal}" alt="" class="size-16 object-contain">
+          <div class="flex-1"><p class="font-bold text-lg">${q.right}/${q.items.length} câu đúng · ${pct}%</p><p class="text-sm text-ink-2">${pct >= 80 ? (best ? 'Hoàn thành bài! +15 điểm' : 'Hoàn thành bài!') : 'Cần đúng từ 80% để hoàn thành. Ôn lại rồi thử nhé!'}</p></div></div>
+          <div class="mt-3 flex gap-2"><button type="button" data-x="kh-step" data-k="quiz" class="flex-1 h-11 rounded-xl border border-line font-semibold">Làm lại</button>
+          ${next ? `<button type="button" data-x="${this.open(s.c, s.i + 1) ? 'kh-unit' : 'kh-lock'}" data-c="${s.c.id}" data-i="${s.i + 1}" class="flex-1 h-11 rounded-xl bg-brand text-white font-semibold">Bài tiếp</button>` : `<button type="button" data-x="kh-course" data-c="${s.c.id}" class="flex-1 h-11 rounded-xl bg-brand text-white font-semibold">Về khóa học</button>`}</div>`;
+      } else {
+        const it = q.items[q.i];
+        body = `<p class="text-xs font-bold text-brand">CÂU ${q.i + 1}/${q.items.length}</p>
+          <p class="mt-1 font-semibold">${esc(it.ask)}</p>
+          ${it.zh ? `<p class="mt-2 hz text-2xl" lang="zh-CN">${esc(it.zh)}</p>` : ''}
+          ${it.listen ? `<button type="button" data-x="kh-qplay" class="mt-2 h-10 px-4 rounded-xl bg-brand-soft text-brand font-semibold inline-flex items-center gap-2">${icon('volume', 'size-4')}Nghe</button>` : ''}
+          <div class="mt-3 flex flex-col gap-2">${it.opts.map((o, j) => {
+            const st = q.picked == null ? 'border-line bg-surface hover:border-brand' : j === it.ans ? 'border-emerald-400 bg-emerald-50' : j === q.picked ? 'border-rose-400 bg-rose-50' : 'border-line bg-surface opacity-60';
+            return `<button type="button" data-x="kh-pick" data-j="${j}" ${q.picked == null ? '' : 'disabled'} class="p-3 rounded-xl border text-left ${st} ${it.optZh ? 'hz text-xl' : ''}" ${it.optZh ? 'lang="zh-CN"' : ''}>${esc(o)}</button>`;
+          }).join('')}</div>
+          ${q.picked != null ? `<button type="button" data-x="kh-next" class="mt-3 w-full h-11 rounded-xl bg-brand text-white font-semibold">Tiếp</button>` : ''}`;
+      }
+    }
+    setCard(`<div class="flex items-center gap-3">${backBtn('kh-back')}<h2 id="modal-title" class="flex-1 font-semibold">${esc(s.c.e)} Bài ${s.i + 1}: ${esc(s.u.t)}</h2>${closeBtn()}</div>
+      <div class="mt-3 p-1 rounded-xl bg-paper flex gap-1">${tabs}</div><div class="mt-3">${body}</div>`);
+  },
+  makeQuiz() {
+    const p = this.s.u.p;
+    const items = shuffleArr(p).slice(0, 5).map((row, n) => {
+      const others = shuffleArr(p.filter((x) => x !== row)).slice(0, 2);
+      const kind = n % 3;   // 0: nghe chọn nghĩa · 1: đọc chữ chọn nghĩa · 2: đọc nghĩa chọn chữ
+      const set = shuffleArr([row].concat(others));
+      if (kind === 2) return { ask: `Câu nào nghĩa là: “${row[2]}”?`, opts: set.map((x) => x[0]), optZh: true, ans: set.indexOf(row) };
+      return { ask: kind === 0 ? 'Nghe và chọn nghĩa đúng' : 'Câu này nghĩa là gì?', listen: kind === 0 ? row[0] : '', zh: kind === 1 ? row[0] : '', opts: set.map((x) => x[2]), ans: set.indexOf(row) };
+    });
+    this.s.q = { items, i: 0, right: 0, picked: null };
+    const first = items[0];
+    if (first && first.listen) setTimeout(() => Sound.play({ text: first.listen, lang: 'zh-CN', rate: 0.9 }), 300);
+  },
+  click(b) {
+    const act = b.dataset.x;
+    if (act === 'kh-course') { this.course(b.dataset.c); return; }
+    if (act === 'kh-unit') { this.unit(b.dataset.c, Number(b.dataset.i)); return; }
+    if (act === 'kh-lock') { if (!store.session) return; Modal.activate(); return; }
+    if (act === 'kh-back') { try { Voice.cancel(); } catch (e) { /* bỏ qua */ } this.course(this.s && this.s.c ? this.s.c.id : KH_COURSES[0].id); return; }
+    const s = this.s;
+    if (!s || !s.u) return;
+    if (act === 'kh-step') { s.step = b.dataset.k; if (s.step === 'quiz') this.makeQuiz(); this.render(); }
+    else if (act === 'kh-play') Sound.play({ text: s.u.p[Number(b.dataset.j)][0], lang: 'zh-CN', rate: 0.85 });
+    else if (act === 'kh-self') { s.said[Number(b.dataset.j)] = { pass: true }; this.render(); }
+    else if (act === 'kh-rec') {
+      const j = Number(b.dataset.j);
+      if (s.rec === j) { Voice.stop(); return; }
+      if (s.rec >= 0) return;
+      s.rec = j; s.err = ''; this.render();
+      Voice.start({ key: 'kh', lang: 'zh-CN', onLive: () => {}, onDone: (r) => {
+        s.rec = -1;
+        if (this.s !== s) return;
+        if (r.error || !(r.transcripts || []).length) { s.err = r.error === 'mic' ? 'Chưa dùng được micro. Cho phép micro rồi thử lại.' : 'Chưa nghe rõ, bấm micro và nói to hơn nhé.'; this.render(); return; }
+        let best = { score: 0, text: r.transcripts[0] };
+        r.transcripts.forEach((t) => { const a = alignSpeech(s.u.p[j][0], t); if (a.score > best.score) best = { score: a.score, text: t }; });
+        const pass = best.score >= (Number(SETTINGS.speakingMinScore) || 50);
+        s.said[j] = { heard: best.text, score: best.score, pass };
+        SFX.play(pass ? 'right' : 'wrong');
+        if (pass && canSave()) FUN.addXp(2);
+        this.render();
+      } });
+    } else if (act === 'kh-qplay') { const it = s.q.items[s.q.i]; if (it && it.listen) Sound.play({ text: it.listen, lang: 'zh-CN', rate: 0.9 }); }
+    else if (act === 'kh-pick') {
+      const q = s.q; if (q.picked != null) return;
+      q.picked = Number(b.dataset.j);
+      const ok = q.picked === q.items[q.i].ans;
+      if (ok) q.right++;
+      SFX.play(ok ? 'right' : 'wrong');
+      this.render();
+    } else if (act === 'kh-next') {
+      const q = s.q; q.i++; q.picked = null;
+      const it = q.items[q.i];
+      if (it && it.listen) setTimeout(() => Sound.play({ text: it.listen, lang: 'zh-CN', rate: 0.9 }), 250);
+      this.render();
+    }
+  }
+};
+
+/* ---------- Thi thử HSK ---------- */
+const HSKT = {
+  s: null, timer: 0,
+  list() {
+    return HSK_TESTS.map((t) => {
+      const best = exGet(t.id);
+      return `<button type="button" data-x="hsk-intro" data-id="${t.id}" class="p-3 rounded-2xl border border-line bg-surface text-left flex items-center gap-3 hover:border-brand">
+        <span class="size-11 shrink-0 grid place-items-center rounded-xl bg-rose-50 text-rose-600 font-bold">${t.id.slice(-1)}</span>
+        <span class="min-w-0 flex-1"><span class="block font-semibold leading-tight">${esc(t.name)}</span><span class="block text-xs text-ink-2">${t.q.length} câu · ${t.min} phút${best ? ` · cao nhất ${best}/100` : ''}</span></span>${icon('chevron-right', 'size-4 text-ink-3')}</button>`;
+    }).join('');
+  },
+  intro(id) {
+    const t = HSK_TESTS.find((x) => x.id === id);
+    if (!t) return;
+    this.stop(); this.s = null;
+    const n = t.q.filter((x) => x.k === 'n').length, d = t.q.filter((x) => x.k === 'd').length, f = t.q.filter((x) => x.k === 'f').length;
+    setCard(`<div class="flex items-center gap-3">${backBtn('x-them')}<h2 id="modal-title" class="flex-1 font-semibold">${esc(t.name)}</h2>${closeBtn()}</div>
+      <ul class="mt-3 text-sm flex flex-col gap-1.5">
+        <li class="flex gap-2">${icon('headphones', 'size-4 text-brand mt-0.5')}<span>Phần nghe: ${n} câu, mỗi câu nghe tối đa 2 lần</span></li>
+        <li class="flex gap-2">${icon('book', 'size-4 text-brand mt-0.5')}<span>Phần đọc hiểu: ${d} câu</span></li>
+        <li class="flex gap-2">${icon('pen', 'size-4 text-brand mt-0.5')}<span>Điền từ: ${f} câu</span></li>
+        <li class="flex gap-2">${icon('clock', 'size-4 text-brand mt-0.5')}<span>Thời gian: ${t.min} phút · hết giờ tự nộp bài</span></li></ul>
+      <p class="mt-3 text-xs text-ink-3">Đề luyện tập do Riying Laoshi soạn theo dạng câu hỏi HSK, không phải đề thi chính thức.</p>
+      <button type="button" data-x="hsk-start" data-id="${t.id}" class="mt-4 w-full h-12 rounded-xl bg-brand text-white font-semibold">Bắt đầu làm bài</button>`);
+  },
+  start(id) {
+    const t = HSK_TESTS.find((x) => x.id === id);
+    const items = t.q.map((q) => { const set = shuffleArr(q.o.map((o, j) => ({ o, ok: j === 0 }))); return { q, opts: set.map((x) => x.o), ans: set.findIndex((x) => x.ok), pick: -1, plays: 0 }; });
+    this.s = { t, items, i: 0, end: Date.now() + t.min * 60000, done: false };
+    this.stop();
+    this.timer = setInterval(() => { if (!this.s || this.s.done) return this.stop(); const el = document.getElementById('hsk-clock'); if (!el) return this.stop(); const left = this.s.end - Date.now(); if (left <= 0) this.finish(); else el.textContent = this.clock(left); }, 1000);
+    this.render(true);
+  },
+  stop() { if (this.timer) clearInterval(this.timer); this.timer = 0; },
+  clock(ms) { const s = Math.max(0, Math.round(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; },
+  play() {
+    const it = this.s.items[this.s.i];
+    if (!it || it.q.k !== 'n' || it.plays >= 2) return;
+    it.plays++;
+    Sound.play({ text: it.q.s, lang: 'zh-CN', rate: 0.9 });
+    this.render();
+  },
+  render(auto) {
+    const s = this.s;
+    if (!s) return;
+    if (s.done) {
+      const right = s.items.filter((x) => x.pick === x.ans).length;
+      const score = Math.round((right / s.items.length) * 100);
+      const part = (k) => { const a = s.items.filter((x) => x.q.k === k); return `${a.filter((x) => x.pick === x.ans).length}/${a.length}`; };
+      const wrong = s.items.filter((x) => x.pick !== x.ans).map((x) => `<li class="py-2 border-t border-line first:border-t-0 text-sm"><span class="hz text-base" lang="zh-CN">${esc(x.q.s.replace('___', '（　　）'))}</span><br><span class="text-emerald-700">Đáp án: <span ${/[一-鿿]/.test(x.opts[x.ans]) ? 'class="hz" lang="zh-CN"' : ''}>${esc(x.opts[x.ans])}</span></span>${x.pick >= 0 ? ` · <span class="text-rose-600">Bạn chọn: <span ${/[\u4e00-\u9fff]/.test(x.opts[x.pick]) ? 'class="hz" lang="zh-CN"' : ''}>${esc(x.opts[x.pick])}</span></span>` : ' · <span class="text-ink-3">Bỏ trống</span>'}</li>`).join('');
+      setCard(`<div class="flex items-center gap-3">${backBtn('x-them')}<h2 id="modal-title" class="flex-1 font-semibold">Kết quả ${esc(s.t.name)}</h2>${closeBtn()}</div>
+        <div class="mt-3 p-4 rounded-2xl ${score >= 60 ? 'bg-amber-50' : 'bg-paper'} flex items-center gap-3"><img src="${FUN_POSE[score >= 60 ? 'cup' : 'nghi'] || FUN_POSE.normal}" alt="" class="size-16 object-contain">
+          <div class="flex-1"><p class="text-3xl font-bold tabular-nums">${score}<span class="text-base text-ink-2">/100</span></p><p class="text-sm text-ink-2">${score >= 60 ? 'Đạt mức qua bài luyện tập' : 'Chưa đạt 60 điểm, ôn thêm rồi thi lại nhé'}${s.best ? ' · kỷ lục mới!' : ''}</p></div></div>
+        <div class="mt-3 grid grid-cols-3 gap-2 text-center text-sm"><div class="p-2 rounded-xl bg-paper"><p class="text-ink-2 text-xs">Nghe</p><p class="font-bold">${part('n')}</p></div><div class="p-2 rounded-xl bg-paper"><p class="text-ink-2 text-xs">Đọc hiểu</p><p class="font-bold">${part('d')}</p></div><div class="p-2 rounded-xl bg-paper"><p class="text-ink-2 text-xs">Điền từ</p><p class="font-bold">${part('f')}</p></div></div>
+        ${wrong ? `<p class="mt-4 mb-1 text-sm font-semibold text-ink-2">Câu làm sai</p><ul class="max-h-[34vh] overflow-y-auto scroll-thin">${wrong}</ul>` : ''}
+        <button type="button" data-x="hsk-start" data-id="${s.t.id}" class="mt-4 w-full h-11 rounded-xl border border-line font-semibold">Thi lại</button>`);
+      return;
+    }
+    const it = s.items[s.i];
+    const q = it.q;
+    const zhOpt = q.k === 'f';
+    const head = q.k === 'n' ? (q.h || 'Nghe và chọn nghĩa đúng') : q.k === 'd' ? 'Câu này nghĩa là gì?' : 'Chọn từ điền vào chỗ trống';
+    const dots = s.items.map((x, j) => `<button type="button" data-x="hsk-go" data-j="${j}" class="size-7 rounded-md text-[11px] font-semibold ${j === s.i ? 'bg-brand text-white' : x.pick >= 0 ? 'bg-brand-soft text-brand' : 'bg-paper text-ink-3'}">${j + 1}</button>`).join('');
+    setCard(`<div class="flex items-center gap-3"><h2 id="modal-title" class="flex-1 font-semibold">${esc(s.t.name)}</h2>
+        <span class="h-8 px-3 rounded-lg bg-paper text-sm font-semibold tabular-nums inline-flex items-center gap-1.5">${icon('clock', 'size-4')}<span id="hsk-clock">${this.clock(s.end - Date.now())}</span></span>
+        <button type="button" data-x="hsk-submit" class="h-8 px-3 rounded-lg bg-brand text-white text-sm font-semibold">Nộp bài</button></div>
+      <div class="mt-3 flex flex-wrap gap-1">${dots}</div>
+      <p class="mt-4 text-xs font-bold text-brand">${q.k === 'n' ? 'NGHE' : q.k === 'd' ? 'ĐỌC HIỂU' : 'ĐIỀN TỪ'} · CÂU ${s.i + 1}/${s.items.length}</p>
+      <p class="mt-1 font-semibold">${esc(head)}</p>
+      ${q.k === 'n' ? `<button type="button" data-x="hsk-play" ${it.plays >= 2 ? 'disabled' : ''} class="mt-2 h-10 px-4 rounded-xl bg-brand-soft text-brand font-semibold inline-flex items-center gap-2 disabled:opacity-50">${icon('volume', 'size-4')}Nghe (${2 - it.plays} lần)</button>` : `<p class="mt-2 hz text-2xl" lang="zh-CN">${esc(q.s.replace('___', '（　　）'))}</p>`}
+      <div class="mt-3 flex flex-col gap-2">${it.opts.map((o, j) => `<button type="button" data-x="hsk-pick" data-j="${j}" class="p-3 rounded-xl border text-left ${it.pick === j ? 'border-brand bg-brand-soft' : 'border-line bg-surface hover:border-brand'} ${zhOpt ? 'hz text-xl' : ''}" ${zhOpt ? 'lang="zh-CN"' : ''}><span class="text-ink-3 mr-2 text-sm">${'ABC'[j]}</span>${esc(o)}</button>`).join('')}</div>
+      <div class="mt-3 flex gap-2"><button type="button" data-x="hsk-go" data-j="${s.i - 1}" ${s.i ? '' : 'disabled'} class="flex-1 h-11 rounded-xl border border-line font-semibold disabled:opacity-40">Câu trước</button>
+        <button type="button" data-x="hsk-go" data-j="${s.i + 1}" ${s.i < s.items.length - 1 ? '' : 'disabled'} class="flex-1 h-11 rounded-xl bg-brand text-white font-semibold disabled:opacity-40">Câu sau</button></div>`);
+    if (auto && q.k === 'n' && it.plays === 0) setTimeout(() => { if (this.s === s && s.items[s.i] === it && !it.plays) this.play(); }, 400);
+  },
+  finish() {
+    const s = this.s;
+    if (!s || s.done) return;
+    s.done = true;
+    this.stop();
+    const right = s.items.filter((x) => x.pick === x.ans).length;
+    const score = Math.round((right / s.items.length) * 100);
+    s.best = exSet(s.t.id, score);
+    if (s.best && canSave()) { FUN.addXp(Math.round(score / 5)); FUN.sync(); }
+    SFX.play(score >= 60 ? 'done' : 'wrong');
+    this.render();
+  },
+  click(b) {
+    const act = b.dataset.x;
+    if (act === 'hsk-intro') { this.intro(b.dataset.id); return; }
+    if (act === 'hsk-start') { this.start(b.dataset.id); return; }
+    const s = this.s;
+    if (!s || s.done) return;
+    if (act === 'hsk-play') this.play();
+    else if (act === 'hsk-pick') { s.items[s.i].pick = Number(b.dataset.j); this.render(); }
+    else if (act === 'hsk-go') { const j = Number(b.dataset.j); if (j >= 0 && j < s.items.length) { s.i = j; this.render(true); } }
+    else if (act === 'hsk-submit') {
+      const blank = s.items.filter((x) => x.pick < 0).length;
+      if (blank && !s.confirm) { s.confirm = true; toast(`Còn ${blank} câu chưa làm. Bấm “Nộp bài” lần nữa để nộp.`); return; }
+      this.finish();
+    }
+  }
+};
+
+/* ---------- Bảng pinyin ---------- */
+const PYB = {
+  s: null,
+  cell(row, kind) {
+    return `<button type="button" data-x="py-say" data-t="${esc(row[1])}" class="p-2 rounded-xl border border-line bg-surface hover:border-brand text-center">
+      <span class="block font-bold text-lg leading-tight ${kind === 'i' ? 'text-brand' : 'text-ink'}">${esc(row[0])}</span><span class="block text-[11px] text-ink-2"><span class="hz" lang="zh-CN">${esc(row[1])}</span> ${esc(row[2])}</span></button>`;
+  },
+  open(tab) {
+    if (!this.s) this.s = {};
+    this.s.tab = tab || this.s.tab || 'bang';
+    const tabs = [['bang', 'Bảng âm'], ['thanh', 'Thanh điệu'], ['luyen', 'Luyện nghe']].map(([k, l]) => `<button type="button" data-x="py-tab" data-k="${k}" class="flex-1 h-9 rounded-lg text-sm font-semibold ${this.s.tab === k ? 'bg-surface shadow-sm text-ink' : 'text-ink-2'}">${l}</button>`).join('');
+    let body = '';
+    if (this.s.tab === 'bang') {
+      body = `<p class="text-sm font-semibold text-ink-2">Thanh mẫu (phụ âm đầu) · bấm để nghe</p>
+        <div class="mt-2 grid grid-cols-4 sm:grid-cols-7 gap-1.5">${PY_INITIALS.map((r) => this.cell(r, 'i')).join('')}</div>
+        <p class="mt-4 text-sm font-semibold text-ink-2">Vận mẫu (vần)</p>
+        <div class="mt-2 grid grid-cols-4 sm:grid-cols-6 gap-1.5">${PY_FINALS.map((r) => this.cell(r, 'f')).join('')}</div>
+        <p class="mt-3 text-xs text-ink-3">Mỗi âm được đọc qua một chữ ví dụ. Âm thanh dùng giọng đọc của máy, nên khác nhau đôi chút giữa các điện thoại.</p>`;
+    } else if (this.s.tab === 'thanh') {
+      const colors = ['', 'text-sky-600', 'text-emerald-600', 'text-amber-600', 'text-rose-600'];
+      const tips = ['', 'Cao và đều, như kéo dài chữ “a” ở giọng cao', 'Đi lên, giống dấu sắc tiếng Việt', 'Xuống thấp rồi lên, giống dấu hỏi đọc chậm', 'Rơi mạnh từ cao xuống, giống dấu huyền nhưng dứt khoát'];
+      body = `<div class="grid grid-cols-2 sm:grid-cols-4 gap-2">${PY_TONES.map((t) => `<button type="button" data-x="py-say" data-t="${t[0]}" class="p-3 rounded-2xl border border-line bg-surface hover:border-brand text-center">
+          <span class="block text-xs font-semibold text-ink-2">Thanh ${t[2]}</span><span class="block hz text-4xl ${colors[t[2]]}" lang="zh-CN">${t[0]}</span><span class="block font-semibold ${colors[t[2]]}">${t[1]}</span></button>`).join('')}</div>
+        <ul class="mt-3 text-sm flex flex-col gap-1.5">${[1, 2, 3, 4].map((n) => `<li><span class="font-semibold ${colors[n]}">Thanh ${n}:</span> ${tips[n]}</li>`).join('')}</ul>
+        <p class="mt-3 text-sm text-ink-2">Mẹo: hai thanh 3 đứng liền nhau thì chữ đầu đọc thành thanh 2, ví dụ <span class="hz" lang="zh-CN">你好</span> đọc là <b>ní hǎo</b>.</p>
+        <button type="button" data-x="py-tab" data-k="luyen" class="mt-3 w-full h-11 rounded-xl bg-brand text-white font-semibold">Luyện nghe thanh điệu</button>`;
+    } else {
+      const d = this.s.drill;
+      if (!d) {
+        const best = exGet('tone');
+        body = `<p class="text-sm">Nghe 10 chữ, chọn đúng thanh điệu (1–4). Đúng càng nhiều càng được nhiều điểm.</p>${best ? `<p class="mt-1 text-sm text-ink-2">Kỷ lục: ${best}/10</p>` : ''}
+          <button type="button" data-x="py-drill" class="mt-3 w-full h-12 rounded-xl bg-brand text-white font-semibold">Bắt đầu</button>`;
+      } else if (d.i >= d.items.length) {
+        body = `<div class="p-4 rounded-2xl ${d.right >= 8 ? 'bg-amber-50' : 'bg-paper'} text-center"><p class="text-3xl font-bold">${d.right}/10</p><p class="text-sm text-ink-2">${d.best ? 'Kỷ lục mới!' : d.right >= 8 ? 'Tai nghe thanh điệu rất tốt!' : 'Nghe lại bảng thanh điệu rồi thử lần nữa nhé'}</p></div>
+          <button type="button" data-x="py-drill" class="mt-3 w-full h-11 rounded-xl bg-brand text-white font-semibold">Luyện lại</button>`;
+      } else {
+        const it = d.items[d.i];
+        body = `<p class="text-xs font-bold text-brand">CÂU ${d.i + 1}/10 · đúng ${d.right}</p>
+          <div class="mt-2 flex items-center gap-3"><button type="button" data-x="py-again" class="size-14 grid place-items-center rounded-full bg-brand text-white" aria-label="Nghe lại">${icon('volume', 'size-6')}</button>
+          ${d.picked != null ? `<span class="hz text-4xl" lang="zh-CN">${it[0]}</span><span class="text-sm ${d.picked === it[1] ? 'text-emerald-700' : 'text-rose-600'}">${d.picked === it[1] ? 'Đúng rồi!' : `Đây là thanh ${it[1]}`}</span>` : '<span class="text-sm text-ink-2">Bấm để nghe lại</span>'}</div>
+          <div class="mt-3 grid grid-cols-4 gap-2">${[1, 2, 3, 4].map((n) => `<button type="button" data-x="py-pick" data-n="${n}" ${d.picked != null ? 'disabled' : ''} class="h-14 rounded-xl border font-bold text-lg ${d.picked == null ? 'border-line bg-surface hover:border-brand' : n === it[1] ? 'border-emerald-400 bg-emerald-50' : n === d.picked ? 'border-rose-400 bg-rose-50' : 'border-line opacity-50'}">${['', 'ā', 'á', 'ǎ', 'à'][n]}<span class="block text-[11px] font-medium text-ink-2">Thanh ${n}</span></button>`).join('')}</div>
+          ${d.picked != null ? '<button type="button" data-x="py-next" class="mt-3 w-full h-11 rounded-xl bg-brand text-white font-semibold">Tiếp</button>' : ''}`;
+      }
+    }
+    setCard(`<div class="flex items-center gap-3">${backBtn('x-them')}<h2 id="modal-title" class="flex-1 font-semibold">Bảng phát âm pinyin</h2>${closeBtn()}</div>
+      <div class="mt-3 p-1 rounded-xl bg-paper flex gap-1">${tabs}</div><div class="mt-3">${body}</div>`);
+  },
+  click(b) {
+    const act = b.dataset.x;
+    if (act === 'py-open') { this.s = null; this.open('bang'); return; }
+    if (!this.s) this.s = { tab: 'bang' };
+    if (act === 'py-tab') { this.s.drill = null; this.open(b.dataset.k); }
+    else if (act === 'py-say') Sound.play({ text: b.dataset.t, lang: 'zh-CN', rate: 0.8 });
+    else if (act === 'py-drill') { this.s.drill = { items: shuffleArr(PY_DRILL).slice(0, 10), i: 0, right: 0, picked: null }; this.open('luyen'); this.say(); }
+    else if (act === 'py-again') this.say();
+    else if (act === 'py-pick') {
+      const d = this.s.drill; if (!d || d.picked != null) return;
+      d.picked = Number(b.dataset.n);
+      const ok = d.picked === d.items[d.i][1];
+      if (ok) d.right++;
+      SFX.play(ok ? 'right' : 'wrong');
+      this.open('luyen');
+    } else if (act === 'py-next') {
+      const d = this.s.drill; d.i++; d.picked = null;
+      if (d.i >= d.items.length) { d.best = exSet('tone', d.right); if (d.best && canSave()) { FUN.addXp(d.right); FUN.sync(); } }
+      this.open('luyen');
+      if (d.i < d.items.length) this.say();
+    }
+  },
+  say() { const d = this.s && this.s.drill; if (d && d.items[d.i]) Sound.play({ text: d.items[d.i][0], lang: 'zh-CN', rate: 0.75 }); }
+};
+
+/* ---------- Gắn vào Góc ôn tập: thêm tab "Luyện thêm" ---------- */
+(() => {
+  // Lưu điểm luyện thêm vào tiến trình (đồng bộ lên máy chủ cùng phần "fun")
+  const mergeOld = mergeFun;
+  mergeFun = function (local, r) {
+    mergeOld(local, r);
+    if (!r || typeof r !== 'object' || !local.fun) return;
+    const out = Object.assign({}, r.ex || {});
+    Object.keys(local.fun.ex || {}).forEach((k) => { out[k] = Math.max(Number(out[k]) || 0, Number(local.fun.ex[k]) || 0); });
+    if (Object.keys(out).length) local.fun.ex = out;
+  };
+  const themBody = () => `<p class="mb-2 text-sm font-semibold text-ink-2">Khóa ngắn theo chủ đề · nghe, nói, kiểm tra</p>
+    <div class="grid gap-2">${KH.list()}</div>
+    <p class="mt-5 mb-2 text-sm font-semibold text-ink-2">Thi thử HSK · có tính giờ</p>
+    <div class="grid sm:grid-cols-2 gap-2">${HSKT.list()}</div>
+    <p class="mt-5 mb-2 text-sm font-semibold text-ink-2">Phát âm</p>
+    <button type="button" data-x="py-open" class="w-full p-3 rounded-2xl border border-line bg-surface text-left flex items-center gap-3 hover:border-brand">
+      <span class="size-11 shrink-0 grid place-items-center rounded-xl bg-sky-50 text-sky-600">${icon('ear', 'size-5')}</span>
+      <span class="min-w-0 flex-1"><span class="block font-semibold leading-tight">Bảng phát âm pinyin</span><span class="block text-xs text-ink-2">Bấm từng âm để nghe · luyện tai nghe thanh điệu${exGet('tone') ? ` · kỷ lục ${exGet('tone')}/10` : ''}</span></span>${icon('chevron-right', 'size-4 text-ink-3')}</button>`;
+  const open = HUB.open;
+  HUB.open = function (tab) {
+    KH.s = null; HSKT.stop(); HSKT.s = null; PYB.s = null;
+    const want = tab || this.tab;
+    open.call(this, want === 'them' ? 'on' : tab);
+    const bar = document.querySelector('#hub + div');
+    if (!bar) return;
+    if (want === 'them') {
+      this.tab = 'them';
+      bar.querySelectorAll('[data-h="hub-tab"]').forEach((b) => { b.className = 'flex-1 h-9 rounded-lg text-sm font-semibold text-ink-2'; });
+      const body = bar.nextElementSibling;
+      if (body) body.innerHTML = themBody();
+    }
+    bar.insertAdjacentHTML('beforeend', `<button type="button" data-h="hub-tab" data-t="them" class="flex-1 h-9 rounded-lg text-sm font-semibold ${this.tab === 'them' ? 'bg-surface shadow-sm text-ink' : 'text-ink-2'}">Luyện thêm</button>`);
+  };
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-x]');
+    if (!b) return;
+    const act = b.dataset.x;
+    if ($('#modal').hidden) Modal.open('', true);
+    if (act === 'x-them') HUB.open('them');
+    else if (act.indexOf('kh-') === 0) KH.click(b);
+    else if (act.indexOf('hsk-') === 0) HSKT.click(b);
+    else if (act.indexOf('py-') === 0) PYB.click(b);
+  });
+  // "kh-back" dùng nút quay lại chung (data-h) → chuyển sang data-x
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-h="kh-back"],[data-h="x-them"]');
+    if (!b) return;
+    e.stopImmediatePropagation();
+    if (b.dataset.h === 'x-them') HUB.open('them'); else KH.click({ dataset: { x: 'kh-back' } });
+  }, true);
+  const close = Modal.close.bind(Modal);
+  Modal.close = function () { HSKT.stop(); HSKT.s = null; if (KH.s && KH.s.rec >= 0) { try { Voice.cancel(); } catch (e) { /* bỏ qua */ } } KH.s = null; PYB.s = null; return close(); };
 })();
 </script>
 
