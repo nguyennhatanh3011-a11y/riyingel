@@ -1,0 +1,4 @@
+# GitHub Pages mặc định bỏ qua thư mục bắt đầu bằng dấu chấm.
+# Cần phục vụ .well-known/assetlinks.json để ứng dụng Android (Google Play) mở toàn màn hình, không hiện thanh địa chỉ.
+include:
+  - .well-known
