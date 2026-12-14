@@ -3,6 +3,6 @@
   "target": {
     "namespace": "android_app",
     "package_name": "click.riyinglaoshi.app",
-    "sha256_cert_fingerprints": ["AC:F2:C7:DC:A8:7D:CE:E1:E6:D0:8A:20:87:88:7B:9E:63:9D:7A:49:89:55:F5:17:3C:60:E1:70:C0:97:E2:8D"]
+    "sha256_cert_fingerprints": ["AC:F2:C7:DC:A8:7D:CE:E1:E6:D0:8A:20:87:88:7B:9E:63:9D:7A:49:89:55:F5:17:3C:60:E1:70:C0:97:E2:8D", "4F:07:0A:D6:1D:11:F6:03:47:B2:A7:FC:73:47:3C:FA:F9:45:C7:F7:00:D6:CD:39:DF:69:5D:90:1F:83:34:41"]
   }
 }]
