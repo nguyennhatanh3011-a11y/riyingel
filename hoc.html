@@ -5846,6 +5846,25 @@ const AudioMap = {
       .catch(() => {});
   }
 };
+// Giọng AI đọc sẵn cho từ, câu mẫu, karaoke, trò chơi…: tts-upload/audio/tts/map.json = { files: [...], m: { "câu": [file, start, end] } }.
+const TtsMap = {
+  data: null,
+  load() {
+    if (!SETTINGS.audioFolder || location.protocol === 'file:') return;
+    fetch(`tts-upload/audio/tts/map.json`, { cache: 'no-cache' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((json) => { if (json && json.m && Array.isArray(json.files)) this.data = json; })
+      .catch(() => {});
+  },
+  find(text) {
+    const d = this.data;
+    const t = String(text || '').trim();
+    if (!d || !t) return null;
+    const hit = d.m[t] || d.m[t.replace(/[。！？!?.]+$/, '')] || d.m[t + '。'];
+    if (!hit) return null;
+    return { url: `tts-upload/audio/tts/${d.files[hit[0]]}`, start: hit[1], end: hit[2] };
+  }
+};
 function autoAudio(lesson, kind, index) {
   if (!SETTINGS.audioFolder) return '';
   const group = AudioMap.data && AudioMap.data[`${lesson.id}-${kind}`];
@@ -6495,6 +6514,8 @@ const Sound = {
       this.timer = setTimeout(finish, Math.max(3500, (Array.from(text).length * 650) / rate + 1500));
       return true;
     };
+    // Chưa có file riêng: dùng giọng AI đọc sẵn nếu có, không thì mới dùng giọng máy.
+    if (!audioUrl && text) audioUrl = TtsMap.find(text) || '';
     // audioUrl có thể là { url, start, end }: một đoạn trong file gộp cả bài.
     const clip = audioUrl && typeof audioUrl === 'object' ? audioUrl : null;
     if (clip) audioUrl = `${clip.url}#t=${clip.start},${clip.end}`;   // media fragment: phát từ start, dừng ở end
@@ -11140,6 +11161,7 @@ async function boot() {
   loadStore();
   Sound.init();
   AudioMap.load();
+  TtsMap.load();
   Player.init();
   Builder.bind();
   bindGlobalEvents();
