@@ -6562,7 +6562,8 @@ const Voice = {
   asrBroken: false,     // nhận diện giọng nói không dùng được trên thiết bị này → chuyển sang chế độ thu âm đối chiếu
   // iPhone/iPad không cho vừa thu âm vừa nhận diện giọng nói (báo lỗi service-not-allowed) → chỉ nhận diện.
   // Safari trên Mac cũng dùng dịch vụ nhận diện của Apple → chỉ nhận diện ngay từ đầu.
-  asrOnly: /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+  // Android: vừa tự thu âm vừa nhận diện thì máy nhận diện hay không nghe thấy gì → chỉ nhận diện.
+  asrOnly: /iPad|iPhone|iPod|Android/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
     || /^((?!chrome|chromium|crios|fxios|edg|opr|android).)*safari/i.test(navigator.userAgent),
   silentStreak: 0,
   stream: null,
@@ -6598,7 +6599,7 @@ const Voice = {
   },
 
   // Bắt đầu một lượt đọc. Kết quả trả về qua onDone({ mode, transcripts, seconds, clipUrl, error }).
-  async start({ key, lang, onLive, onDone }) {
+  async start({ key, lang, target, maxSeconds, onLive, onDone }) {
     this.cancel();
     Sound.stop();
     Player.pause();
@@ -6637,44 +6638,75 @@ const Voice = {
       }
     }
 
-    // 2) SpeechRecognition: chuyển giọng nói thành văn bản để chấm điểm
+    // 2) SpeechRecognition: chuyển giọng nói thành văn bản để chấm điểm.
+    // Máy nhận diện tự dừng khi người đọc ngừng một chút: nghe tiếp từng đoạn rồi ghép lại, cho đến khi
+    // học viên bấm dừng, hết giờ, đã đọc đủ câu mẫu, hoặc đã nghe được rồi mà đoạn sau im lặng.
     if (mode === 'asr') {
       if (this.asrOnly) this.releaseStreamOnly();   // micro phải được nhả ra thì máy mới cho nhận diện
-      try {
-        const rec = s.recognition = new this.Recognition();
-        rec.lang = lang;
-        rec.continuous = false;
-        rec.interimResults = true;
-        rec.maxAlternatives = 5;   // lấy nhiều cách nghe nhất có thể rồi chọn cách khớp câu mẫu nhất
-        rec.onresult = (event) => {
-          let interim = '';
-          for (let i = event.resultIndex; i < event.results.length; i++) {
-            const result = event.results[i];
-            if (result.isFinal) {
-              for (let k = 0; k < result.length; k++) s.transcripts.push(result[k].transcript);
-            } else {
-              interim += result[0].transcript;
+      s.segments = [];
+      s.target = target || '';
+      s.recognitionEnded = false;
+      const listen = () => {
+        const segFinals = [];
+        let heard = false;
+        let failed = false;
+        let rec;
+        try {
+          rec = s.recognition = new this.Recognition();
+          rec.lang = lang;
+          rec.continuous = false;
+          rec.interimResults = true;
+          rec.maxAlternatives = 5;   // lấy nhiều cách nghe nhất có thể rồi chọn cách khớp câu mẫu nhất
+          rec.onresult = (event) => {
+            let interim = '';
+            for (let i = event.resultIndex; i < event.results.length; i++) {
+              const result = event.results[i];
+              if (result.isFinal) {
+                const alts = [];
+                for (let k = 0; k < result.length; k++) alts.push(result[k].transcript);
+                segFinals.push(alts);
+              } else {
+                interim += result[0].transcript;
+              }
             }
-          }
-          s.interim = interim;
-          if (s.onLive) s.onLive(s.transcripts[0] || interim);
-        };
-        rec.onerror = (event) => { s.error = event.error || 'error'; };
-        rec.onend = () => {
+            s.interim = interim;
+            if (interim || segFinals.length) heard = true;
+            if (s.onLive) s.onLive((this.joinSegments(s.segments.concat(segFinals))[0] || '') + interim);
+          };
+          rec.onerror = (event) => {
+            const e = event.error || 'error';
+            if (e === 'no-speech' || e === 'aborted') return;
+            if (s.segments.length || segFinals.length) failed = true;   // đã nghe được rồi: dừng nghe, vẫn chấm phần đã nghe
+            else s.error = e;
+          };
+          rec.onend = () => {
+            if (s.cancelled || s.finished || s.recognition !== rec) return;
+            if (!segFinals.length && s.interim) segFinals.push([s.interim]);
+            s.interim = '';
+            segFinals.forEach((alts) => s.segments.push(alts));
+            const elapsed = s.startedAt ? (performance.now() - s.startedAt) / 1000 : 0;
+            const best = this.joinSegments(s.segments)[0] || '';
+            const enough = s.target && best && alignSpeech(s.target, best).score >= 90;
+            const again = !s.stopping && !s.error && !failed && !enough && elapsed < s.maxSeconds - 1
+              && (!s.segments.length || (heard && !!s.target));
+            if (again) { listen(); return; }
+            s.recognitionEnded = true;
+            this.stopRecorder(s);
+            this.settle(s);
+          };
+          rec.start();
+        } catch (err) {
+          if (!s.segments.length) s.error = 'start-failed';
           s.recognitionEnded = true;
-          this.stopRecorder(s);
-          this.settle(s);
-        };
-        s.recognitionEnded = false;
-        rec.start();
-      } catch (err) {
-        s.error = 'start-failed';
-        s.recognitionEnded = true;
-      }
+          if (s.startedAt) { this.stopRecorder(s); this.settle(s); }
+        }
+      };
+      listen();
     }
 
     s.startedAt = performance.now();
-    s.limit = setTimeout(() => this.stop(), 15000);
+    s.maxSeconds = Number(maxSeconds) || 15;
+    s.limit = setTimeout(() => this.stop(), s.maxSeconds * 1000);
     if (s.error === 'start-failed' || (s.recorderDone && s.recognitionEnded)) this.stop();
   },
 
@@ -6682,6 +6714,7 @@ const Voice = {
   stop() {
     const s = this.session;
     if (!s) return;
+    s.stopping = true;
     clearTimeout(s.limit);
     s.seconds = (performance.now() - s.startedAt) / 1000;
     try { if (s.recognition && !s.recognitionEnded) s.recognition.stop(); } catch (err) { s.recognitionEnded = true; }
@@ -6714,6 +6747,11 @@ const Voice = {
     let mode = s.mode;
     let error = null;
     if (mode === 'asr') {
+      if (s.segments) {
+        const tail = s.interim || '';
+        s.transcripts = this.joinSegments(s.segments).map((t) => t + tail);
+        if (!s.transcripts.length && tail) s.transcripts = [tail];
+      }
       if (!s.transcripts.length && s.interim) s.transcripts.push(s.interim);
       const hard = ['service-not-allowed', 'language-not-supported', 'network', 'start-failed'];
       if (s.error === 'service-not-allowed' && s.recorder && !this.asrOnly) {
@@ -6748,6 +6786,17 @@ const Voice = {
       }
     }
     s.onDone({ mode, error, transcripts: s.transcripts, seconds: s.seconds, clipUrl: s.clipUrl || null });
+  },
+  // Ghép các đoạn đã nghe thành vài cách đọc cả câu (cách nghe thứ 1, 2, … của từng đoạn).
+  joinSegments(segments) {
+    if (!segments || !segments.length) return [];
+    const width = Math.max(...segments.map((alts) => alts.length));
+    const out = [];
+    for (let k = 0; k < width; k++) {
+      const text = segments.map((alts) => alts[Math.min(k, alts.length - 1)]).join('');
+      if (!out.includes(text)) out.push(text);
+    }
+    return out;
   },
   releaseStreamOnly() {
     if (this.stream) {
@@ -9520,6 +9569,8 @@ const Actions = {
     await Voice.start({
       key: `${lesson.id}:${index}`,
       lang: lesson.lang,
+      target: lesson.skills.speaking[index].text,
+      maxSeconds: Math.min(30, Math.max(15, String(lesson.skills.speaking[index].text || '').length * 0.8)),
       onLive: (text) => {
         st.live = text;
         const live = $('#sp-live');
