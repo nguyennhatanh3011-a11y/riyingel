@@ -158,6 +158,7 @@
 <symbol id="i-crown" viewBox="0 0 24 24"><path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"/><path d="M5 21h14"/></symbol>
 <symbol id="i-ear" viewBox="0 0 24 24"><path d="M6 8.5a6.5 6.5 0 1 1 13 0c0 6-6 6-6 10a3.5 3.5 0 1 1-7 0"/><path d="M15 8.5a2.5 2.5 0 0 0-5 0v1a2 2 0 1 1 0 4"/></symbol>
 <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol>
+<symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></symbol>
 <symbol id="i-image" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></symbol>
 <symbol id="i-key" viewBox="0 0 24 24"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/></symbol>
 <symbol id="i-languages" viewBox="0 0 24 24"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></symbol>
@@ -219,6 +220,7 @@
 <button id="toast" type="button" hidden class="fixed z-50 inset-x-4 bottom-28 md:bottom-8 mx-auto max-w-lg px-5 py-4 rounded-2xl bg-stage text-white text-lg font-semibold text-left shadow-2xl"></button>
 
 <input id="photo-input" type="file" accept="image/*" hidden>
+<input id="camera-input" type="file" accept="image/*" capture="environment" hidden>
 <input id="audio-input" type="file" accept="audio/*" hidden>
 
 <script>
@@ -863,9 +865,10 @@ function viewRead() {
         </button>`;
       }).join('')}
     </div>
-    <div class="grid gap-3 sm:grid-cols-2">
+    <div class="grid gap-3 sm:grid-cols-3">
       <button type="button" data-action="own-toggle" class="btn h-16">${icon('pen', 'size-6')}Tự gõ bài</button>
-      <button type="button" data-action="photo" class="btn h-16">${icon('image', 'size-6')}Chụp ảnh trang sách</button>
+      <button type="button" data-action="camera" class="btn h-16">${icon('camera', 'size-6')}Chụp ảnh trang sách</button>
+      <button type="button" data-action="photo" class="btn h-16">${icon('image', 'size-6')}Chọn ảnh có sẵn</button>
     </div>
     ${own}
   </div>`;
@@ -1098,6 +1101,7 @@ const ACTIONS = {
     startTask({ mode: 'read_aloud', lang: S.lang, level: 'beginner', title: 'Bài của tôi', text, pinyin: '', meaning: '' }, 'read');
   },
   photo: () => { const input = $('#photo-input'); input.value = ''; input.click(); },
+  camera: () => { const input = $('#camera-input'); input.value = ''; input.click(); },
   speak: (el) => { if (S.task) speak(S.task.text, S.task.lang, !!el.dataset.slow); },
   'speak-model': () => { if (S.result && S.result.feedback) speak(S.result.feedback.improved_version, (S.resultTask || {}).lang, false); },
   translate: () => translateTask(),
@@ -1129,6 +1133,7 @@ document.addEventListener('click', (event) => {
   ACTIONS[el.dataset.action](el);
 });
 $('#photo-input').addEventListener('change', (event) => photoPicked(event.target.files && event.target.files[0]));
+$('#camera-input').addEventListener('change', (event) => photoPicked(event.target.files && event.target.files[0]));
 $('#audio-input').addEventListener('change', (event) => {
   const file = event.target.files && event.target.files[0];
   if (!file) return;
