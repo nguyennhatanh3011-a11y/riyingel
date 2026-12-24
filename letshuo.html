@@ -230,7 +230,7 @@ const APP_CONFIG = {
   storageKey: "riying-elearning:v1",      // cùng khóa với hoc.html: đăng nhập một lần dùng cho cả hai trang
   historyKey: "riying-letshuo:history",
   historyMax: 5,
-  maxRecordSeconds: 90,
+  maxRecordSeconds: 180,
   shortSeconds: 10,                        // dưới mức này điểm tối đa 39
   maxChars: 600,
   maxPhotoEdge: 1280,
@@ -644,18 +644,18 @@ async function recSend() {
   let seconds = Math.round(S.rec.seconds);
   try {
     const wav = await toWav16k(S.rec.blob);
-    if (wav.seconds > APP_CONFIG.maxRecordSeconds + 2) return recBack('Bản ghi dài hơn 90 giây. Hãy chọn bản ngắn hơn.');
+    if (wav.seconds > APP_CONFIG.maxRecordSeconds + 2) return recBack(`Bản ghi dài hơn ${Math.round(APP_CONFIG.maxRecordSeconds / 60)} phút. Hãy chọn bản ngắn hơn.`);
     if (wav.peak < 0.015) return recBack('Không nghe thấy tiếng nói trong bản ghi. Kiểm tra micro rồi ghi lại.');
     seconds = Math.round(wav.seconds);
     audio = await toBase64(wav.blob);
   } catch (err) {
-    if (S.rec.blob.size > 3000000) return recBack('Máy không xử lý được bản ghi này. Hãy ghi lại.');
+    if (S.rec.blob.size > 6000000) return recBack('Máy không xử lý được bản ghi này. Hãy ghi lại.');
     audio = await toBase64(S.rec.blob);
     mime = String(S.rec.blob.type || 'audio/webm').split(';')[0];
   }
   const payload = authed({ action: 'letshuo-grade', mode: task.mode, language: task.lang, level: task.level, seconds, mimeType: mime, audio });
   if (task.mode === 'read_aloud') payload.referenceText = task.text;
-  else { payload.topic = task.topic; payload.hints = (task.hints || []).join('; '); }
+  else if (task.mode === 'free_speaking') { payload.topic = task.topic; payload.hints = (task.hints || []).join('; '); }
   const reply = await call(payload, APP_CONFIG.gradeTimeoutMs);
   if (reply.ok && reply.result) {
     S.quota.teacher = !!reply.teacher;
@@ -737,8 +737,12 @@ async function translateTask() {
 const LEVEL_LABEL = { beginner: 'Mới học', intermediate: 'Trung cấp', advanced: 'Nâng cao' };
 const BREAKDOWN = {
   read_aloud: [['pronunciation', 'Phát âm', 50, 'ear'], ['completeness', 'Đọc đủ ý', 30, 'list'], ['fluency', 'Trôi chảy', 20, 'waves']],
-  free_speaking: [['pronunciation', 'Phát âm', 30, 'ear'], ['grammar', 'Ngữ pháp', 25, 'pen'], ['vocabulary', 'Từ vựng', 25, 'book'], ['fluency', 'Trôi chảy', 20, 'waves']]
+  free_speaking: [['pronunciation', 'Phát âm', 30, 'ear'], ['grammar', 'Ngữ pháp', 25, 'pen'], ['vocabulary', 'Từ vựng', 25, 'book'], ['fluency', 'Trôi chảy', 20, 'waves']],
+  open_speaking: [['pronunciation', 'Phát âm', 30, 'ear'], ['grammar', 'Ngữ pháp', 25, 'pen'], ['vocabulary', 'Từ vựng', 25, 'book'], ['fluency', 'Trôi chảy', 20, 'waves']]
 };
+const MODE_NAME = { read_aloud: 'Đọc theo bài mẫu', free_speaking: 'Nói theo đề bài', open_speaking: 'Nói tự do' };
+const OPEN_IDEAS = ['Giới thiệu bản thân', 'Kể về một ngày của em', 'Gia đình em', 'Sở thích, món ăn em thích', 'Công việc hoặc việc học của em'];
+function openTask() { return { mode: 'open_speaking', lang: 'zh', level: S.level, title: 'Nói tự do', topic: '', hints: [] }; }
 function grade(score) {
   if (score >= 85) return { label: 'Xuất sắc', color: '#059669', soft: '#d1fae5' };
   if (score >= 70) return { label: 'Khá', color: '#0284c7', soft: '#e0f2fe' };
@@ -816,7 +820,7 @@ function viewHome() {
 
     ${steps(0)}
 
-    <section class="grid gap-4 md:grid-cols-2">
+    <section class="grid gap-4">
       <button type="button" data-action="mode" data-mode="read_aloud" class="mode-card">
         <span class="tian w-16 sm:w-24 shrink-0 text-4xl sm:text-6xl text-brand">读</span>
         <span class="flex-1 min-w-0 flex flex-col gap-1">
@@ -832,6 +836,15 @@ function viewHome() {
           <span class="text-sm font-bold tracking-wider text-brand">CÁCH 2</span>
           <span class="text-xl sm:text-2xl font-bold leading-tight">Nói theo đề bài</span>
           <span class="text-base text-ink-2">Chọn đề · tự nói · chấm cả ngữ pháp</span>
+        </span>
+        <span class="go max-sm:hidden">${icon('chevron-right', 'size-6')}</span>
+      </button>
+      <button type="button" data-action="mode" data-mode="open_speaking" class="mode-card">
+        <span class="tian w-16 sm:w-24 shrink-0 text-4xl sm:text-6xl text-brand">聊</span>
+        <span class="flex-1 min-w-0 flex flex-col gap-1">
+          <span class="text-sm font-bold tracking-wider text-brand">CÁCH 3</span>
+          <span class="text-xl sm:text-2xl font-bold leading-tight">Nói tự do</span>
+          <span class="text-base text-ink-2">Nói gì cũng được · tối đa 3 phút</span>
         </span>
         <span class="go max-sm:hidden">${icon('chevron-right', 'size-6')}</span>
       </button>
@@ -877,7 +890,7 @@ function viewRead() {
 function viewFree() {
   const list = APP_CONFIG.topics[S.level];
   return `<div class="flex flex-col gap-5 animate-rise">
-    ${pageHead('Nói theo đề bài', 'Chọn trình độ và một đề, rồi nói khoảng 1 phút', 'home')}
+    ${pageHead('Nói theo đề bài', 'Chọn trình độ và một đề, rồi nói từ 1 đến 3 phút', 'home')}
     ${steps(0)}
     ${langToggle()}
     <div class="seg grid-cols-3" role="group" aria-label="Trình độ">
@@ -932,7 +945,7 @@ function recorderHtml() {
   }
   return `<section class="stage p-7 sm:p-9 flex flex-col items-center gap-5 text-center">
     <button type="button" data-action="rec-start" class="mic" aria-label="Bắt đầu ghi âm">${icon('mic', 'size-12')}</button>
-    <div><p class="text-xl font-bold">Bấm micro để bắt đầu ghi âm</p><p class="text-base text-white/65">Tối đa ${Math.round(APP_CONFIG.maxRecordSeconds)} giây</p></div>
+    <div><p class="text-xl font-bold">Bấm micro để bắt đầu ghi âm</p><p class="text-base text-white/65">Tối đa ${Math.round(APP_CONFIG.maxRecordSeconds / 60)} phút</p></div>
     <button type="button" data-action="pick-audio" class="inline-flex items-center gap-2 h-12 px-4 rounded-xl text-base font-semibold text-white/75 hover:text-white hover:bg-white/10">${icon('upload', 'size-5')}Hoặc chọn file ghi âm có sẵn</button>
   </section>`;
 }
@@ -957,6 +970,19 @@ function viewPractice() {
         ${!task.pinyin && !task.meaning ? `<button type="button" data-action="translate" class="btn">${icon('languages', 'size-6')}Phiên âm, nghĩa</button>` : ''}
       </div>
     </section>`;
+  } else if (task.mode === 'open_speaking') {
+    prompt = `<section class="card flex flex-col gap-4">
+      <div class="flex items-center gap-2 flex-wrap"><span class="chip">Nói tự do</span></div>
+      <div class="seg grid-cols-3" role="group" aria-label="Trình độ">
+        ${APP_CONFIG.levels.map((lv) => `<button type="button" data-action="level" data-level="${lv.id}" aria-pressed="${task.level === lv.id}" class="whitespace-nowrap max-sm:!px-1 max-sm:!text-base">${esc(lv.label)}</button>`).join('')}
+      </div>
+      <p class="text-2xl sm:text-3xl font-bold leading-snug">Em muốn nói gì cũng được</p>
+      <div class="rounded-2xl bg-paper border border-line p-5 flex flex-col gap-3">
+        <p class="inline-flex items-center gap-2 text-base font-bold text-gold">${icon('bulb', 'size-5')}Gợi ý chủ đề</p>
+        <ol class="flex flex-col gap-3 text-lg leading-relaxed">${OPEN_IDEAS.map((h, i) => `<li class="flex gap-3"><span class="size-7 shrink-0 grid place-items-center rounded-full bg-surface border border-line text-sm font-bold">${i + 1}</span><span>${esc(h)}</span></li>`).join('')}</ol>
+      </div>
+      <p class="inline-flex items-center gap-2 text-lg font-semibold text-ink-2">${icon('clock', 'size-5')}Nói bằng tiếng Trung, tối đa ${Math.round(APP_CONFIG.maxRecordSeconds / 60)} phút</p>
+    </section>`;
   } else {
     prompt = `<section class="card flex flex-col gap-4">
       <div class="flex items-center gap-2 flex-wrap"><span class="chip">${esc(task.category || 'Đề bài')}</span><span class="chip !bg-paper !text-ink-2">${esc(LEVEL_LABEL[task.level] || '')}</span></div>
@@ -965,11 +991,11 @@ function viewPractice() {
         <p class="inline-flex items-center gap-2 text-base font-bold text-gold">${icon('bulb', 'size-5')}Gợi ý ý nói</p>
         <ol class="flex flex-col gap-3 text-lg leading-relaxed">${task.hints.map((h, i) => `<li class="flex gap-3"><span class="size-7 shrink-0 grid place-items-center rounded-full bg-surface border border-line text-sm font-bold">${i + 1}</span><span>${esc(h)}</span></li>`).join('')}</ol>
       </div>` : ''}
-      <p class="inline-flex items-center gap-2 text-lg font-semibold text-ink-2">${icon('clock', 'size-5')}Nói bằng ${task.lang === 'en' ? 'tiếng Anh' : 'tiếng Trung'}, khoảng 1 phút</p>
+      <p class="inline-flex items-center gap-2 text-lg font-semibold text-ink-2">${icon('clock', 'size-5')}Nói bằng ${task.lang === 'en' ? 'tiếng Anh' : 'tiếng Trung'}, từ 1 đến ${Math.round(APP_CONFIG.maxRecordSeconds / 60)} phút</p>
     </section>`;
   }
   return `<div class="flex flex-col gap-5 animate-rise">
-    ${pageHead(task.mode === 'read_aloud' ? 'Đọc theo bài mẫu' : 'Nói theo đề bài', '', 'back')}
+    ${pageHead(MODE_NAME[task.mode] || 'Nói theo đề bài', '', 'back')}
     ${steps(step)}
     ${prompt}
     ${recorderHtml()}
@@ -1024,7 +1050,7 @@ function viewResult() {
         <div class="flex flex-col gap-2 min-w-0">
           <span class="self-center sm:self-start inline-flex items-center h-10 px-4 rounded-full text-lg font-bold" style="background:${g.color}">${g.label}</span>
           <p class="text-2xl font-bold leading-snug">${esc(t.name || task.title || '')}</p>
-          <p class="text-base text-white/65">${task.mode === 'free_speaking' ? 'Nói theo đề bài' : 'Đọc theo bài mẫu'}${t.tag ? ` · ${esc(t.tag)}` : ''}</p>
+          <p class="text-base text-white/65">${MODE_NAME[task.mode] || 'Đọc theo bài mẫu'}${t.tag ? ` · ${esc(t.tag)}` : ''}</p>
         </div>
       </div>
     </section>
@@ -1085,9 +1111,9 @@ const ACTIONS = {
   retry: () => init(),
   home: () => go('home'),
   back: () => go(S.back || 'home'),
-  mode: (el) => { S.lang = 'zh'; S.ownOpen = false; go(el.dataset.mode === 'read_aloud' ? 'read' : 'free', 'home'); },
+  mode: (el) => { S.lang = 'zh'; S.ownOpen = false; if (el.dataset.mode === 'open_speaking') { startTask(openTask(), 'home'); return; } go(el.dataset.mode === 'read_aloud' ? 'read' : 'free', 'home'); },
   lang: (el) => { S.lang = el.dataset.lang === 'en' ? 'en' : 'zh'; render(); },
-  level: (el) => { S.level = el.dataset.level; render(); },
+  level: (el) => { S.level = el.dataset.level; if (S.task && S.task.mode === 'open_speaking' && S.view === 'practice') S.task.level = S.level; render(); },
   'pick-preset': (el) => {
     const p = APP_CONFIG.presets[S.lang][Number(el.dataset.i)];
     if (p) startTask({ mode: 'read_aloud', lang: S.lang, level: 'beginner', title: p.title, text: p.text, pinyin: p.pinyin || '', meaning: p.meaning || '' }, 'read');
@@ -1121,6 +1147,7 @@ const ACTIONS = {
   again: () => {
     const t = S.resultTask || {};
     if (t.mode === 'read_aloud' && t.text) { S.task = { mode: 'read_aloud', lang: t.lang, level: t.level || 'beginner', title: t.title, text: t.text, pinyin: '', meaning: '' }; go('practice'); }
+    else if (t.mode === 'open_speaking') { S.task = Object.assign(openTask(), { level: t.level || S.level }); go('practice'); }
     else if (t.topic) { S.task = { mode: 'free_speaking', lang: t.lang, level: t.level || 'beginner', title: t.title, topic: t.topic, hints: [] }; go('practice'); }
     else go('home');
   }
