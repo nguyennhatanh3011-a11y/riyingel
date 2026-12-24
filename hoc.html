@@ -567,11 +567,15 @@ const APP_CONFIG = {
       subtitle: "Anh có khỏe không?",
       lang: "zh-CN",
       unlocked: false,
-      videoUrl: "https://youtu.be/qMOxV0KiNmA",
+      videoUrl: "https://youtu.be/gHhpsen-tgQ",
       cover: "你好吗",
       checkpoints: [
-        { id: "cp1", time: 5, question: "Trợ từ nào đứng cuối câu để tạo câu hỏi có / không?", options: ["呢", "吗", "也", "很"], correct: 1, hint: "你好___？" },
-        { id: "cp2", time: 12, question: "Trong câu 我很好，你呢？ thì 你呢？ nghĩa là gì?", options: ["Còn bạn thì sao?", "Bạn là ai?", "Bạn ở đâu?", "Bạn ăn gì?"], correct: 0, hint: "呢 = …thì sao?" }
+        { id: "cp1", time: 44, question: "你好吗？ nghĩa là gì?", options: ["Xin chào", "Bạn khỏe không?", "Tạm biệt", "Cảm ơn"], correct: 1, hint: "Thêm 吗 vào cuối câu để hỏi: nǐ hǎo ma?" },
+        { id: "cp2", time: 92, question: "Bánh Bao đáp 我很好，你呢？ — 你呢 nghĩa là gì?", options: ["Còn bạn thì sao?", "Bạn là ai?", "Bạn ở đâu?", "Bạn khỏe không?"], correct: 0, hint: "呢 ne = …thì sao?" },
+        { id: "cp3", time: 179, question: "Nói về bố và mẹ cùng lúc, Bánh Bao dùng từ nào?", options: ["我们", "你们", "他们", "您"], correct: 2, hint: "他们 tāmen = họ." },
+        { id: "cp4", time: 268, question: "妹妹 là ai trong nhà?", options: ["Chị gái", "Em gái", "Em trai", "Anh trai"], correct: 1, hint: "妹妹 mèimei = em gái." },
+        { id: "cp5", time: 287, question: "Nói về chị gái, Bánh Bao dùng chữ tā nào?", options: ["他", "她", "它", "你"], correct: 1, hint: "她 có bộ nữ 女." },
+        { id: "cp6", time: 321, question: "Thầy hỏi thăm, Bánh Bao hỏi lại thầy thế nào cho lễ phép?", options: ["你好吗？", "您好吗？", "你们好吗？", "他好吗？"], correct: 1, hint: "Với thầy cô dùng 您: 老师，您好吗？" }
       ],
       skills: {
         listening: [
