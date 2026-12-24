@@ -21,6 +21,13 @@
  *  - Tài khoản giáo viên: tự đăng ký như học viên rồi gõ teacher vào cột "Vai trò" và tích "Kích hoạt".
  *  - Học viên quên mật khẩu: gõ một mật khẩu tạm vào cột "Đặt lại mật khẩu" rồi báo cho họ. Lần đăng nhập kế tiếp ô này tự xóa.
  *  - Không sửa hai cột "Mật khẩu (đã mã hóa)" và "Phiên đăng nhập".
+ *
+ * BÁN TÀI LIỆU (trang tai-lieu.html, trang tính "Đơn tài liệu")
+ *  - Người mua bấm "Tôi đã chuyển khoản" → thêm một dòng vào "Đơn tài liệu" và cô nhận email báo đơn.
+ *  - Thấy tiền về đúng số và đúng mã đơn: bấm nút "GỬI TÀI LIỆU" trong email đó (hoặc chọn dòng → menu E-Learning →
+ *    "Gửi tài liệu cho đơn đang chọn"). Script mở quyền xem thư mục Drive cho email người mua và gửi mail kèm link.
+ *  - Lần đầu: chạy hàm "thuQuyenDrive" một lần để cấp quyền Google Drive cho script.
+ *  - Thêm/bớt tài liệu: sửa SHOP_PRODUCTS bên dưới (id phải trùng với trang tai-lieu.html).
  */
 
 const SPREADSHEET_ID = ''; // Để trống nếu script được tạo từ chính Google Sheet (bước 1). Điền ID nếu script đứng riêng.
@@ -42,6 +49,20 @@ const SALE_DEALS = 'Trọn khóa 54 bài 429.000đ (thường 550.000đ) · Gói
 const MAX_DEVICES = 2;     // Số thiết bị được đăng nhập cùng lúc cho một tài khoản. Đăng nhập thêm thì thiết bị cũ nhất bị đăng xuất.
 
 const SHEETS = { accounts: 'Tài khoản', progress: 'Tiến trình' };
+
+// Bán tài liệu: id (trùng trang tai-lieu.html) → tên + ID thư mục Google Drive chứa tài liệu.
+const SHOP_SHEET = 'Đơn tài liệu';
+const SHOP_COMBO = 'tron-bo';   // mua trọn bộ = mở tất cả thư mục bên dưới
+const SHOP_PRODUCTS = {
+  'nghe-1-11': { name: '10 đề nghe ôn tập Bài 1–11', folder: '1NIb8BKYVYZyqd_P1MMLfyEo1NnoIG99K' },
+  'nghe-1-21': { name: '10 đề nghe ôn tập Bài 1–21', folder: '132xQNken-WEJYi8AGW4qg5yQ5eNxnJyF' },
+  'on-1-12':   { name: 'Đề ôn Bài 1–12', folder: '15cQyk1ohrkGZ5YR7m6GiIipoHZ8e0BQI' },
+  'on-6-11':   { name: 'Ôn tập từ vựng Bài 6–11 (4 tuần)', folder: '1TDC06yassOZ_ePw0QCkHV3M1Ncy_d5G3' },
+  'on-16-20':  { name: 'Đề ôn Bài 16–20', folder: '1uIibylu6IPERFGrpmepsF4Kizv37FgRs' },
+  'on-16-24':  { name: 'Ôn tập Bài 16–24: 4 tuần + 200 câu ngữ pháp', folder: '14gJEMBhz7nZ2Rai4x2bwr0RYFkaeFw4F' },
+  'mo-16-21':  { name: 'Đề mở ôn tập Bài 16–21', folder: '1ZieQ2cu1eJP-TSB2QzB135f4YS98ALv8' }
+};
+const SHOP_HEADERS = ['Thời gian', 'Mã đơn', 'Họ tên', 'Email', 'Tài liệu', 'Số tiền', 'Đã gửi', 'Ngày gửi', 'Ghi chú'];
 // Ô chọn thả xuống trong sheet "Tài khoản". Gói có chữ "theo học", "lớp", "học viên cũ", "miễn phí" = học miễn phí (học theo thứ tự).
 const PLAN_OPTIONS = ['Đóng phí', 'Đang theo học', 'Học viên lớp', 'Học viên cũ', 'Miễn phí'];
 const ROLE_OPTIONS = ['student', 'teacher'];
@@ -61,6 +82,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('E-Learning')
     .addItem('Gửi mail kích hoạt cho dòng đang chọn', 'guiMailDongDangChon')
+    .addItem('Gửi tài liệu cho đơn đang chọn (trang Đơn tài liệu)', 'guiTaiLieuDongDangChon')
     .addItem('Tạo ô chọn cho cột Gói và Vai trò', 'taoOChon')
     .addItem('Bật tự gửi mail khi tích "Kích hoạt"', 'batMailKichHoat')
     .addSeparator()
@@ -182,7 +204,9 @@ function setup() {
 /* ------------------------------------------------------------------ */
 /* Cổng vào của ứng dụng web                                            */
 /* ------------------------------------------------------------------ */
-function doGet() {
+function doGet(e) {
+  const p = (e && e.parameter) || {};
+  if (p.giao) return giaoQuaLink_(p.giao, p.k);   // nút "GỬI TÀI LIỆU" trong email báo đơn
   return json_({ ok: true, service: 'riying-elearning', time: new Date().toISOString() });
 }
 
@@ -203,6 +227,7 @@ function doPost(e) {
     if (request.action === 'board') return json_(board_(request));
     if (request.action === 'prize') return json_(prize_(request));
     if (request.action === 'teacher') return json_(teacher_(request));
+    if (request.action === 'order') return json_(order_(request));
     return json_({ ok: false, reason: 'unknown' });
   } catch (err) {
     return json_({ ok: false, reason: 'busy', error: String((err && err.message) || err) });
@@ -1282,4 +1307,181 @@ function xemTruocBaoCaoHocVien() {
   if (!mail) { try { SpreadsheetApp.getUi().alert('Tuần này chưa có học viên nào vào học để làm mẫu.'); } catch (err) {} return; }
   MailApp.sendEmail({ to: TEACHER_EMAIL, subject: '[Xem trước] ' + mail.subject, body: mail.body, htmlBody: mail.htmlBody, name: 'Riying Laoshi' });
   try { SpreadsheetApp.getUi().alert('Đã gửi báo cáo mẫu (của ' + who + ') vào hộp thư của bạn.'); } catch (err) {}
+}
+
+
+/* ------------------------------------------------------------------ */
+/* Bán tài liệu (trang tai-lieu.html)                                   */
+/* ------------------------------------------------------------------ */
+function shopSheet_() {
+  const book = book_();
+  var sheet = book.getSheetByName(SHOP_SHEET);
+  if (!sheet) {
+    sheet = book.insertSheet(SHOP_SHEET);
+    sheet.getRange(1, 1, 1, SHOP_HEADERS.length).setValues([SHOP_HEADERS]).setFontWeight('bold');
+    sheet.setFrozenRows(1);
+  }
+  return sheet;
+}
+
+function shopSecret_() {
+  const props = PropertiesService.getScriptProperties();
+  var secret = props.getProperty('SHOP_SECRET');
+  if (!secret) { secret = Utilities.getUuid() + Utilities.getUuid(); props.setProperty('SHOP_SECRET', secret); }
+  return secret;
+}
+
+function shopSign_(code) {
+  const raw = Utilities.computeHmacSha256Signature(code, shopSecret_());
+  return Utilities.base64EncodeWebSafe(raw).replace(/=+$/, '').slice(0, 24);
+}
+
+function shopItemIds_(text) {
+  const ids = String(text || '').split(',').map(function (t) { return t.trim(); }).filter(String);
+  if (ids.indexOf(SHOP_COMBO) >= 0) return Object.keys(SHOP_PRODUCTS);
+  return ids.filter(function (id) { return SHOP_PRODUCTS[id]; });
+}
+
+// Người mua bấm "Tôi đã chuyển khoản" trên trang tai-lieu.html.
+function order_(request) {
+  const code = String(request.code || '').trim().toUpperCase();
+  const name = String(request.name || '').trim().slice(0, 80);
+  const email = cleanEmail_(request.email);
+  const total = Math.max(0, Math.round(Number(request.total) || 0));
+  const items = (Array.isArray(request.items) ? request.items : []).map(String)
+    .filter(function (id) { return id === SHOP_COMBO || SHOP_PRODUCTS[id]; });
+  if (!/^TL[A-Z0-9]{6}$/.test(code)) return { ok: false, reason: 'code' };
+  if (!name) return { ok: false, reason: 'name' };
+  if (!EMAIL_RE.test(email)) return { ok: false, reason: 'email' };
+  if (!items.length || !total) return { ok: false, reason: 'items' };
+
+  const cache = CacheService.getScriptCache();
+  if (cache.get('order:' + code)) return { ok: true, repeated: true };
+  if (cache.get('order-mail:' + email)) return { ok: false, reason: 'wait' };   // chống bấm liên tục
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const sheet = shopSheet_();
+    const last = sheet.getLastRow();
+    if (last > 1) {
+      const codes = sheet.getRange(2, 2, last - 1, 1).getValues().map(function (r) { return String(r[0]); });
+      if (codes.indexOf(code) >= 0) return { ok: true, repeated: true };
+    }
+    const names = items.map(function (id) { return id === SHOP_COMBO ? 'Trọn bộ tài liệu' : SHOP_PRODUCTS[id].name; });
+    sheet.appendRow([new Date(), code, name, email, items.join(', '), total, false, '', '']);
+    sheet.getRange(sheet.getLastRow(), 7).insertCheckboxes();
+    cache.put('order:' + code, '1', 21600);
+    cache.put('order-mail:' + email, '1', 60);
+
+    const link = ScriptApp.getService().getUrl() + '?giao=' + encodeURIComponent(code) + '&k=' + shopSign_(code);
+    const lines = [
+      'Đơn tài liệu mới: ' + code,
+      'Họ tên: ' + name,
+      'Email nhận: ' + email,
+      'Tài liệu: ' + names.join('; '),
+      'Số tiền: ' + total.toLocaleString('vi-VN') + 'đ (nội dung chuyển khoản: ' + code + ')',
+      '',
+      'Kiểm tra tài khoản ngân hàng. Khi thấy tiền về đúng số tiền và đúng mã đơn, bấm link dưới để gửi tài liệu:',
+      link,
+      '',
+      'Chưa thấy tiền thì đừng bấm. Có thể gửi sau ở Google Sheet: trang "' + SHOP_SHEET + '" → chọn dòng → menu E-Learning → Gửi tài liệu cho đơn đang chọn.'
+    ];
+    const html = lines.slice(0, 5).map(htmlEsc_).join('<br>') +
+      '<p>Khi thấy tiền về <b>đúng ' + total.toLocaleString('vi-VN') + 'đ</b> và đúng nội dung <b>' + code + '</b>:</p>' +
+      '<p><a href="' + link + '" style="display:inline-block;background:#c8322b;color:#fff;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:bold">GỬI TÀI LIỆU</a></p>' +
+      '<p style="color:#6e5b52">Chưa thấy tiền thì đừng bấm. Có thể gửi sau trong Google Sheet: trang "' + SHOP_SHEET + '" → chọn dòng → menu E-Learning → Gửi tài liệu cho đơn đang chọn.</p>';
+    MailApp.sendEmail({ to: TEACHER_EMAIL, subject: 'Đơn tài liệu ' + code + ' – ' + total.toLocaleString('vi-VN') + 'đ – ' + name, body: lines.join('\n'), htmlBody: html, replyTo: email });
+  } finally {
+    lock.releaseLock();
+  }
+  return { ok: true };
+}
+
+function htmlEsc_(t) {
+  return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; });
+}
+
+// Mở quyền xem thư mục cho người mua + gửi mail. Trả về thông báo cho cô.
+function giaoTaiLieu_(row) {
+  const sheet = shopSheet_();
+  const v = sheet.getRange(row, 1, 1, SHOP_HEADERS.length).getValues()[0];
+  const code = String(v[1]), name = String(v[2] || ''), email = cleanEmail_(v[3]);
+  if (!EMAIL_RE.test(email)) return { ok: false, msg: 'Dòng ' + row + ': email không đúng.' };
+  const ids = shopItemIds_(v[4]);
+  if (!ids.length) return { ok: false, msg: 'Đơn ' + code + ': không có tài liệu nào hợp lệ.' };
+  const done = [], failed = [];
+  ids.forEach(function (id) {
+    const item = SHOP_PRODUCTS[id];
+    try {
+      const folder = DriveApp.getFolderById(item.folder);
+      folder.addViewer(email);
+      done.push({ name: item.name, url: folder.getUrl() });
+    } catch (err) {
+      failed.push(item.name + ' (' + String((err && err.message) || err).slice(0, 120) + ')');
+    }
+  });
+  if (done.length) {
+    const html = '<p>Chào ' + htmlEsc_(name) + ',</p><p>Cô đã nhận chuyển khoản đơn <b>' + htmlEsc_(code) + '</b>. Tài liệu của em ở các thư mục Google Drive dưới đây (đăng nhập bằng ' + htmlEsc_(email) + ' để mở):</p><ul>' +
+      done.map(function (d) { return '<li><a href="' + d.url + '">' + htmlEsc_(d.name) + '</a></li>'; }).join('') +
+      '</ul><p>File PDF in khổ A4. Đề nghe có file mp3 trong cùng thư mục. Em vui lòng không chia sẻ hay bán lại tài liệu.</p><p>Chúc em học tốt!<br>Cô Nguyễn Nhật Anh – Riying Laoshi</p>';
+    const text = 'Chào ' + name + ',\nCô đã nhận chuyển khoản đơn ' + code + '. Tài liệu (đăng nhập bằng ' + email + ' để mở):\n' +
+      done.map(function (d) { return '- ' + d.name + ': ' + d.url; }).join('\n') + '\n\nCô Nguyễn Nhật Anh – Riying Laoshi';
+    MailApp.sendEmail({ to: email, subject: 'Tài liệu Riying Laoshi – đơn ' + code, body: text, htmlBody: html, replyTo: TEACHER_EMAIL });
+    sheet.getRange(row, 7, 1, 2).setValues([[failed.length === 0, new Date()]]);
+  }
+  if (failed.length) sheet.getRange(row, 9).setValue('Lỗi: ' + failed.join('; ').slice(0, 400));
+  return {
+    ok: failed.length === 0,
+    msg: 'Đơn ' + code + ' (' + email + '): đã mở ' + done.length + '/' + ids.length + ' thư mục và gửi mail.' +
+      (failed.length ? ' Chưa mở được: ' + failed.join('; ') + '. Email không phải tài khoản Google thì cần nhờ người mua gửi email Gmail.' : '')
+  };
+}
+
+function shopRowOf_(code) {
+  const sheet = shopSheet_(), last = sheet.getLastRow();
+  if (last < 2) return 0;
+  const codes = sheet.getRange(2, 2, last - 1, 1).getValues();
+  for (var i = codes.length - 1; i >= 0; i--) if (String(codes[i][0]).toUpperCase() === code) return i + 2;
+  return 0;
+}
+
+// Nút "GỬI TÀI LIỆU" trong email báo đơn (chỉ ai có link có chữ ký đúng mới dùng được).
+function giaoQuaLink_(codeParam, sig) {
+  const code = String(codeParam || '').trim().toUpperCase();
+  var msg;
+  if (!/^TL[A-Z0-9]{6}$/.test(code) || String(sig || '') !== shopSign_(code)) {
+    msg = 'Link không hợp lệ.';
+  } else {
+    const lock = LockService.getScriptLock();
+    lock.waitLock(20000);
+    try {
+      const row = shopRowOf_(code);
+      if (!row) msg = 'Không tìm thấy đơn ' + code + '.';
+      else if (shopSheet_().getRange(row, 7).getValue() === true) msg = 'Đơn ' + code + ' đã gửi tài liệu trước đó rồi.';
+      else msg = giaoTaiLieu_(row).msg;
+    } finally {
+      lock.releaseLock();
+    }
+  }
+  return HtmlService.createHtmlOutput('<meta name="viewport" content="width=device-width,initial-scale=1"><div style="font-family:system-ui,Arial;max-width:520px;margin:40px auto;padding:0 20px;font-size:17px;line-height:1.6"><h2 style="color:#c8322b">Riying Laoshi · Bán tài liệu</h2><p>' + htmlEsc_(msg) + '</p></div>').setTitle('Gửi tài liệu');
+}
+
+// Menu: gửi tài liệu cho các dòng đang chọn trong trang "Đơn tài liệu".
+function guiTaiLieuDongDangChon() {
+  const ui = SpreadsheetApp.getUi();
+  const sheet = SpreadsheetApp.getActiveSheet();
+  if (sheet.getName() !== SHOP_SHEET) { ui.alert('Mở trang "' + SHOP_SHEET + '" và chọn dòng đơn cần gửi.'); return; }
+  const range = sheet.getActiveRange();
+  const out = [];
+  for (var r = Math.max(2, range.getRow()); r <= range.getLastRow(); r++) out.push(giaoTaiLieu_(r).msg);
+  ui.alert(out.join('\n') || 'Chưa chọn dòng nào.');
+}
+
+// Chạy 1 lần để cấp quyền Google Drive (mở quyền xem thư mục cho người mua) và tạo trang "Đơn tài liệu".
+function thuQuyenDrive() {
+  shopSheet_();
+  const names = Object.keys(SHOP_PRODUCTS).map(function (id) { return DriveApp.getFolderById(SHOP_PRODUCTS[id].folder).getName(); });
+  Logger.log('Đã đọc được ' + names.length + ' thư mục: ' + names.join(' | '));
+  try { SpreadsheetApp.getUi().alert('Đã cấp quyền Drive. Đọc được ' + names.length + ' thư mục tài liệu.'); } catch (err) { /* chạy từ trình soạn thảo */ }
 }
