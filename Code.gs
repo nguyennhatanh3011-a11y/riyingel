@@ -60,7 +60,71 @@ const SHOP_PRODUCTS = {
   'on-6-11':   { name: 'Ôn tập từ vựng Bài 6–11 (4 tuần)', folder: '1TDC06yassOZ_ePw0QCkHV3M1Ncy_d5G3' },
   'on-16-20':  { name: 'Đề ôn Bài 16–20', folder: '1uIibylu6IPERFGrpmepsF4Kizv37FgRs' },
   'on-16-24':  { name: 'Ôn tập Bài 16–24: 4 tuần + 200 câu ngữ pháp', folder: '14gJEMBhz7nZ2Rai4x2bwr0RYFkaeFw4F' },
-  'mo-16-21':  { name: 'Đề mở ôn tập Bài 16–21', folder: '1ZieQ2cu1eJP-TSB2QzB135f4YS98ALv8' }
+  'mo-16-21':  { name: 'Đề mở ôn tập Bài 16–21', folder: '1ZieQ2cu1eJP-TSB2QzB135f4YS98ALv8' },
+  'btvn-20-24': { name: 'Bài tập về nhà Sách 2 Bài 20–24', folder: '1UAlBLuGn7ujup98pkzCHNJLG9XNpuWxf' },
+  'btvn-trung-cap': { name: 'Bài tập về nhà Trung cấp (提高篇)', folder: '13biW0WlCdcIJ-y6x9YGkyY6jJoJZ2GPK' },
+  'bt-sach1-9-14': { name: 'Bài tập theo bài Sách 1 Bài 9–14', folder: '1zinHIWUTXvrBNIUr0dyVUslti4mJcYH_' },
+  'bt-sach2-22-29': { name: 'Bài tập theo bài Sách 2 Bài 22–29', folder: '1qmuMWH5NnOtuLEYqBJlZerfjDQx7adEN' }
+};
+const SHOP_SINGLE_PRICE = 20000;
+// File lẻ: id "gói:số" → tên + các file Drive (đề + đáp án) được mở quyền xem.
+const SHOP_SINGLES = {
+  'nghe-1-11:1': { name: "Đề nghe số 1 · mp3 + phiếu + đáp án", files: ["1VoUwq2-Q5uK-NU7QJU_QOPMUYCAurymQ", "18XL7NhmQ7w7yrQkXyvr0y8GtV-v0RDRR", "1gd5eEPLizJgbqmkTCws9RhdUi6CxO-gX"] },
+  'nghe-1-11:2': { name: "Đề nghe số 2 · mp3 + phiếu + đáp án", files: ["1xV1KcVO87F-UhP9rZhA9DkfGul_c6qb4", "18XL7NhmQ7w7yrQkXyvr0y8GtV-v0RDRR", "1gd5eEPLizJgbqmkTCws9RhdUi6CxO-gX"] },
+  'nghe-1-11:3': { name: "Đề nghe số 3 · mp3 + phiếu + đáp án", files: ["1SBW0Ta0MdodmJPsF4T2k1WU64wS11O7M", "18XL7NhmQ7w7yrQkXyvr0y8GtV-v0RDRR", "1gd5eEPLizJgbqmkTCws9RhdUi6CxO-gX"] },
+  'nghe-1-11:4': { name: "Đề nghe số 4 · mp3 + phiếu + đáp án", files: ["1WLbLDyxmBVkCxSOP-OZUwni3qaXBIAen", "18XL7NhmQ7w7yrQkXyvr0y8GtV-v0RDRR", "1gd5eEPLizJgbqmkTCws9RhdUi6CxO-gX"] },
+  'nghe-1-11:5': { name: "Đề nghe số 5 · mp3 + phiếu + đáp án", files: ["1VEOE7x-sbYy_9-1ezUy2ZDdM3JJ6XmMa", "18XL7NhmQ7w7yrQkXyvr0y8GtV-v0RDRR", "1gd5eEPLizJgbqmkTCws9RhdUi6CxO-gX"] },
+  'nghe-1-11:6': { name: "Đề nghe số 6 · mp3 + phiếu + đáp án", files: ["11D_WjDPRmGf1PEK3vb1jY6VbjLgqTaz3", "18XL7NhmQ7w7yrQkXyvr0y8GtV-v0RDRR", "1gd5eEPLizJgbqmkTCws9RhdUi6CxO-gX"] },
+  'nghe-1-11:7': { name: "Đề nghe số 7 · mp3 + phiếu + đáp án", files: ["1xqdb2gP3bDDtRXk_mY2PWvuc__hOQ-mU", "18XL7NhmQ7w7yrQkXyvr0y8GtV-v0RDRR", "1gd5eEPLizJgbqmkTCws9RhdUi6CxO-gX"] },
+  'nghe-1-11:8': { name: "Đề nghe số 8 · mp3 + phiếu + đáp án", files: ["1lcTLW1IbGaSSwEaHKu6Uv8zGF6X76n2L", "18XL7NhmQ7w7yrQkXyvr0y8GtV-v0RDRR", "1gd5eEPLizJgbqmkTCws9RhdUi6CxO-gX"] },
+  'nghe-1-11:9': { name: "Đề nghe số 9 · mp3 + phiếu + đáp án", files: ["1qVEuRu2eG4kERP5gnfi6G71N2glO37Av", "18XL7NhmQ7w7yrQkXyvr0y8GtV-v0RDRR", "1gd5eEPLizJgbqmkTCws9RhdUi6CxO-gX"] },
+  'nghe-1-11:10': { name: "Đề nghe số 10 · mp3 + phiếu + đáp án", files: ["1JruHaelKsf1mWx3HmBBwpw3cEmOS65nX", "18XL7NhmQ7w7yrQkXyvr0y8GtV-v0RDRR", "1gd5eEPLizJgbqmkTCws9RhdUi6CxO-gX"] },
+  'nghe-1-21:1': { name: "Đề nghe số 1 · mp3 + phiếu + đáp án", files: ["11D5zGeFEpZhMaEPK1-1LCosQL4cg2St0", "1gJV8JMIs1H8SyXWcLGZ10dzq5PykqAZn", "1Ab5cxpxH9IR88QfvdIVO1Ar17KiJb5gE"] },
+  'nghe-1-21:2': { name: "Đề nghe số 2 · mp3 + phiếu + đáp án", files: ["1vl8MF1h_Irs3SV1g6DpTybMGhnXC9e5e", "1gJV8JMIs1H8SyXWcLGZ10dzq5PykqAZn", "1Ab5cxpxH9IR88QfvdIVO1Ar17KiJb5gE"] },
+  'nghe-1-21:3': { name: "Đề nghe số 3 · mp3 + phiếu + đáp án", files: ["1wchDKdyUH_sZSx6iCk7YRsnqsFLoGQeX", "1gJV8JMIs1H8SyXWcLGZ10dzq5PykqAZn", "1Ab5cxpxH9IR88QfvdIVO1Ar17KiJb5gE"] },
+  'nghe-1-21:4': { name: "Đề nghe số 4 · mp3 + phiếu + đáp án", files: ["1GAm-VO3jNb508OZFJ2INHcdxRyjW2o8D", "1gJV8JMIs1H8SyXWcLGZ10dzq5PykqAZn", "1Ab5cxpxH9IR88QfvdIVO1Ar17KiJb5gE"] },
+  'nghe-1-21:5': { name: "Đề nghe số 5 · mp3 + phiếu + đáp án", files: ["1CAqjLedsNkv1sT8z5zCggE3t4vVvTOyw", "1gJV8JMIs1H8SyXWcLGZ10dzq5PykqAZn", "1Ab5cxpxH9IR88QfvdIVO1Ar17KiJb5gE"] },
+  'nghe-1-21:6': { name: "Đề nghe số 6 · mp3 + phiếu + đáp án", files: ["110SP5o8C05YW5rZg4AZKa6qWuMSJCu5W", "1gJV8JMIs1H8SyXWcLGZ10dzq5PykqAZn", "1Ab5cxpxH9IR88QfvdIVO1Ar17KiJb5gE"] },
+  'nghe-1-21:7': { name: "Đề nghe số 7 · mp3 + phiếu + đáp án", files: ["11shEU6B7dEJRJ2Iaok5LaKc01IZUrYZK", "1gJV8JMIs1H8SyXWcLGZ10dzq5PykqAZn", "1Ab5cxpxH9IR88QfvdIVO1Ar17KiJb5gE"] },
+  'nghe-1-21:8': { name: "Đề nghe số 8 · mp3 + phiếu + đáp án", files: ["1EDrKNg3kG86W6dknpABrFx7ANbKuQGof", "1gJV8JMIs1H8SyXWcLGZ10dzq5PykqAZn", "1Ab5cxpxH9IR88QfvdIVO1Ar17KiJb5gE"] },
+  'nghe-1-21:9': { name: "Đề nghe số 9 · mp3 + phiếu + đáp án", files: ["1R0gPRSIrHPf147c06Tx2WYehFTE-N5G_", "1gJV8JMIs1H8SyXWcLGZ10dzq5PykqAZn", "1Ab5cxpxH9IR88QfvdIVO1Ar17KiJb5gE"] },
+  'nghe-1-21:10': { name: "Đề nghe số 10 · mp3 + phiếu + đáp án", files: ["1CSkCmcXpnop8BJm51xsmNQOlAo5t3LyQ", "1gJV8JMIs1H8SyXWcLGZ10dzq5PykqAZn", "1Ab5cxpxH9IR88QfvdIVO1Ar17KiJb5gE"] },
+  'on-1-12:1': { name: "Đề ôn Bài 1–6", files: ["13YhB4F1_m-OngvSz7V79ptQhV8fU3w2Q", "1keYA2ngkE7LHDLKgII8JdDe9ELFwBZnM"] },
+  'on-1-12:2': { name: "Đề ôn Bài 1–12", files: ["125Im750dKBDT--90uQpD2ClywY-H5v2g", "1keYA2ngkE7LHDLKgII8JdDe9ELFwBZnM"] },
+  'on-1-12:3': { name: "Đề ôn Bài 1–10 (50 câu)", files: ["1BizCK4gNo6UWNtd3X1pVVbtn3SbdP-9e", "1INyZWkqEWSN-622AvCODwEI8GhVb3LDb"] },
+  'on-1-12:4': { name: "Đề ôn Bài 1–10 (200 câu)", files: ["1rO1vRmCCW0oXD0doJFaqb7mN5rsTbC-O", "1Yvrs-FnlWgqjUlADHw_FCtp5HrLJ-Rgn"] },
+  'on-6-11:1': { name: "Bài tập ôn tập Bài 6–11", files: ["10qrFpEBezEvHvX-rNDyJDaDtwjI9vrcs"] },
+  'on-6-11:2': { name: "Ôn từ vựng Bài 6–11 · Tuần 1", files: ["1UNZjhH6PQDnSyvE7S7jUqZ3pRfmf9nr5", "1hD6kVpM-wrW-30ZlmX8CyxwK8qLG9tde"] },
+  'on-6-11:3': { name: "Ôn từ vựng Bài 6–11 · Tuần 2", files: ["14pwOvmPE1tzDbBNgybKQ35RMw5f1f-Jj", "1hD6kVpM-wrW-30ZlmX8CyxwK8qLG9tde"] },
+  'on-6-11:4': { name: "Ôn từ vựng Bài 6–11 · Tuần 3", files: ["1OMpLKmps9AmH8-IyfT9j3RkFaWaETxUP", "1hD6kVpM-wrW-30ZlmX8CyxwK8qLG9tde"] },
+  'on-6-11:5': { name: "Ôn từ vựng Bài 6–11 · Tuần 4", files: ["1w16mI3Ae6F7CqGncFNH9FrpsIZOEtVGZ", "1hD6kVpM-wrW-30ZlmX8CyxwK8qLG9tde"] },
+  'on-6-11:6': { name: "Đề ôn từ vựng Bài 6–11", files: ["1A0D6JRmpWy0Q17EyeMQnuoIGP8Fzs2CN", "1M9hShBSj2Fxa4g9bki56Z3Txu0nOoGxU"] },
+  'on-16-20:1': { name: "Bài tập ôn Bài 16–20 (50 câu)", files: ["1L3o_wEnQZVAQxn-aV6FhiiPvUceanD_t", "1Jq6NBhAxgXhkbUxNlgdBlLKu36lvtDYb"] },
+  'on-16-20:2': { name: "Đề ôn Bài 16–20 (100 câu)", files: ["1rjdxu7ZL2UGenhUGTO95TXaJ7ztow8HH", "1HXRhHtLPdJqXSRm8wlC2j5pgjayFHzVs"] },
+  'on-16-20:3': { name: "Đề ôn Bài 16–20 (200 câu)", files: ["1IMnb2NOD3p3S_rai1A0cp8GEoAsZE9ng", "1C8bQIVh4MpT9R6YCZ802vTy-J51rIZXQ"] },
+  'on-16-20:4': { name: "Đọc hiểu Bài 16–20 · Phần 1", files: ["1iy2rt3JFD4ocYh4vtzbzjTl0TAkv-iqN", "1P6AUj2WVQjbQ616CoapBbaWCr4-hMb2G"] },
+  'on-16-20:5': { name: "Đọc hiểu Bài 16–20 · Phần 2", files: ["1E794VxpkJbJSKF3sjve3TBkT4Qlk37C-", "1P6AUj2WVQjbQ616CoapBbaWCr4-hMb2G"] },
+  'on-16-24:1': { name: "Ôn tập Bài 16–24 · Tuần 1", files: ["1yOpON9Jn4u20HFhoKKPw95qfKGSD74qj", "1CNjce0Km5dF97_4ttTesHHYqUZGP_6fY"] },
+  'on-16-24:2': { name: "Ôn tập Bài 16–24 · Tuần 2", files: ["1wnAzgqjlknrHn4LAg1q5l4jeCQU4aiBK", "1CNjce0Km5dF97_4ttTesHHYqUZGP_6fY"] },
+  'on-16-24:3': { name: "Ôn tập Bài 16–24 · Tuần 3", files: ["1mcuZ6K78ZznPQIHoADpj8Ze59HhE58mY", "1CNjce0Km5dF97_4ttTesHHYqUZGP_6fY"] },
+  'on-16-24:4': { name: "Ôn tập Bài 16–24 · Tuần 4", files: ["1fCA5qm4NSqIBSER6IbBfW7Jjij02wx2H", "1CNjce0Km5dF97_4ttTesHHYqUZGP_6fY"] },
+  'on-16-24:5': { name: "Ngữ pháp Bài 16–24 (200 câu)", files: ["1outscAKgA6JyUQE05N3gzk7EeKobjK0L", "1lYZvwbL1UtiVs1N6TyViGsRojucr57Xz"] },
+  'btvn-20-24:1': { name: "Bài tập Bài 20 · Bổ ngữ chỉ thời lượng", files: ["1X2yjalBa_NN_8_PHP3r36YJZyb6QPFMN"] },
+  'btvn-20-24:2': { name: "Bài tập Bài 21 · 过 / 是……的 / 次 – 遍", files: ["151xE_ZypubEMTHVmFcYNv6DhxBORVZPD"] },
+  'btvn-20-24:3': { name: "Bài tập Bài 23 – 24 · Bổ ngữ kết quả, đặt câu", files: ["1-B_esPjkt81l47kFMM9vz8NbyWFu0t6l"] },
+  'btvn-20-24:4': { name: "Bài tập tổng hợp Bài 19 – 23 (50 câu)", files: ["1PWr_f4fCqeSjs61aHXdUiXbHeqZ_vJpH"] },
+  'btvn-trung-cap:1': { name: "Trung cấp · Từ vựng tổng hợp", files: ["1qdMmsIXIVQCBIXFMumWHD0pQv3CzZ2jr"] },
+  'btvn-trung-cap:2': { name: "Trung cấp · 虽然 / 尽管 / 即使 / 就是", files: ["1F9dX_BMiWYQlYdHXUzkrcVHrP3jWVR9f"] },
+  'btvn-trung-cap:3': { name: "Trung cấp · Phân biệt từ gần nghĩa + đặt câu", files: ["1GiwvxeSb4VbXHbaYlwvA2K2gRT1ShXa9"] },
+  'bt-sach1-9-14:1': { name: "Bài tập Bài 9 · Giới thiệu gia đình", files: ["1NUz6fuDvtLbEpoSZW5QsJYi8fVfXMUHK"] },
+  'bt-sach1-9-14:2': { name: "Bài tập Bài 10 – 11 · Phương vị từ", files: ["1cNRN3mkMoes5peKc0zt8aQGwTcwlJCnU"] },
+  'bt-sach1-9-14:3': { name: "Bài tập Bài 12 – 14 · Mua sắm", files: ["1JZxoDeLyP3mJRNdDVrSxPMAhnEM7tcTm"] },
+  'bt-sach1-9-14:4': { name: "Ôn tập từ vựng Bài 1 – 13", files: ["1oHui1ADV3S4hh11tt13rzfyTliV5kc9g"] },
+  'bt-sach2-22-29:1': { name: "Bài tập Bài 22 · 着 / 在, 的 – 地 – 得", files: ["1pte6PPV94Kf1Vjte_CtdVdkaRL-c8W34"] },
+  'bt-sach2-22-29:2': { name: "Bài tập Bài 25 · Bổ ngữ khả năng", files: ["1rCo27TZzBjHvMEYbi102g-NmMQJEpKI6"] },
+  'bt-sach2-22-29:3': { name: "Bài tập Bài 26 · Câu so sánh", files: ["1ZvdjWHC_3I3AGM4jU6TJZ7xwaK6Y1WWs"] },
+  'bt-sach2-22-29:4': { name: "Bài tập Bài 27 · Câu chữ 把", files: ["12gABAoKVoXznPDgbKdgcnytfxRWauTXr"] },
+  'bt-sach2-22-29:5': { name: "Bài tập Bài 29 · Câu chữ 被", files: ["10C0r-bt7dv14_jw1RfX84K_NPIh7BZRA"] }
 };
 const SHOP_HEADERS = ['Thời gian', 'Mã đơn', 'Họ tên', 'Email', 'Tài liệu', 'Số tiền', 'Đã gửi', 'Ngày gửi', 'Ghi chú'];
 // Ô chọn thả xuống trong sheet "Tài khoản". Gói có chữ "theo học", "lớp", "học viên cũ", "miễn phí" = học miễn phí (học theo thứ tự).
@@ -1339,7 +1403,14 @@ function shopSign_(code) {
 function shopItemIds_(text) {
   const ids = String(text || '').split(',').map(function (t) { return t.trim(); }).filter(String);
   if (ids.indexOf(SHOP_COMBO) >= 0) return Object.keys(SHOP_PRODUCTS);
-  return ids.filter(function (id) { return SHOP_PRODUCTS[id]; });
+  return ids.filter(function (id) { return SHOP_PRODUCTS[id] || SHOP_SINGLES[id]; });
+}
+
+function shopItemName_(id) {
+  if (id === SHOP_COMBO) return 'Trọn bộ tài liệu';
+  if (SHOP_PRODUCTS[id]) return SHOP_PRODUCTS[id].name;
+  const pack = SHOP_PRODUCTS[String(id).split(':')[0]];
+  return (pack ? pack.name + ' · ' : '') + SHOP_SINGLES[id].name + ' (file lẻ)';
 }
 
 // Người mua bấm "Tôi đã chuyển khoản" trên trang tai-lieu.html.
@@ -1349,7 +1420,7 @@ function order_(request) {
   const email = cleanEmail_(request.email);
   const total = Math.max(0, Math.round(Number(request.total) || 0));
   const items = (Array.isArray(request.items) ? request.items : []).map(String)
-    .filter(function (id) { return id === SHOP_COMBO || SHOP_PRODUCTS[id]; });
+    .filter(function (id) { return id === SHOP_COMBO || SHOP_PRODUCTS[id] || SHOP_SINGLES[id]; });
   if (!/^TL[A-Z0-9]{6}$/.test(code)) return { ok: false, reason: 'code' };
   if (!name) return { ok: false, reason: 'name' };
   if (!EMAIL_RE.test(email)) return { ok: false, reason: 'email' };
@@ -1368,7 +1439,7 @@ function order_(request) {
       const codes = sheet.getRange(2, 2, last - 1, 1).getValues().map(function (r) { return String(r[0]); });
       if (codes.indexOf(code) >= 0) return { ok: true, repeated: true };
     }
-    const names = items.map(function (id) { return id === SHOP_COMBO ? 'Trọn bộ tài liệu' : SHOP_PRODUCTS[id].name; });
+    const names = items.map(shopItemName_);
     sheet.appendRow([new Date(), code, name, email, items.join(', '), total, false, '', '']);
     sheet.getRange(sheet.getLastRow(), 7).insertCheckboxes();
     cache.put('order:' + code, '1', 21600);
@@ -1410,30 +1481,42 @@ function giaoTaiLieu_(row) {
   if (!EMAIL_RE.test(email)) return { ok: false, msg: 'Dòng ' + row + ': email không đúng.' };
   const ids = shopItemIds_(v[4]);
   if (!ids.length) return { ok: false, msg: 'Đơn ' + code + ': không có tài liệu nào hợp lệ.' };
-  const done = [], failed = [];
+  const done = [], failed = [], opened = {};
   ids.forEach(function (id) {
-    const item = SHOP_PRODUCTS[id];
+    const name = shopItemName_(id);
     try {
-      const folder = DriveApp.getFolderById(item.folder);
-      folder.addViewer(email);
-      done.push({ name: item.name, url: folder.getUrl() });
+      if (SHOP_PRODUCTS[id]) {
+        const folder = DriveApp.getFolderById(SHOP_PRODUCTS[id].folder);
+        folder.addViewer(email);
+        done.push({ name: name, links: [{ url: folder.getUrl() }] });
+      } else {   // file lẻ: mở quyền từng file (đề + đáp án)
+        const links = SHOP_SINGLES[id].files.map(function (fid) {
+          const file = DriveApp.getFileById(fid);
+          if (!opened[fid]) { file.addViewer(email); opened[fid] = true; }
+          return { url: file.getUrl(), title: file.getName() };
+        });
+        done.push({ name: name, links: links });
+      }
     } catch (err) {
-      failed.push(item.name + ' (' + String((err && err.message) || err).slice(0, 120) + ')');
+      failed.push(name + ' (' + String((err && err.message) || err).slice(0, 120) + ')');
     }
   });
   if (done.length) {
-    const html = '<p>Chào ' + htmlEsc_(name) + ',</p><p>Cô đã nhận chuyển khoản đơn <b>' + htmlEsc_(code) + '</b>. Tài liệu của em ở các thư mục Google Drive dưới đây (đăng nhập bằng ' + htmlEsc_(email) + ' để mở):</p><ul>' +
-      done.map(function (d) { return '<li><a href="' + d.url + '">' + htmlEsc_(d.name) + '</a></li>'; }).join('') +
+    const html = '<p>Chào ' + htmlEsc_(name) + ',</p><p>Cô đã nhận chuyển khoản đơn <b>' + htmlEsc_(code) + '</b>. Tài liệu của em ở Google Drive dưới đây (đăng nhập bằng ' + htmlEsc_(email) + ' để mở):</p><ul>' +
+      done.map(function (d) {
+        if (d.links.length === 1 && !d.links[0].title) return '<li><a href="' + d.links[0].url + '">' + htmlEsc_(d.name) + '</a></li>';
+        return '<li>' + htmlEsc_(d.name) + ': ' + d.links.map(function (l) { return '<a href="' + l.url + '">' + htmlEsc_(l.title) + '</a>'; }).join(', ') + '</li>';
+      }).join('') +
       '</ul><p>File PDF in khổ A4. Đề nghe có file mp3 trong cùng thư mục. Em vui lòng không chia sẻ hay bán lại tài liệu.</p><p>Chúc em học tốt!<br>Cô Nguyễn Nhật Anh – Riying Laoshi</p>';
     const text = 'Chào ' + name + ',\nCô đã nhận chuyển khoản đơn ' + code + '. Tài liệu (đăng nhập bằng ' + email + ' để mở):\n' +
-      done.map(function (d) { return '- ' + d.name + ': ' + d.url; }).join('\n') + '\n\nCô Nguyễn Nhật Anh – Riying Laoshi';
+      done.map(function (d) { return '- ' + d.name + ': ' + d.links.map(function (l) { return l.url; }).join('  '); }).join('\n') + '\n\nCô Nguyễn Nhật Anh – Riying Laoshi';
     MailApp.sendEmail({ to: email, subject: 'Tài liệu Riying Laoshi – đơn ' + code, body: text, htmlBody: html, replyTo: TEACHER_EMAIL });
     sheet.getRange(row, 7, 1, 2).setValues([[failed.length === 0, new Date()]]);
   }
   if (failed.length) sheet.getRange(row, 9).setValue('Lỗi: ' + failed.join('; ').slice(0, 400));
   return {
     ok: failed.length === 0,
-    msg: 'Đơn ' + code + ' (' + email + '): đã mở ' + done.length + '/' + ids.length + ' thư mục và gửi mail.' +
+    msg: 'Đơn ' + code + ' (' + email + '): đã mở ' + done.length + '/' + ids.length + ' mục tài liệu và gửi mail.' +
       (failed.length ? ' Chưa mở được: ' + failed.join('; ') + '. Email không phải tài khoản Google thì cần nhờ người mua gửi email Gmail.' : '')
   };
 }

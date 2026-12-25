@@ -45,6 +45,12 @@ h1{font-size:30px;line-height:1.3;margin:12px 0 6px}.lead{color:var(--ink2);marg
 .price{font-weight:700;font-size:18px}.card .row .sp{flex:1}
 .pick{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:14px;color:var(--ink2);border-radius:10px;padding:7px 12px;box-shadow:0 0 0 1px var(--line);background:#fff}
 .card.on .pick{background:var(--brand);color:#fff;box-shadow:none}
+.le{align-self:flex-start;background:none;border:0;padding:4px 0 0;font:inherit;font-size:13.5px;font-weight:600;color:var(--brand);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.card.part{box-shadow:0 0 0 2px var(--gold)}.card.part .pick{color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.sheet .lst{list-style:none;padding:0;margin:10px 0}
+.sheet .lst label{display:flex;align-items:center;gap:10px;margin:8px 0 0;padding:11px 12px;background:#fff;border-radius:12px;box-shadow:0 0 0 1px var(--line);font-weight:400;font-size:15px;color:var(--ink);cursor:pointer}
+.sheet .lst input{width:20px;height:20px;flex:none;padding:0;margin:0;accent-color:var(--brand)}.sheet .lst span{flex:1}.sheet .lst em{font-style:normal;color:var(--ink2);font-size:13.5px;white-space:nowrap}
+.sheet .foot{position:sticky;bottom:-24px;background:var(--paper);padding:10px 0 4px;margin-top:6px}
 .combo{margin-top:18px;padding:18px;border-radius:18px;background:var(--brandsoft);box-shadow:0 0 0 1px #f3cfc5;display:flex;flex-wrap:wrap;align-items:center;gap:12px;cursor:pointer}
 .combo.on{box-shadow:0 0 0 2.5px var(--brand)}.combo div{flex:1;min-width:220px}.combo b{font-size:17px}.combo s{color:var(--ink3)}
 h3{font-size:18px;margin:34px 0 6px}
@@ -77,16 +83,16 @@ footer{border-top:1px solid var(--line)}footer div{max-width:960px;margin:0 auto
 <span class="tag">Tài liệu in được</span>
 <h1>Tài liệu ôn tập tiếng Trung</h1>
 <p class="lead">Đề nghe có file mp3, phiếu ôn tập và đề ôn kèm đáp án, theo giáo trình <span class="hz">汉语口语速成 · 入门篇</span>. Cô Nguyễn Nhật Anh soạn và đã dùng cho các lớp của cô.</p>
-<ul class="notes"><li>PDF khổ A4, in đen trắng</li><li>Có đáp án</li><li>Nhận qua Google Drive</li><li>Dùng kèm sách giáo trình</li></ul>
+<ul class="notes"><li>PDF khổ A4, in đen trắng</li><li>Có đáp án</li><li>Nhận qua Google Drive</li><li>Mua lẻ 20.000đ/file</li><li>Dùng kèm sách giáo trình</li></ul>
 
 <div id="combo" class="combo" role="button" tabindex="0"></div>
 <div id="grid" class="grid"></div>
 
 <h3>Cách mua</h3>
 <div class="faq">
-<p>1. Chọn tài liệu, bấm <b>Mua</b>, nhập họ tên và email Gmail.</p>
+<p>1. Chọn cả gói, hoặc bấm <b>Mua lẻ</b> dưới mỗi gói để chọn từng file (20.000đ/file, có đáp án). Bấm <b>Mua</b>, nhập họ tên và email Gmail.</p>
 <p>2. Quét mã QR để chuyển khoản. Giữ nguyên nội dung chuyển khoản (mã đơn) để cô đối chiếu.</p>
-<p>3. Bấm <b>Tôi đã chuyển khoản</b>. Sau khi cô xác nhận (thường trong ngày), email của bạn được mở quyền xem và tải thư mục Google Drive chứa tài liệu, kèm một email báo.</p>
+<p>3. Bấm <b>Tôi đã chuyển khoản</b>. Sau khi cô xác nhận (thường trong ngày), email của bạn được mở quyền xem và tải tài liệu trên Google Drive, kèm một email báo có link.</p>
 </div>
 <h3>Câu hỏi thường gặp</h3>
 <div class="faq">
@@ -108,7 +114,9 @@ const SHOP = {
   api: "https://script.google.com/macros/s/AKfycbzPvG4IFgSLcxzBUiNtXNQM57-eaGXINpmpohnz-bdeeKzI5vw23a7WK54HGEUsH5nG5A/exec",
   teacherEmail: "nguyennhatanh30.11@gmail.com",
   bank: { bin: "970436", name: "Vietcombank", account: "0921000715279", holder: "NGUYEN NHAT ANH", qrImage: "qr.png" },
-  combo: { id: "tron-bo", title: "Trọn bộ 7 gói tài liệu", price: 199000 },
+  singlePrice: 20000,
+  singles: { "nghe-1-11": [ [ "nghe-1-11:1", "Đề nghe số 1 · mp3 + phiếu + đáp án" ], [ "nghe-1-11:2", "Đề nghe số 2 · mp3 + phiếu + đáp án" ], [ "nghe-1-11:3", "Đề nghe số 3 · mp3 + phiếu + đáp án" ], [ "nghe-1-11:4", "Đề nghe số 4 · mp3 + phiếu + đáp án" ], [ "nghe-1-11:5", "Đề nghe số 5 · mp3 + phiếu + đáp án" ], [ "nghe-1-11:6", "Đề nghe số 6 · mp3 + phiếu + đáp án" ], [ "nghe-1-11:7", "Đề nghe số 7 · mp3 + phiếu + đáp án" ], [ "nghe-1-11:8", "Đề nghe số 8 · mp3 + phiếu + đáp án" ], [ "nghe-1-11:9", "Đề nghe số 9 · mp3 + phiếu + đáp án" ], [ "nghe-1-11:10", "Đề nghe số 10 · mp3 + phiếu + đáp án" ] ], "nghe-1-21": [ [ "nghe-1-21:1", "Đề nghe số 1 · mp3 + phiếu + đáp án" ], [ "nghe-1-21:2", "Đề nghe số 2 · mp3 + phiếu + đáp án" ], [ "nghe-1-21:3", "Đề nghe số 3 · mp3 + phiếu + đáp án" ], [ "nghe-1-21:4", "Đề nghe số 4 · mp3 + phiếu + đáp án" ], [ "nghe-1-21:5", "Đề nghe số 5 · mp3 + phiếu + đáp án" ], [ "nghe-1-21:6", "Đề nghe số 6 · mp3 + phiếu + đáp án" ], [ "nghe-1-21:7", "Đề nghe số 7 · mp3 + phiếu + đáp án" ], [ "nghe-1-21:8", "Đề nghe số 8 · mp3 + phiếu + đáp án" ], [ "nghe-1-21:9", "Đề nghe số 9 · mp3 + phiếu + đáp án" ], [ "nghe-1-21:10", "Đề nghe số 10 · mp3 + phiếu + đáp án" ] ], "on-1-12": [ [ "on-1-12:1", "Đề ôn Bài 1–6" ], [ "on-1-12:2", "Đề ôn Bài 1–12" ], [ "on-1-12:3", "Đề ôn Bài 1–10 (50 câu)" ], [ "on-1-12:4", "Đề ôn Bài 1–10 (200 câu)" ] ], "on-6-11": [ [ "on-6-11:1", "Bài tập ôn tập Bài 6–11" ], [ "on-6-11:2", "Ôn từ vựng Bài 6–11 · Tuần 1" ], [ "on-6-11:3", "Ôn từ vựng Bài 6–11 · Tuần 2" ], [ "on-6-11:4", "Ôn từ vựng Bài 6–11 · Tuần 3" ], [ "on-6-11:5", "Ôn từ vựng Bài 6–11 · Tuần 4" ], [ "on-6-11:6", "Đề ôn từ vựng Bài 6–11" ] ], "on-16-20": [ [ "on-16-20:1", "Bài tập ôn Bài 16–20 (50 câu)" ], [ "on-16-20:2", "Đề ôn Bài 16–20 (100 câu)" ], [ "on-16-20:3", "Đề ôn Bài 16–20 (200 câu)" ], [ "on-16-20:4", "Đọc hiểu Bài 16–20 · Phần 1" ], [ "on-16-20:5", "Đọc hiểu Bài 16–20 · Phần 2" ] ], "on-16-24": [ [ "on-16-24:1", "Ôn tập Bài 16–24 · Tuần 1" ], [ "on-16-24:2", "Ôn tập Bài 16–24 · Tuần 2" ], [ "on-16-24:3", "Ôn tập Bài 16–24 · Tuần 3" ], [ "on-16-24:4", "Ôn tập Bài 16–24 · Tuần 4" ], [ "on-16-24:5", "Ngữ pháp Bài 16–24 (200 câu)" ] ], "btvn-20-24": [ [ "btvn-20-24:1", "Bài tập Bài 20 · Bổ ngữ chỉ thời lượng" ], [ "btvn-20-24:2", "Bài tập Bài 21 · 过 / 是……的 / 次 – 遍" ], [ "btvn-20-24:3", "Bài tập Bài 23 – 24 · Bổ ngữ kết quả, đặt câu" ], [ "btvn-20-24:4", "Bài tập tổng hợp Bài 19 – 23 (50 câu)" ] ], "btvn-trung-cap": [ [ "btvn-trung-cap:1", "Trung cấp · Từ vựng tổng hợp" ], [ "btvn-trung-cap:2", "Trung cấp · 虽然 / 尽管 / 即使 / 就是" ], [ "btvn-trung-cap:3", "Trung cấp · Phân biệt từ gần nghĩa + đặt câu" ] ], "bt-sach1-9-14": [ [ "bt-sach1-9-14:1", "Bài tập Bài 9 · Giới thiệu gia đình" ], [ "bt-sach1-9-14:2", "Bài tập Bài 10 – 11 · Phương vị từ" ], [ "bt-sach1-9-14:3", "Bài tập Bài 12 – 14 · Mua sắm" ], [ "bt-sach1-9-14:4", "Ôn tập từ vựng Bài 1 – 13" ] ], "bt-sach2-22-29": [ [ "bt-sach2-22-29:1", "Bài tập Bài 22 · 着 / 在, 的 – 地 – 得" ], [ "bt-sach2-22-29:2", "Bài tập Bài 25 · Bổ ngữ khả năng" ], [ "bt-sach2-22-29:3", "Bài tập Bài 26 · Câu so sánh" ], [ "bt-sach2-22-29:4", "Bài tập Bài 27 · Câu chữ 把" ], [ "bt-sach2-22-29:5", "Bài tập Bài 29 · Câu chữ 被" ] ] },
+  combo: { id: "tron-bo", title: "Trọn bộ 11 gói tài liệu", price: 199000 },
   products: [
     { id: "nghe-1-11", title: "10 đề nghe ôn tập Bài 1–11", price: 49000, badge: "10 file mp3",
       desc: "10 đề nghe 40 câu, mỗi câu đọc 2 lần, có chuông báo hết câu. Kèm phiếu làm bài 20 trang và đáp án." },
@@ -123,7 +131,15 @@ const SHOP = {
     { id: "on-16-24", title: "Ôn tập Bài 16–24: 4 tuần + 200 câu ngữ pháp", price: 49000, badge: "19 trang",
       desc: "Phiếu ôn 4 tuần (đọc đoạn văn, điền từ, sắp xếp câu) và 200 câu ngữ pháp Bài 16–24. Có đáp án." },
     { id: "mo-16-21", title: "Đề mở ôn tập Bài 16–21", price: 19000, badge: "3 trang",
-      desc: "Đề mở: học viên tự đặt câu theo cấu trúc đã học. Kèm gợi ý đáp án và các lỗi hay gặp." }
+      desc: "Đề mở: học viên tự đặt câu theo cấu trúc đã học. Kèm gợi ý đáp án và các lỗi hay gặp." },
+    { id: "btvn-20-24", title: "Bài tập về nhà Sách 2 Bài 20–24", price: 39000, badge: "97 câu",
+      desc: "Bài tập theo từng bài 20, 21, 23–24 và một đề tổng hợp Bài 19–23: bổ ngữ thời lượng, 过, 是……的, bổ ngữ kết quả. Có đáp án." },
+    { id: "btvn-trung-cap", title: "Bài tập về nhà Trung cấp (提高篇)", price: 39000, badge: "83 câu",
+      desc: "Từ vựng tổng hợp, 虽然 / 尽管 / 即使 / 就是, phân biệt 8 cặp từ gần nghĩa và đặt câu. Có đáp án." },
+    { id: "bt-sach1-9-14", title: "Bài tập theo bài Sách 1 Bài 9–14", price: 39000, badge: "104 câu",
+      desc: "Bài tập Bài 9, Bài 10–11, Bài 12–14 và phiếu ôn từ vựng Bài 1–13: gia đình, phương vị từ, mua sắm. Có đáp án." },
+    { id: "bt-sach2-22-29", title: "Bài tập theo bài Sách 2 Bài 22–29", price: 49000, badge: "184 câu",
+      desc: "Bài tập Bài 22, 25, 26, 27, 29: 着, 的/地/得, bổ ngữ khả năng, câu so sánh, câu chữ 把 và 被. Có đáp án." }
   ]
 };
 // ===== HẾT PHẦN CẤU HÌNH =====
@@ -131,7 +147,8 @@ const SHOP = {
 const $ = s => document.querySelector(s);
 const money = n => n.toLocaleString('vi-VN') + 'đ';
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const picked = new Set();
+const picked = new Set(), pickedLe = new Set();
+const leOf = id => (SHOP.singles[id] || []).filter(s => pickedLe.has(s[0]));
 let comboOn = false;
 const fullPrice = SHOP.products.reduce((a, p) => a + p.price, 0);
 
@@ -144,33 +161,43 @@ function drawCombo() {
 }
 function drawGrid() {
   $('#grid').innerHTML = SHOP.products.map(p => {
-    const on = comboOn || picked.has(p.id);
-    return `<div class="card${on ? ' on' : ''}" data-id="${esc(p.id)}" role="button" tabindex="0">
+    const on = comboOn || picked.has(p.id), le = on ? [] : leOf(p.id), has = (SHOP.singles[p.id] || []).length;
+    const pick = on ? '✓ Đã chọn' : le.length ? `✓ ${le.length} file lẻ` : 'Chọn';
+    return `<div class="card${on ? ' on' : le.length ? ' part' : ''}" data-id="${esc(p.id)}" role="button" tabindex="0">
       <div class="pv" style="background-image:url('tai-lieu-${esc(p.id)}.jpg')"><span>${esc(p.badge)}</span></div>
       <div class="bd"><h2>${esc(p.title)}</h2><p>${esc(p.desc)}</p>
-      <div class="row"><span class="price">${money(p.price)}</span><span class="sp"></span><span class="pick">${on ? '✓ Đã chọn' : 'Chọn'}</span></div></div></div>`;
+      <div class="row"><span class="price">${money(p.price)}</span><span class="sp"></span><span class="pick">${pick}</span></div>
+      ${has && !comboOn ? `<button class="le" data-le="${esc(p.id)}">Mua lẻ ${money(SHOP.singlePrice)}/file · ${has} file</button>` : ''}</div></div>`;
   }).join('');
 }
 function order() {
   if (comboOn) return { items: [SHOP.combo.id], names: [SHOP.combo.title], total: SHOP.combo.price };
-  const list = SHOP.products.filter(p => picked.has(p.id));
-  let total = list.reduce((a, p) => a + p.price, 0);
+  const items = [], names = [];
+  let total = 0, packs = 0;
+  SHOP.products.forEach(p => {
+    const le = leOf(p.id);
+    if (picked.has(p.id) || le.length * SHOP.singlePrice >= p.price) {   // mua lẻ nhiều đến mức bằng giá gói thì tính giá gói
+      items.push(p.id); names.push(p.title + (picked.has(p.id) ? '' : ' (cả gói, rẻ hơn mua lẻ)')); total += p.price; packs++;
+    } else le.forEach(s => { items.push(s[0]); names.push(p.title + ' · ' + s[1]); total += SHOP.singlePrice; });
+  });
   if (total >= SHOP.combo.price) {   // chọn nhiều đến mức đắt hơn trọn bộ thì tính giá trọn bộ
     return { items: [SHOP.combo.id], names: [SHOP.combo.title + ' (rẻ hơn mua lẻ)'], total: SHOP.combo.price };
   }
-  return { items: list.map(p => p.id), names: list.map(p => p.title), total };
+  return { items, names, total, packs, files: items.length - packs };
 }
 function drawBar() {
   const o = order(), n = o.items.length;
-  $('#sum').innerHTML = (n ? (comboOn || o.items[0] === SHOP.combo.id ? 'Trọn bộ 7 gói' : `Đã chọn ${n} gói`) : 'Chưa chọn tài liệu') + `<b>${money(o.total)}</b>`;
+  $('#sum').innerHTML = (n ? (comboOn || o.items[0] === SHOP.combo.id ? `Trọn bộ ${SHOP.products.length} gói` : [o.packs && `${o.packs} gói`, o.files && `${o.files} file lẻ`].filter(Boolean).join(' + ')) : 'Chưa chọn tài liệu') + `<b>${money(o.total)}</b>`;
   $('#buy').disabled = !n;
 }
 function redraw() { drawCombo(); drawGrid(); drawBar(); }
 
 $('#combo').addEventListener('click', () => { comboOn = !comboOn; redraw(); });
 $('#grid').addEventListener('click', e => {
+  const leBtn = e.target.closest('.le'); if (leBtn) return openLe(leBtn.dataset.le);
   const card = e.target.closest('.card'); if (!card) return;
   const id = card.dataset.id;
+  (SHOP.singles[id] || []).forEach(s => pickedLe.delete(s[0]));
   if (comboOn) { comboOn = false; SHOP.products.forEach(p => picked.add(p.id)); }
   picked.has(id) ? picked.delete(id) : picked.add(id);
   redraw();
@@ -186,6 +213,26 @@ let current = null;
 function openModal(html) { sheet.innerHTML = html; modal.classList.add('open'); modal.setAttribute('aria-hidden', 'false'); }
 function closeModal() { modal.classList.remove('open'); modal.setAttribute('aria-hidden', 'true'); }
 modal.addEventListener('click', e => { if (e.target === modal || e.target.closest('.x')) closeModal(); });
+function openLe(id) {
+  const p = SHOP.products.find(x => x.id === id), list = SHOP.singles[id];
+  openModal(`<button class="x" aria-label="Đóng">×</button><h2>${esc(p.title)}</h2>
+    <p style="margin:0;color:var(--ink2);font-size:14.5px">${money(SHOP.singlePrice)}/file, có đáp án. Chọn từ ${Math.ceil(p.price / SHOP.singlePrice)} file trở lên được tính giá cả gói ${money(p.price)}.</p>
+    <ul class="lst">${list.map(s => `<li><label><input type="checkbox" value="${esc(s[0])}"${picked.has(id) || pickedLe.has(s[0]) ? ' checked' : ''}><span>${esc(s[1])}</span><em>${money(SHOP.singlePrice)}</em></label></li>`).join('')}</ul>
+    <div class="foot"><p style="margin:0 0 8px;min-height:24px" id="le-sum"></p>
+    <button class="btn" id="le-ok" style="width:100%;height:48px">Xong</button></div>`);
+  const boxes = [...sheet.querySelectorAll('.lst input')];
+  const sum = () => {
+    const n = boxes.filter(b => b.checked).length, t = n * SHOP.singlePrice;
+    $('#le-sum').innerHTML = n ? (t >= p.price ? `<b>${money(p.price)}</b> · tính giá cả gói (${list.length} file)` : `<b>${money(t)}</b> · ${n} file`) : '';
+  };
+  boxes.forEach(b => b.addEventListener('change', sum)); sum();
+  $('#le-ok').addEventListener('click', () => {
+    picked.delete(id);
+    boxes.forEach(b => b.checked ? pickedLe.add(b.value) : pickedLe.delete(b.value));
+    if (boxes.every(b => b.checked)) { boxes.forEach(b => pickedLe.delete(b.value)); picked.add(id); }
+    closeModal(); redraw();
+  });
+}
 function makeCode() {
   const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', r = new Uint8Array(6); crypto.getRandomValues(r);
   return 'TL' + Array.from(r, b => abc[b % abc.length]).join('');
@@ -248,7 +295,7 @@ async function sendOrder() {
   } catch (e) { ok = false; }
   if (ok) {
     openModal(`<button class="x" aria-label="Đóng">×</button><h2>Đã gửi đơn ${esc(c.code)}</h2>
-      <div class="ok">Cô sẽ kiểm tra chuyển khoản và mở quyền tài liệu cho <b>${esc(c.email)}</b>, thường trong ngày. Bạn sẽ nhận một email kèm link thư mục Google Drive.</div>
+      <div class="ok">Cô sẽ kiểm tra chuyển khoản và mở quyền tài liệu cho <b>${esc(c.email)}</b>, thường trong ngày. Bạn sẽ nhận một email kèm link Google Drive.</div>
       <p style="color:var(--ink2);font-size:14px">Chưa thấy email: xem thư mục Spam, hoặc nhắn cô ở trang <a href="lien-he.html">Liên hệ</a> kèm mã đơn.</p>
       <button class="btn ghost x" style="width:100%;height:46px">Đóng</button>`);
     picked.clear(); comboOn = false; redraw();
