@@ -6993,6 +6993,8 @@ const Player = (() => {
     let alive = true;
     let poll = 0;
     let state = -1;
+    // Tắt phụ đề tự động của YouTube (video đã có sẵn phụ đề trong hình).
+    const captionsOff = () => { try { yt.unloadModule('captions'); yt.setOption('captions', 'track', {}); } catch (err) { /* chưa nạp phụ đề: bỏ qua */ } };
     el.ytHolder.innerHTML = '<div id="yt-frame"></div>';
     setWaiting(true);
     loadYouTubeApi().then(() => {
@@ -7017,12 +7019,13 @@ const Player = (() => {
           onStateChange: (event) => {
             if (!alive) return;
             state = event.data;
-            if (state === 1) { setWaiting(false); el.stageHit.hidden = false; }
+            if (state === 1) { setWaiting(false); el.stageHit.hidden = false; captionsOff(); }
             if (state === 3) setWaiting(true);
             if (state === 0) onEnded();
             if (state === 2) saveWatched();
             onPlayState();
           },
+          onApiChange: () => { if (alive) captionsOff(); },
           onError: () => { if (alive) { ready = false; showMessage('Không phát được video YouTube này', true); } }
         }
       });
