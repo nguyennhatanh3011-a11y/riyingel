@@ -7826,10 +7826,42 @@ const STEP_KEYS = ['video', 'listening', 'speaking', 'reading', 'writing'];
 const EXTRA_KEYS = ['review', 'preview'];
 const PART_KEYS = STEP_KEYS.concat(EXTRA_KEYS);
 const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+// App Google Play chạy nhờ trình duyệt mặc định của máy. Trình duyệt khác Chrome (Samsung Internet, Edge, Cốc Cốc…) thường nhận giọng kém:
+// khi lỗi thì nói rõ đang dùng trình duyệt nào và cho mở thẳng bằng Chrome.
+const VoiceHelp = {
+  host: (() => {
+    const ua = navigator.userAgent;
+    if (navigator.brave) return 'Brave';
+    const list = [[/SamsungBrowser/i, 'Samsung Internet'], [/EdgA|Edg\//i, 'Edge'], [/coc_coc/i, 'Cốc Cốc'], [/OPR\/|Opera/i, 'Opera'], [/Firefox|FxiOS/i, 'Firefox'],
+      [/MiuiBrowser|XiaoMi/i, 'Mi Browser'], [/HeyTapBrowser|OppoBrowser/i, 'trình duyệt Oppo'], [/VivoBrowser/i, 'trình duyệt Vivo'], [/UCBrowser/i, 'UC Browser'], [/YaBrowser/i, 'Yandex'], [/Chrome\//, 'Chrome']];
+    const hit = list.find(([re]) => re.test(ua));
+    return hit ? hit[1] : 'trình duyệt';
+  })(),
+  get weak() { return /Android/i.test(navigator.userAgent) && this.host !== 'Chrome'; },
+  chromeUrl() {
+    const store = encodeURIComponent('https://play.google.com/store/apps/details?id=com.android.chrome');
+    return `intent://${location.host}${location.pathname}${location.search}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${store};end`;
+  },
+  micText() {
+    if (!APP_MODE) return '';
+    return `Vào Cài đặt → Ứng dụng → ${this.host} → Quyền → Micro → Cho phép. Nếu vẫn chưa được: mở ${this.host}, vào riyinglaoshi.click, bấm ổ khóa → Micro → Cho phép.`;
+  },
+  // Dòng hướng dẫn thêm dưới thông báo lỗi nói (chuỗi HTML đã an toàn).
+  note(error) {
+    const kind = String(error || '');
+    const lines = [];
+    if (kind === 'mic' && this.micText()) lines.push(`<p class="text-xs text-ink-2 max-w-md">${esc(this.micText())}</p>`);
+    if (this.weak && kind && kind !== 'short') {
+      lines.push(`<p class="text-xs text-ink-2 max-w-md">Máy đang mở bằng ${esc(this.host)}, trình duyệt này nhận giọng chưa tốt.</p>`);
+      lines.push(`<a href="${this.chromeUrl()}" class="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full border border-brand text-brand text-sm font-semibold hover:bg-brand-soft">${icon('mic', 'size-4')}Mở bằng Chrome</a>`);
+    }
+    return lines.length ? `<div class="flex flex-col items-center gap-2 text-center">${lines.join('')}</div>` : '';
+  }
+};
 const SPEAK_ERRORS = {
   mic: 'Chưa dùng được micro. Cho phép micro rồi đọc lại.',
-  unsupported: 'Trình duyệt này không chấm được phát âm. Mở trang bằng Chrome hoặc Edge trên máy tính, hoặc Chrome trên điện thoại Android.',
-  asr: 'Chưa chấm được phát âm. Kiểm tra mạng, tắt trình chặn quảng cáo cho trang này rồi đọc lại; nếu vẫn lỗi, mở bằng Chrome hoặc Edge.',
+  unsupported: 'Trình duyệt này không chấm được phát âm. Mở trang bằng Chrome trên máy tính hoặc điện thoại Android.',
+  asr: 'Chưa chấm được phát âm. Kiểm tra mạng, tắt trình chặn quảng cáo cho trang này rồi đọc lại; nếu vẫn lỗi, mở bằng Chrome.',
   ios: 'iPhone/iPad đang tắt nhận diện giọng nói. Vào Cài đặt → Cài đặt chung → Bàn phím → bật "Đọc chính tả", rồi tải lại trang và đọc lại.',
   silent: 'Chưa nghe rõ. Đọc to và rõ hơn nhé.',
   retry: 'Bấm đọc lại lần nữa.',
@@ -8085,7 +8117,7 @@ const Panels = {
     if (recording) {
       feedback = `<p id="sp-live" class="py min-h-7 text-lg text-ink-2">${esc(heardPinyin(st.live || ''))}</p>`;
     } else if (st.error) {
-      feedback = `<p class="inline-flex items-center gap-1.5 text-sm text-rose-600" role="alert">${icon('alert')}${esc(SPEAK_ERRORS[st.error] || (st.error === 'asr:service-not-allowed' && IS_IOS ? SPEAK_ERRORS.ios : '') || (String(st.error).startsWith('asr:') ? SPEAK_ERRORS.asr + ' (' + String(st.error).slice(4) + ')' : SPEAK_ERRORS.retry))}</p>`;
+      feedback = `<p class="inline-flex items-center gap-1.5 text-sm text-rose-600" role="alert">${icon('alert')}${esc(SPEAK_ERRORS[st.error] || (st.error === 'asr:service-not-allowed' && IS_IOS ? SPEAK_ERRORS.ios : '') || (String(st.error).startsWith('asr:') ? SPEAK_ERRORS.asr + ' (' + String(st.error).slice(4) + ')' : SPEAK_ERRORS.retry))}</p>${VoiceHelp.note(st.error)}`;
     } else if (st.result) {
       const pass = st.result.score >= min;
       feedback = `<div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1" role="status">
@@ -13032,7 +13064,7 @@ const MISS = {
     } else if (it.type === 'speak') {
       body = `<div class="text-center"><p class="hz text-3xl" lang="${lang}">${st.hit ? renderScoredText(it.text, st.hit) : esc(it.text)}</p><p class="mt-1 py text-ink-2">${esc(it.phonetic || '')}</p><p class="text-sm text-ink-2">${esc(it.meaning || '')}</p>
         ${st.heard ? `<p class="mt-2 text-sm ${st.ok ? 'text-emerald-700' : 'text-rose-600'}">Điểm ${st.score}% ${st.ok ? '· Đạt!' : `· cần ${it.min}%`}</p>` : ''}
-        ${st.err ? `<p class="mt-2 text-sm text-rose-600">${esc(st.err)}</p>` : ''}</div>
+        ${st.err ? `<p class="mt-2 text-sm text-rose-600">${esc(st.err)}</p>${VoiceHelp.note(st.errKind)}` : ''}</div>
         <div class="flex justify-center gap-3">
           <button type="button" data-h="miss-sample" class="size-12 grid place-items-center rounded-full border border-line text-ink-2 hover:border-brand hover:text-brand" aria-label="Nghe mẫu">${icon('volume', 'size-5')}</button>
           ${st.ok ? '' : `<button type="button" data-h="miss-rec" class="size-16 grid place-items-center rounded-full ${st.rec ? 'bg-rose-600 animate-pulse' : 'bg-brand'} text-white" aria-label="Thu âm">${icon(st.rec ? 'square' : 'mic', 'size-7')}</button>`}
@@ -13104,7 +13136,8 @@ const MISS = {
         st.rec = false;
         if (this.s !== s) return;
         if (r.error || r.mode !== 'asr' || !(r.transcripts || []).length) {
-          st.err = r.mode !== 'asr' ? 'Trình duyệt này chưa chấm được giọng nói. Hãy mở bằng Chrome hoặc Safari.' : 'Chưa nghe rõ, bấm micro và đọc lại nhé.';
+          st.errKind = r.error || (r.mode !== 'asr' ? 'unsupported' : 'silent');
+          st.err = r.error === 'mic' ? SPEAK_ERRORS.mic : r.mode !== 'asr' ? 'Trình duyệt này chưa chấm được giọng nói. Hãy mở bằng Chrome hoặc Safari.' : 'Chưa nghe rõ, bấm micro và đọc lại nhé.';
           this.render(); return;
         }
         let best = null;
@@ -13232,7 +13265,7 @@ const RP = {
         <p class="mt-1 font-semibold">${esc(turn.task || `Nói: “${turn.say[2]}”`)}</p>
         ${st.hint ? `<p class="mt-1"><span class="hz text-lg" lang="zh-CN">${esc(turn.say[0])}</span> <span class="py text-sm text-ink-2">${esc(turn.say[1])}</span></p>` : ''}
         ${st.heard != null ? `<p class="mt-1 text-sm ${st.pass ? 'text-emerald-700' : 'text-rose-600'}">Máy nghe: <span class="hz">${esc(st.heard || '…')}</span> · ${st.score}%${st.pass ? '' : ' · thử lại nhé'}</p>` : ''}
-        ${st.err ? `<p class="mt-1 text-sm text-rose-600">${esc(st.err)}</p>` : ''}
+        ${st.err ? `<p class="mt-1 text-sm text-rose-600">${esc(st.err)}</p>${VoiceHelp.note(st.errKind)}` : ''}
         <div class="mt-3 flex items-center gap-2">
           <button type="button" data-h="rp-hint" class="h-10 px-3 rounded-xl border border-line text-sm font-semibold ${st.hint ? 'text-ink-3' : 'hover:border-brand hover:text-brand'}">Gợi ý</button>
           ${/…/.test(turn.say[0]) ? '' : `<button type="button" data-h="rp-sample" class="size-10 grid place-items-center rounded-xl border border-line text-ink-2 hover:border-brand hover:text-brand" aria-label="Nghe mẫu">${icon('volume', 'size-4')}</button>`}
@@ -13278,7 +13311,7 @@ const RP = {
       Voice.start({ key: 'rp', lang: 'zh-CN', onLive: () => {}, onDone: (r) => {
         st.rec = false;
         if (this.s !== s) return;
-        if (r.error || !(r.transcripts || []).length) { st.err = r.error === 'mic' ? 'Chưa dùng được micro. Cho phép micro rồi thử lại.' : 'Chưa nghe rõ, bấm “Nói” và nói to hơn nhé.'; this.render(); return; }
+        if (r.error || !(r.transcripts || []).length) { st.errKind = r.error || 'silent'; st.err = r.error === 'mic' ? 'Chưa dùng được micro. Cho phép micro rồi thử lại.' : 'Chưa nghe rõ, bấm “Nói” và nói to hơn nhé.'; this.render(); return; }
         const best = this.score(turn, r.transcripts);
         st.heard = best.text; st.score = best.score;
         st.pass = best.score >= (Number(SETTINGS.speakingMinScore) || 50);
@@ -14317,7 +14350,7 @@ const KH = {
           ${asr ? `<button type="button" data-x="kh-rec" data-j="${j}" class="size-11 shrink-0 grid place-items-center rounded-full ${s.rec === j ? 'bg-rose-600 animate-pulse' : 'bg-brand'} text-white" aria-label="Nói">${icon(s.rec === j ? 'square' : 'mic', 'size-5')}</button>`
             : `<button type="button" data-x="kh-self" data-j="${j}" class="h-9 px-3 shrink-0 rounded-lg border border-line text-xs font-semibold">Đã nói</button>`}</li>`;
       }).join('')}</ul>
-        ${s.err ? `<p class="mt-2 text-sm text-rose-600">${esc(s.err)}</p>` : ''}
+        ${s.err ? `<p class="mt-2 text-sm text-rose-600">${esc(s.err)}</p>${VoiceHelp.note(s.errKind)}` : ''}
         ${asr ? '' : '<p class="mt-2 text-xs text-ink-3">Trình duyệt này chưa chấm được giọng nói. Mở bằng Chrome để được chấm điểm.</p>'}
         <button type="button" data-x="kh-step" data-k="quiz" class="mt-3 w-full h-11 rounded-xl bg-brand text-white font-semibold">Làm bài kiểm tra</button>`;
     } else if (s.step === 'quiz') {
@@ -14379,7 +14412,7 @@ const KH = {
       Voice.start({ key: 'kh', lang: 'zh-CN', onLive: () => {}, onDone: (r) => {
         s.rec = -1;
         if (this.s !== s) return;
-        if (r.error || !(r.transcripts || []).length) { s.err = r.error === 'mic' ? 'Chưa dùng được micro. Cho phép micro rồi thử lại.' : 'Chưa nghe rõ, bấm micro và nói to hơn nhé.'; this.render(); return; }
+        if (r.error || !(r.transcripts || []).length) { s.errKind = r.error || 'silent'; s.err = r.error === 'mic' ? 'Chưa dùng được micro. Cho phép micro rồi thử lại.' : 'Chưa nghe rõ, bấm micro và nói to hơn nhé.'; this.render(); return; }
         let best = { score: 0, text: r.transcripts[0] };
         r.transcripts.forEach((t) => { const a = alignSpeech(s.u.p[j][0], t); if (a.score > best.score) best = { score: a.score, text: t }; });
         const pass = best.score >= (Number(SETTINGS.speakingMinScore) || 50);
