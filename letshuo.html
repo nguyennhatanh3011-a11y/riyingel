@@ -499,8 +499,21 @@ function stopTracks() {
   if (R.stream) R.stream.getTracks().forEach((track) => track.stop());
   R.stream = null;
 }
+function hostBrowser() {
+  const ua = navigator.userAgent;
+  const list = [[/SamsungBrowser/i, 'Samsung Internet'], [/EdgA|Edg\//i, 'Edge'], [/coc_coc/i, 'Cốc Cốc'], [/OPR\/|Opera/i, 'Opera'], [/Firefox/i, 'Firefox'], [/MiuiBrowser/i, 'Mi Browser'], [/Chrome\//, 'Chrome']];
+  const hit = list.find(([re]) => re.test(ua));
+  return hit ? hit[1] : 'trình duyệt';
+}
+function inPlayApp() {
+  try { return /^android-app:\/\//.test(document.referrer) || sessionStorage.getItem('riying-play') === '1'; } catch (err) { return false; }
+}
 function micMessage(err) {
   const name = err && err.name;
+  if ((name === 'NotAllowedError' || name === 'SecurityError') && inPlayApp()) {
+    const b = hostBrowser();
+    return `Máy chưa cho dùng micro. Vào Cài đặt → Ứng dụng → ${b} → Quyền → Micro → Cho phép. Nếu vẫn chưa được: mở ${b}, vào riyinglaoshi.click, bấm ổ khóa → Micro → Cho phép.`;
+  }
   if (name === 'NotAllowedError' || name === 'SecurityError') return 'Máy chưa cho dùng micro. Bấm biểu tượng ổ khóa cạnh địa chỉ trang, chọn cho phép Micro, rồi thử lại.';
   if (name === 'NotFoundError') return 'Không tìm thấy micro trên máy này.';
   return 'Không mở được micro. Đóng các ứng dụng đang dùng micro rồi thử lại.';
