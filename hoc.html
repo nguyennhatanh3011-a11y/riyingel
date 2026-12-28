@@ -7827,7 +7827,7 @@ const EXTRA_KEYS = ['review', 'preview'];
 const PART_KEYS = STEP_KEYS.concat(EXTRA_KEYS);
 const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 // App Google Play chạy nhờ trình duyệt mặc định của máy. Trình duyệt khác Chrome (Samsung Internet, Edge, Cốc Cốc…) thường nhận giọng kém:
-// khi lỗi thì nói rõ đang dùng trình duyệt nào và cho mở thẳng bằng Chrome.
+// khi lỗi thì nói rõ đang dùng trình duyệt nào và chỉ cách đổi trình duyệt mặc định sang Chrome.
 const VoiceHelp = {
   host: (() => {
     const ua = navigator.userAgent;
@@ -7838,10 +7838,6 @@ const VoiceHelp = {
     return hit ? hit[1] : 'trình duyệt';
   })(),
   get weak() { return /Android/i.test(navigator.userAgent) && this.host !== 'Chrome'; },
-  chromeUrl() {
-    const store = encodeURIComponent('https://play.google.com/store/apps/details?id=com.android.chrome');
-    return `intent://${location.host}${location.pathname}${location.search}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${store};end`;
-  },
   micText() {
     if (!APP_MODE) return '';
     return `Vào Cài đặt → Ứng dụng → ${this.host} → Quyền → Micro → Cho phép. Nếu vẫn chưa được: mở ${this.host}, vào riyinglaoshi.click, bấm ổ khóa → Micro → Cho phép.`;
@@ -7852,8 +7848,8 @@ const VoiceHelp = {
     const lines = [];
     if (kind === 'mic' && this.micText()) lines.push(`<p class="text-xs text-ink-2 max-w-md">${esc(this.micText())}</p>`);
     if (this.weak && kind && kind !== 'short') {
-      lines.push(`<p class="text-xs text-ink-2 max-w-md">Máy đang mở bằng ${esc(this.host)}, trình duyệt này nhận giọng chưa tốt.</p>`);
-      lines.push(`<a href="${this.chromeUrl()}" class="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full border border-brand text-brand text-sm font-semibold hover:bg-brand-soft">${icon('mic', 'size-4')}Mở bằng Chrome</a>`);
+      const how = APP_MODE ? 'Vào Cài đặt → Ứng dụng → Ứng dụng mặc định → Ứng dụng trình duyệt → chọn Chrome, rồi mở lại app.' : 'Hãy mở trang này bằng Chrome.';
+      lines.push(`<p class="text-xs text-ink-2 max-w-md">Máy đang mở bằng ${esc(this.host)}, trình duyệt này nhận giọng chưa tốt. ${how}</p>`);
     }
     return lines.length ? `<div class="flex flex-col items-center gap-2 text-center">${lines.join('')}</div>` : '';
   }
